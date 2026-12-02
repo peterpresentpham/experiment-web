@@ -20,6 +20,18 @@ export type TMoveResolution =
 export function changeBoard() {
   const state = usePikachuStore.getState();
   const { numberOfRows, numberOfColumns, numberOfLines } = state.metadata;
+  if (state.underBoard.length > 0) {
+    const { board, underBoard, path } = PikachuService.changeStackedBoard({
+      currentBoard: state.board,
+      underBoard: state.underBoard,
+      numberOfRows,
+      numberOfColumns,
+      numberOfLines,
+      numTypes: PIKACHU_NUM_TYPES,
+    });
+    state.fn.changeBoard(board, path, underBoard);
+    return;
+  }
   const { board, path } = PikachuService.changeBoard({
     currentBoard: state.board,
     numberOfRows,
@@ -27,7 +39,7 @@ export function changeBoard() {
     numberOfLines,
     numTypes: PIKACHU_NUM_TYPES,
   });
-  state.fn.changeBoard(board, path);
+  state.fn.changeBoard(board, path, state.underBoard);
 }
 
 /**
@@ -57,15 +69,30 @@ export function resolveMove(context: TPikachuContext, position: TPosition): TMov
  */
 export function computeMatchResult(context: TPikachuContext): TMatchResult | undefined {
   if (!context.matchedPair) return undefined;
-  const { board, metadata } = usePikachuStore.getState();
+  const { board, underBoard, metadata } = usePikachuStore.getState();
   const { numberOfRows, numberOfColumns, numberOfLines, gameType, roundList } = metadata;
   const nextBoard = board.map((row) => row.slice());
+  // The layer the game was created with decides the rules, not the current config.
+  const isStacked = underBoard.length > 0;
+  const nextUnderBoard = underBoard.map((row) => row.slice());
 
   const transformType = getRoundTransform(metadata);
-  PikachuService.transform(
-    { board: nextBoard, moves: context.matchedPair, numberOfRows, numberOfColumns },
-    transformType
-  );
+  if (isStacked)
+    PikachuService.removeStackedPair(
+      {
+        board: nextBoard,
+        under: nextUnderBoard,
+        moves: context.matchedPair,
+        numberOfRows,
+        numberOfColumns,
+      },
+      transformType
+    );
+  else
+    PikachuService.transform(
+      { board: nextBoard, moves: context.matchedPair, numberOfRows, numberOfColumns },
+      transformType
+    );
 
   let randomCounter = context.randomCounter;
   let nextRandomIndex: number | undefined;
@@ -73,10 +100,16 @@ export function computeMatchResult(context: TPikachuContext): TMatchResult | und
     if (randomCounter >= 5) {
       nextRandomIndex = getRandom(roundList.length);
       randomCounter = 1;
-      PikachuService.format(
-        { board: nextBoard, numberOfRows, numberOfColumns },
-        roundList[nextRandomIndex]
-      );
+      if (isStacked)
+        PikachuService.formatStackedBoard(
+          { board: nextBoard, under: nextUnderBoard, numberOfRows, numberOfColumns },
+          roundList[nextRandomIndex]
+        );
+      else
+        PikachuService.format(
+          { board: nextBoard, numberOfRows, numberOfColumns },
+          roundList[nextRandomIndex]
+        );
     } else randomCounter += 1;
   }
 
@@ -89,6 +122,7 @@ export function computeMatchResult(context: TPikachuContext): TMatchResult | und
   const outcome = possiblePath ? 'continue' : possiblePath === null ? 'outOfMove' : 'cleared';
   return {
     board: nextBoard,
+    underBoard: nextUnderBoard,
     suggestion: possiblePath || undefined,
     outcome,
     randomCounter,
@@ -102,8 +136,8 @@ export function commitMatchResult(result: TMatchResult | undefined) {
   if (result.randomRoundListIndex != undefined)
     fn.setMetadata({ randomRoundListIndex: result.randomRoundListIndex });
   if (result.outcome == 'continue' && result.suggestion)
-    fn.movePath(result.board, result.suggestion);
-  else fn.move(result.board);
+    fn.movePath(result.board, result.suggestion, result.underBoard);
+  else fn.move(result.board, result.underBoard);
 }
 
 export function notifyOutOfMove() {

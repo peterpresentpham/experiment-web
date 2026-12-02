@@ -19,13 +19,19 @@ export const pikachuMessages = defineMessages<{
     imageSets: Record<TPikachuImg, string>;
     lines: string;
     rounds: string;
+    roundsHint: string;
+    roundsRandomHint: string;
+    unusedHint: string;
     reset: string;
     removeRound: string;
     gameType: string;
     normal: string;
-    customBoard: string;
+    normalHint: string;
     randomBoard: string;
-    blind: string;
+    randomBoardHint: string;
+    extra: string;
+    stacked: string;
+    stackedHint: string;
   };
   instruction: { title: string };
 }>({
@@ -53,7 +59,7 @@ export const pikachuMessages = defineMessages<{
       collapseToCenter: 'Collapse to center',
     },
     round: (round, transform) => `Round ${round} · ${transform}`,
-    randomType: (transform) => `Type · ${transform}`,
+    randomType: (transform) => `Shuffle · ${transform}`,
     hint: 'Hint',
     changeBoard: 'Change board',
     outOfMove: 'No moves left, the board was shuffled',
@@ -65,14 +71,23 @@ export const pikachuMessages = defineMessages<{
       imageType: 'Image type',
       imageSets: { magic: 'Magic items', 'vietnamese-food': 'Vietnamese food' },
       lines: 'Number of lines',
-      rounds: 'Round config',
+      rounds: 'Board shift rules',
+      roundsHint: 'Drag to reorder: round 1 uses the first rule, round 2 the second, and so on.',
+      roundsRandomHint: 'A rule is picked at random from this list.',
+      unusedHint: 'Unused rules: drag one into the list below to use it.',
       reset: 'Reset',
       removeRound: 'Remove round',
       gameType: 'Game type',
       normal: 'Normal',
-      customBoard: 'Custom board',
-      randomBoard: 'Random board',
-      blind: 'Blind',
+      normalHint:
+        'Clear the board to reach the next round. After each match the board shifts by the rule of the current round.',
+      randomBoard: 'Shuffle',
+      randomBoardHint:
+        'A single board: clear it to win. The shift rule is picked at random and changes every 5 matches.',
+      extra: 'Extra option',
+      stacked: 'Stacked',
+      stackedHint:
+        'Some pieces hide another piece underneath. Clearing such a piece shows the hidden one in its place instead of leaving an empty cell.',
     },
     instruction: {
       title: 'Pikachu instructions',
@@ -102,7 +117,7 @@ export const pikachuMessages = defineMessages<{
       collapseToCenter: 'Dồn vào giữa',
     },
     round: (round, transform) => `Màn ${round} · ${transform}`,
-    randomType: (transform) => `Kiểu · ${transform}`,
+    randomType: (transform) => `Xáo trộn · ${transform}`,
     hint: 'Gợi ý',
     changeBoard: 'Đổi bàn',
     outOfMove: 'Hết nước đi, đã tự động đổi bàn',
@@ -114,14 +129,23 @@ export const pikachuMessages = defineMessages<{
       imageType: 'Bộ hình',
       imageSets: { magic: 'Phép thuật', 'vietnamese-food': 'Món ăn Việt' },
       lines: 'Số đoạn nối',
-      rounds: 'Các màn chơi',
+      rounds: 'Luật dồn bàn',
+      roundsHint:
+        'Kéo để đổi thứ tự: màn 1 dùng luật thứ nhất, màn 2 dùng luật thứ hai, cứ thế tiếp.',
+      roundsRandomHint: 'Luật được chọn ngẫu nhiên trong danh sách này.',
+      unusedHint: 'Luật chưa dùng: kéo vào danh sách bên dưới để dùng.',
       reset: 'Đặt lại',
       removeRound: 'Xoá màn',
       gameType: 'Kiểu chơi',
       normal: 'Thường',
-      customBoard: 'Bàn tuỳ chỉnh',
-      randomBoard: 'Bàn ngẫu nhiên',
-      blind: 'Bịt mắt',
+      normalHint: 'Ăn hết bàn để qua màn. Sau mỗi lần ăn, bàn dồn theo luật của màn đang chơi.',
+      randomBoard: 'Xáo trộn',
+      randomBoardHint:
+        'Chỉ một bàn, ăn hết là thắng. Luật dồn bàn được chọn ngẫu nhiên và đổi sau mỗi 5 lần ăn.',
+      extra: 'Tuỳ chọn thêm',
+      stacked: 'Xếp chồng',
+      stackedHint:
+        'Một số quân có quân khác ẩn bên dưới. Ăn quân đó thì quân ẩn hiện ra tại chỗ thay vì để lại ô trống.',
     },
     instruction: {
       title: 'Hướng dẫn Pikachu',

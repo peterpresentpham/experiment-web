@@ -39,7 +39,8 @@ function PikachuConfigDialogLayout() {
     imgType,
     rounds,
     gameType,
-    fn: { setSize, setNumberOfLines, setImgType, setRounds, setGameType },
+    stacked,
+    fn: { setSize, setNumberOfLines, setImgType, setRounds, setGameType, setStacked },
   } = usePikachuConfigContext();
   const send = usePikachuSend();
   const { config: text } = useMessages(pikachuMessages);
@@ -56,6 +57,7 @@ function PikachuConfigDialogLayout() {
       numberOfLines != metadata.numberOfLines ||
       imgType != metadata.imgType ||
       gameType != metadata.gameType ||
+      stacked != metadata.stacked ||
       rounds.join() != metadata.roundList.join();
 
     setMetadata({
@@ -65,6 +67,7 @@ function PikachuConfigDialogLayout() {
       imgType,
       roundList: rounds,
       gameType,
+      stacked,
     });
     if (isChanged) send({ type: PikachuMachineEvent.CREATE, mode: 'newGame' });
     setDialog(DIALOG_KEY.pikachuConfigDialog, false);
@@ -80,6 +83,7 @@ function PikachuConfigDialogLayout() {
     setImgType(metadata.imgType);
     setRounds(metadata.roundList);
     setGameType(metadata.gameType);
+    setStacked(metadata.stacked);
     onOpenChange(false);
   }
 
@@ -100,8 +104,8 @@ function PikachuConfigDialogLayout() {
           <BoardSizeConfig />
           <ImgTypeConfig />
           <LineConfig />
-          <RoundConfig />
           <GameTypeConfig />
+          <RoundConfig />
         </form>
       </DialogContent>
     </Dialog>

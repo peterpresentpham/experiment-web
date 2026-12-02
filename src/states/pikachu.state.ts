@@ -19,26 +19,44 @@ type TPikachuMetadataType = {
   roundList: Array<TPikachuTransform>;
   randomRoundListIndex: number;
   gameType: TPikachuGame;
+  // Whether new boards hide a second layer of pieces (see src/services/pikachu/stack.utils.ts).
+  stacked: boolean;
 };
 
 type TPikachuStateType = {
   metadata: TPikachuMetadataType;
   board: Array<Array<number>>;
+  // Hidden pieces under `board`; an empty array when the current game is not stacked.
+  underBoard: Array<Array<number>>;
   suggestion: Array<TPosition>;
   fn: {
-    createBoard: (mode: 'newGame' | 'nextRound', board: number[][], path: TPosition[]) => void;
-    changeBoard: (board: number[][], path: TPosition[]) => void;
-    move: (board: Array<Array<number>>) => void;
-    movePath: (board: Array<Array<number>>, path: Array<TPosition>) => void;
+    createBoard: (
+      mode: 'newGame' | 'nextRound',
+      board: number[][],
+      path: TPosition[],
+      underBoard: number[][]
+    ) => void;
+    changeBoard: (board: number[][], path: TPosition[], underBoard: number[][]) => void;
+    move: (board: Array<Array<number>>, underBoard: Array<Array<number>>) => void;
+    movePath: (
+      board: Array<Array<number>>,
+      path: Array<TPosition>,
+      underBoard: Array<Array<number>>
+    ) => void;
     setMetadata: (metadata: Partial<TPikachuMetadataType>) => void;
   };
 };
 
-type TPikachuSavedState = Pick<TPikachuStateType, 'metadata' | 'board' | 'suggestion'>;
+type TPikachuSavedState = Pick<
+  TPikachuStateType,
+  'metadata' | 'board' | 'underBoard' | 'suggestion'
+>;
 
 /**
  * Version 2 replaced the 'internal' and 'external' (1025 Pokémon) image sets: a saved game moves to
  * the default set, and a board using pieces past the sets' range is dropped.
+ * Version 3 dropped the 'blind' game type and merged 'customBoard' into 'normal' (both played the
+ * round list in order), and added stacking, off for older saves.
  */
 export function migratePikachuState(persistedState: unknown, version: number) {
   const state = { ...(persistedState as TPikachuSavedState) };
@@ -49,6 +67,12 @@ export function migratePikachuState(persistedState: unknown, version: number) {
       state.board = [];
       state.suggestion = [];
     }
+  }
+  if (version < 3 && state.metadata) {
+    const gameType: TPikachuGame =
+      (state.metadata.gameType as string) == 'randomBoard' ? 'randomBoard' : 'normal';
+    state.metadata = { ...state.metadata, gameType, stacked: false };
+    state.underBoard = [];
   }
   return state as TPikachuStateType;
 }
@@ -69,14 +93,22 @@ export const usePikachuStore = create<
           roundList: pikachuRoundTransformations,
           randomRoundListIndex: -1,
           gameType: 'normal',
+          stacked: false,
         },
         board: [],
+        underBoard: [],
         suggestion: [],
         fn: {
-          createBoard: (mode: 'newGame' | 'nextRound', board: number[][], path: TPosition[]) => {
+          createBoard: (
+            mode: 'newGame' | 'nextRound',
+            board: number[][],
+            path: TPosition[],
+            underBoard: number[][]
+          ) => {
             set((state) => {
               const { roundList, round } = state.metadata;
               state.board = board;
+              state.underBoard = underBoard;
               state.suggestion = path;
               if (mode == 'newGame' || round >= roundList.length) state.metadata.round = 1;
               else {
@@ -85,20 +117,27 @@ export const usePikachuStore = create<
               }
             });
           },
-          changeBoard: (board: number[][], path: TPosition[]) => {
+          changeBoard: (board: number[][], path: TPosition[], underBoard: number[][]) => {
             set((state) => {
               state.board = board;
+              state.underBoard = underBoard;
               state.suggestion = path;
             });
           },
-          move: (board: Array<Array<number>>) => {
+          move: (board: Array<Array<number>>, underBoard: Array<Array<number>>) => {
             set((state) => {
               state.board = board;
+              state.underBoard = underBoard;
             });
           },
-          movePath: (board: Array<Array<number>>, path: Array<TPosition>) => {
+          movePath: (
+            board: Array<Array<number>>,
+            path: Array<TPosition>,
+            underBoard: Array<Array<number>>
+          ) => {
             set((state) => {
               state.board = board;
+              state.underBoard = underBoard;
               state.suggestion = path;
             });
           },
@@ -114,7 +153,7 @@ export const usePikachuStore = create<
     }),
     {
       name: 'experiment.pikachu',
-      version: 2,
+      version: 3,
       migrate: migratePikachuState,
       partialize: (state) => {
         const { fn, ...rest } = state;

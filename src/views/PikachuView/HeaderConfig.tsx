@@ -16,16 +16,18 @@ import { TSound } from 'src/types/global';
 import { PikachuMachineEvent } from 'src/types/pikachu.type';
 
 export default function HeaderConfig(props: ComponentProps<'div'>) {
-  const { metadata } = usePikachuStore();
+  const { metadata, underBoard } = usePikachuStore();
   const send = usePikachuSend();
   const text = useMessages(pikachuMessages);
   const { actions } = useMessages(commonMessages);
 
   const transformTitle = text.transforms[getRoundTransform(metadata)];
-  const roundLabel =
+  const modeLabel =
     metadata.gameType != 'randomBoard'
       ? text.round(metadata.round, transformTitle)
       : text.randomType(transformTitle);
+  // Follows the board being played (its hidden layer), not the draft in the config dialog.
+  const roundLabel = underBoard.length > 0 ? `${modeLabel} · ${text.config.stacked}` : modeLabel;
 
   return (
     <GameToolbar

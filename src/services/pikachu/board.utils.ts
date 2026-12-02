@@ -23,7 +23,7 @@ export function _refineNumTypes(halfCells: number, numTypes: number) {
   } else return __refineNumTypes(halfCells, numTypes, 0.5);
 }
 
-function _createRawBoard(totalCells: number, numTypes: number, percent?: number) {
+export function _createRawBoard(totalCells: number, numTypes: number, percent?: number) {
   if (totalCells % 2 !== 0)
     throw new Error('Total number of cells must be even for matching pairs.');
 

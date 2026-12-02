@@ -141,6 +141,29 @@ function applyMove(state: CubeState, move: Move): CubeState {
   );
 }
 
+/** Turn a free vector by whole-cube rotations only (`x`, `y`, `z`), e.g. to change a view. */
+export function rotateByAlg(v: Vec, alg: string): Vec {
+  return parseAlg(alg).reduce((acc, move) => {
+    if (!'xyz'.includes(move.base)) throw new Error(`Not a cube rotation: ${move.base}`);
+    const def = MOVES[move.base];
+    return rotate(acc, def.axis, def.dir * move.turns);
+  }, v);
+}
+
+/**
+ * Direction a point on the cube starts moving in when `move` is done (angular velocity × point).
+ * Used to draw which way a finger pushes; zero on the turning axis itself.
+ */
+export function moveVelocity(move: string, point: Vec): Vec {
+  const [parsed] = parseAlg(move);
+  const def = MOVES[parsed.base];
+  const omega: Vec = [0, 0, 0];
+  omega[def.axis] = Math.sign(def.dir * parsed.turns);
+  const [a, b, c] = omega;
+  const [x, y, z] = point;
+  return [b * z - c * y, c * x - a * z, a * y - b * x];
+}
+
 export function applyAlg(state: CubeState, alg: string): CubeState {
   return parseAlg(alg).reduce(applyMove, state);
 }

@@ -6,9 +6,6 @@ import { ChapterHeading, SectionHeading } from './headings';
 
 const TEXT = defineMessages<{
   intro: string;
-  fingerTips: Array<string>;
-  advancedFingers: string;
-  advancedFingerTips: Array<string>;
   saveTimeTips: Array<string>;
   lookaheadIntro: string;
   lookaheadLevels: Array<ReactNode>;
@@ -19,21 +16,7 @@ const TEXT = defineMessages<{
 }>({
   en: {
     intro:
-      'Knowing every algorithm is not what separates a 30-second solver from a 10-second one: smooth hands and eyes that read ahead are. These sections apply to every step above. Read the first two when you start CFOP and the rest below 20 seconds.',
-    fingerTips: [
-      'Hold the cube naturally with your thumbs in front, without squeezing. Most algorithms that only use R, U and F are written to be done with your fingers, without changing your grip.',
-      "U: flick with the right index finger. U': flick with the left index finger. U2: two flicks in a row with the right index and middle fingers (double flick).",
-      "R/R': use your wrist. F: push with the right thumb (or regrip). F': pull from the top with the right index finger. D: pull with the left ring finger.",
-      'Practise each algorithm slowly and smoothly with the right fingers before speeding up. Wrong fingering learned early is very hard to fix later.',
-    ],
-    advancedFingers: 'Advanced finger tricks:',
-    advancedFingerTips: [
-      'Double flick U2: flick with the index finger, then the middle finger, in one motion. Learn it on both the left and the right.',
-      'Pinch for F and U: use the thumb and index finger to avoid regripping.',
-      'M and M2: flick the middle layer from the back with the ring or middle finger. Needed for H, Z and the M versions of Ua/Ub.',
-      'Regrip as little as possible: choose algorithms that suit your hands, even if they are 1 move longer.',
-      'Set up your cube: medium tension, silicone lube and medium-strength magnets. A good cube helps you avoid lockups.',
-    ],
+      'Knowing every algorithm is not what separates a 30-second solver from a 10-second one: smooth hands and eyes that read ahead are. These sections apply to every step above. Read the first one when you start CFOP and the rest below 20 seconds. Finger tricks have their own chapter, "Holding and turning".',
     saveTimeTips: [
       'Avoid whole-cube rotations (y, x). Each one costs about 0.3 to 0.5 seconds and makes you lose track of the pieces you are following.',
       'Use the 15-second inspection: find the whole cross and, if you can, the first F2L pair too.',
@@ -81,21 +64,7 @@ const TEXT = defineMessages<{
   },
   vi: {
     intro:
-      'Thuộc hết công thức không phải điều phân biệt người 30 giây với người 10 giây: tay mượt và mắt nhìn trước mới là điều đó. Các mục này áp dụng cho mọi bước ở trên. Đọc hai mục đầu khi bắt đầu CFOP, phần còn lại khi đã dưới 20 giây.',
-    fingerTips: [
-      'Cầm khối tự nhiên, ngón cái phía trước, không bóp chặt. Đa số công thức chỉ dùng R, U, F được viết để làm bằng ngón tay, không cần đổi cách cầm.',
-      "U: ngón trỏ phải búng. U': ngón trỏ trái búng. U2: búng 2 lần liên tiếp bằng ngón trỏ và ngón giữa phải (double flick).",
-      "R/R': dùng cổ tay. F: ngón cái phải đẩy (hoặc đổi cầm). F': ngón trỏ phải kéo từ trên. D: ngón áp út trái kéo.",
-      'Tập từng công thức chậm và mượt bằng ngón tay đúng, rồi mới tăng tốc. Làm sai ngón từ đầu sẽ rất khó sửa sau.',
-    ],
-    advancedFingers: 'Finger tricks nâng cao:',
-    advancedFingerTips: [
-      'Double flick U2: búng ngón trỏ rồi ngón giữa liên tiếp. Làm được cả bên trái và phải.',
-      'Pinch (kẹp) cho F và U: dùng ngón cái và ngón trỏ, tránh đổi cầm khối.',
-      'M và M2: búng ngón áp út hoặc ngón giữa vào lớp giữa từ phía sau. Cần cho H, Z, Ua/Ub dạng M.',
-      'Regrip ít nhất có thể: chọn công thức phù hợp tay, kể cả khi dài hơn 1 nước.',
-      'Điều chỉnh khối: độ căng vừa, dầu bôi trơn (silicone), nam châm vừa lực. Khối tốt giúp tránh vấp (lockup).',
-    ],
+      'Thuộc hết công thức không phải điều phân biệt người 30 giây với người 10 giây: tay mượt và mắt nhìn trước mới là điều đó. Các mục này áp dụng cho mọi bước ở trên. Đọc mục đầu khi bắt đầu CFOP, phần còn lại khi đã dưới 20 giây. Finger tricks có chương riêng "Cầm và xoay".',
     saveTimeTips: [
       'Hạn chế xoay cả khối (y, x). Mỗi lần xoay mất khoảng 0,3 đến 0,5 giây và làm mất dấu mảnh đang theo.',
       'Dùng 15 giây quan sát: tìm đủ cross, và nếu được, tìm luôn cặp F2L đầu tiên.',
@@ -142,7 +111,7 @@ const TEXT = defineMessages<{
   },
 });
 
-/** Finger tricks, saving time, lookahead and practice: skills that apply to every CFOP step. */
+/** Saving time, lookahead and practice: skills that apply to every CFOP step. */
 export default async function SkillsChapter() {
   const t = TEXT[await getLocale()];
 
@@ -150,13 +119,6 @@ export default async function SkillsChapter() {
     <section>
       <ChapterHeading id="skills" />
       <P>{t.intro}</P>
-
-      <SectionHeading id="skills-fingers" />
-      <Bullets items={t.fingerTips} />
-      <P>
-        <strong>{t.advancedFingers}</strong>
-      </P>
-      <Bullets items={t.advancedFingerTips} />
 
       <SectionHeading id="skills-saving" />
       <Bullets items={t.saveTimeTips} />

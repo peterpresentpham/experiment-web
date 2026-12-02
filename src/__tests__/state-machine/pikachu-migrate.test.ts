@@ -42,12 +42,34 @@ describe('migratePikachuState', () => {
     expect(state.suggestion).toEqual([]);
   });
 
+  it('turns the removed game types into the in-order type and switches stacking off', () => {
+    for (const gameType of ['normal', 'customBoard', 'blind']) {
+      const state = migratePikachuState(
+        { metadata: { ...metadata, imgType: 'magic', gameType }, board: [], suggestion: [] },
+        2
+      );
+      expect(state.metadata.gameType).toBe('normal');
+      expect(state.metadata.stacked).toBe(false);
+      expect(state.underBoard).toEqual([]);
+    }
+    const random = migratePikachuState(
+      {
+        metadata: { ...metadata, imgType: 'magic', gameType: 'randomBoard' },
+        board: [],
+        suggestion: [],
+      },
+      2
+    );
+    expect(random.metadata.gameType).toBe('randomBoard');
+  });
+
   it('keeps a current save as it is', () => {
     const saved = {
-      metadata: { ...metadata, imgType: 'vietnamese-food' },
+      metadata: { ...metadata, imgType: 'vietnamese-food', stacked: true },
       board: [],
+      underBoard: [],
       suggestion: [],
     };
-    expect(migratePikachuState(saved, 2)).toEqual(saved);
+    expect(migratePikachuState(saved, 3)).toEqual(saved);
   });
 });

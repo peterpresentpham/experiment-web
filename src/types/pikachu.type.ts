@@ -2,7 +2,8 @@ import { TPosition } from './global';
 
 // The piece image set: public/pikachu-<set>/piece1.png..piece90.png.
 export type TPikachuImg = 'magic' | 'vietnamese-food';
-export type TPikachuGame = 'normal' | 'customBoard' | 'randomBoard' | 'blind';
+// 'normal' plays the round list in order; 'randomBoard' picks a random round transform.
+export type TPikachuGame = 'normal' | 'randomBoard';
 
 export type TBasePikachu = {
   numberOfRows: number;
@@ -84,6 +85,8 @@ export type TMatchOutcome = 'continue' | 'outOfMove' | 'cleared';
 // Result of applying a matched pair to the board; computed purely, then committed to the store.
 export type TMatchResult = {
   board: Array<Array<number>>;
+  // The hidden layer after the match; an empty array when the game is not stacked.
+  underBoard: Array<Array<number>>;
   suggestion?: Array<TPosition>;
   outcome: TMatchOutcome;
   randomCounter: number;

@@ -38,6 +38,18 @@ export const RUBIK_BOOK: Array<TBookChapter> = [
     sections: [{ id: 'basics-structure' }, { id: 'basics-notation' }, { id: 'basics-grip' }],
   },
   {
+    id: 'hands',
+    sections: [
+      { id: 'hands-grip', level: 'beginner' },
+      { id: 'hands-moves', level: 'beginner' },
+      { id: 'hands-triggers', level: 'intermediate' },
+      { id: 'hands-training', level: 'intermediate' },
+      { id: 'hands-regrips', level: 'intermediate' },
+      { id: 'hands-mistakes' },
+      { id: 'hands-setup', level: 'advanced' },
+    ],
+  },
+  {
     id: 'lbl',
     sections: [...LBL_STEPS, { id: 'lbl-variants' }, { id: 'lbl-tips', level: 'beginner' }],
   },
@@ -75,7 +87,6 @@ export const RUBIK_BOOK: Array<TBookChapter> = [
   {
     id: 'skills',
     sections: [
-      { id: 'skills-fingers', level: 'intermediate' },
       { id: 'skills-saving', level: 'intermediate' },
       { id: 'skills-lookahead', level: 'advanced' },
       { id: 'skills-lastlayer', level: 'advanced' },
@@ -95,7 +106,7 @@ export const RUBIK_BOOK: Array<TBookChapter> = [
 
 /** What to read at each level, in order. An id is a chapter (the whole chapter) or a section. */
 export const RUBIK_PATHS: Record<TRubikLevel, Array<string>> = {
-  beginner: ['basics', 'lbl'],
+  beginner: ['basics', 'hands-grip', 'hands-moves', 'lbl'],
   intermediate: [
     'cross-direct',
     'cross-planning',
@@ -104,7 +115,9 @@ export const RUBIK_PATHS: Record<TRubikLevel, Array<string>> = {
     'f2l-pairs',
     'oll-2look',
     'pll-2look',
-    'skills-fingers',
+    'hands-triggers',
+    'hands-training',
+    'hands-regrips',
     'skills-saving',
   ],
   advanced: [
@@ -112,6 +125,7 @@ export const RUBIK_PATHS: Record<TRubikLevel, Array<string>> = {
     'f2l-algs',
     'oll-full',
     'cross-xcross',
+    'hands-setup',
     'skills-lookahead',
     'skills-lastlayer',
     'skills-practice',

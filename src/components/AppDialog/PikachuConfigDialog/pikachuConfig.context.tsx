@@ -18,12 +18,14 @@ type TPikachuConfigContextType = {
   imgType: TPikachuImg;
   rounds: Array<TPikachuTransform>;
   gameType: TPikachuGame;
+  stacked: boolean;
   fn: {
     setSize: Dispatch<SetStateAction<{ numberOfRows: number; numberOfColumns: number }>>;
     setNumberOfLines: Dispatch<SetStateAction<number>>;
     setImgType: Dispatch<SetStateAction<TPikachuImg>>;
     setRounds: Dispatch<SetStateAction<TPikachuTransform[]>>;
     setGameType: Dispatch<SetStateAction<TPikachuGame>>;
+    setStacked: Dispatch<SetStateAction<boolean>>;
   };
 };
 
@@ -33,12 +35,14 @@ const pikachuConfigContextDefault: TPikachuConfigContextType = {
   imgType: 'magic',
   rounds: [],
   gameType: 'normal',
+  stacked: false,
   fn: {
     setSize: () => {},
     setNumberOfLines: () => {},
     setImgType: () => {},
     setRounds: () => {},
     setGameType: () => {},
+    setStacked: () => {},
   },
 };
 
@@ -58,6 +62,7 @@ export default function PikachuConfigProvider({ children }: TProps) {
   const [imgType, setImgType] = useState<TPikachuImg>(metadata.imgType);
   const [rounds, setRounds] = useState<Array<TPikachuTransform>>(metadata.roundList);
   const [gameType, setGameType] = useState<TPikachuGame>(metadata.gameType);
+  const [stacked, setStacked] = useState(metadata.stacked);
 
   // The drafts follow the store when it changes (e.g. once it is restored from storage), field by
   // field, so an unrelated change does not undo an edit. Adjusted during render, as React
@@ -74,6 +79,7 @@ export default function PikachuConfigProvider({ children }: TProps) {
     if (metadata.imgType != synced.imgType) setImgType(metadata.imgType);
     if (metadata.roundList != synced.roundList) setRounds(metadata.roundList);
     if (metadata.gameType != synced.gameType) setGameType(metadata.gameType);
+    if (metadata.stacked != synced.stacked) setStacked(metadata.stacked);
   }
 
   const contextData = useMemo<TPikachuConfigContextType>(() => {
@@ -83,9 +89,10 @@ export default function PikachuConfigProvider({ children }: TProps) {
       imgType,
       rounds,
       gameType,
-      fn: { setSize, setNumberOfLines, setImgType, setRounds, setGameType },
+      stacked,
+      fn: { setSize, setNumberOfLines, setImgType, setRounds, setGameType, setStacked },
     };
-  }, [size, numberOfLines, imgType, rounds, gameType]);
+  }, [size, numberOfLines, imgType, rounds, gameType, stacked]);
 
   return (
     <PikachuConfigContext.Provider value={contextData}>{children}</PikachuConfigContext.Provider>

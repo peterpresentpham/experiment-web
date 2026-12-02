@@ -1,13 +1,16 @@
+import { Check } from 'lucide-react';
 import { TitleContainer } from 'src/components/box/TitleBox';
 import { Button } from 'src/components/shadcn/button';
 import { usePikachuConfigContext } from './pikachuConfig.context';
 import { useMessages } from 'src/i18n/client';
 import { pikachuMessages } from 'src/i18n/messages/pikachu';
 
+// Stacking is an add-on to either game type, so it sits in the same box as a separate toggle.
 export default function GameTypeConfig() {
   const {
     gameType,
-    fn: { setGameType },
+    stacked,
+    fn: { setGameType, setStacked },
   } = usePikachuConfigContext();
   const { config: text } = useMessages(pikachuMessages);
 
@@ -20,23 +23,25 @@ export default function GameTypeConfig() {
         {text.normal}
       </Button>
       <Button
-        variant={gameType == 'customBoard' ? 'default' : 'outline'}
-        onClick={() => setGameType('customBoard')}
-      >
-        {text.customBoard}
-      </Button>
-      <Button
         variant={gameType == 'randomBoard' ? 'default' : 'outline'}
         onClick={() => setGameType('randomBoard')}
       >
         {text.randomBoard}
       </Button>
+      <p className="basis-full text-xs text-muted-foreground">
+        {gameType == 'randomBoard' ? text.randomBoardHint : text.normalHint}
+      </p>
+
+      <p className="mt-2 basis-full text-sm font-bold">{text.extra}</p>
       <Button
-        variant={gameType == 'blind' ? 'default' : 'outline'}
-        onClick={() => setGameType('blind')}
+        variant={stacked ? 'default' : 'outline'}
+        aria-pressed={stacked}
+        onClick={() => setStacked((value) => !value)}
       >
-        {text.blind}
+        {stacked && <Check />}
+        {text.stacked}
       </Button>
+      <p className="basis-full text-xs text-muted-foreground">{text.stackedHint}</p>
     </TitleContainer>
   );
 }

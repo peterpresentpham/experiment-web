@@ -22,8 +22,11 @@ export default function RoundConfig() {
   const [isOpen, setIsOpen] = useState(true);
   const {
     rounds,
+    gameType,
     fn: { setRounds },
   } = usePikachuConfigContext();
+  // In shuffle mode a rule is picked at random, so the list order means nothing.
+  const isOrdered = gameType == 'normal';
   const { config: text, transforms } = useMessages(pikachuMessages);
 
   function onRemove(id: TPikachuTransform) {
@@ -47,7 +50,13 @@ export default function RoundConfig() {
           />
         </CollapsibleTrigger>
         <CollapsibleContent>
-          <Button onClick={() => setRounds(pikachuRoundTransformations)}>{text.reset}</Button>
+          <p className="text-xs text-muted-foreground">
+            {isOrdered ? text.roundsHint : text.roundsRandomHint}
+          </p>
+          <Button className="mt-2" onClick={() => setRounds(pikachuRoundTransformations)}>
+            {text.reset}
+          </Button>
+          <p className="mt-2 text-xs text-muted-foreground">{text.unusedHint}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2 rounded-sm border border-ring p-1">
             {pikachuRoundTransformations
               .filter((id) => !rounds.includes(id))
@@ -70,7 +79,7 @@ export default function RoundConfig() {
                 className="flex cursor-grab justify-between rounded-sm border border-ring bg-background/70 p-2"
               >
                 <div className="flex items-center gap-1">
-                  <p className="font-bold">{index + 1}.</p>
+                  {isOrdered && <p className="font-bold">{index + 1}.</p>}
                   <p className="text-sm text-nowrap">{transforms[id]}</p>
                 </div>
                 <IconButton aria-label={text.removeRound} onClick={() => onRemove(id)}>

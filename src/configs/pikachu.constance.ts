@@ -22,6 +22,9 @@ export const pikachuRoundTransformations: Array<TPikachuTransform> = [
 
 export const pikachuImageSets: Array<TPikachuImg> = ['magic', 'vietnamese-food'];
 
+// Share of the cells that hide a second piece when stacking is on.
+export const PIKACHU_STACK_RATIO = 0.5;
+
 // Every image set has this many different pieces.
 export const PIKACHU_NUM_TYPES = 90;
 

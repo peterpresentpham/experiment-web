@@ -1,3 +1,4 @@
+import { ReactNode } from 'react';
 import { CubeState, Vec } from 'src/lib/cube/cube';
 import { BODY_COLOR, MaskName, stickerFill } from 'src/lib/cube/render';
 import { cn } from 'src/lib/utils';
@@ -8,13 +9,19 @@ type Props = {
   size?: number;
   className?: string;
   title?: string;
+  /** Extra SVG drawn on top, in the same coordinates (see `projectPoint`). */
+  overlay?: ReactNode;
 };
 
 const COS30 = Math.cos(Math.PI / 6);
 
-function project([x, y, z]: Vec): string {
-  const sx = (x - z) * COS30;
-  const sy = (x + z) * 0.5 - y;
+/** Screen position of a 3D point in the isometric view (cubie units, cube centre at origin). */
+export function projectPoint([x, y, z]: Vec): [number, number] {
+  return [(x - z) * COS30, (x + z) * 0.5 - y];
+}
+
+function project(p: Vec): string {
+  const [sx, sy] = projectPoint(p);
   return `${sx.toFixed(3)},${sy.toFixed(3)}`;
 }
 
@@ -38,7 +45,14 @@ function quad(pos: Vec, normal: Vec, half: number): string {
 }
 
 /** Isometric view of the cube showing the U, F and R faces. */
-export default function CubeIso({ state, mask = 'none', size = 120, className, title }: Props) {
+export default function CubeIso({
+  state,
+  mask = 'none',
+  size = 120,
+  className,
+  title,
+  overlay,
+}: Props) {
   const visible = state.filter((s) => s.normal[0] === 1 || s.normal[1] === 1 || s.normal[2] === 1);
   return (
     <svg
@@ -62,6 +76,7 @@ export default function CubeIso({ state, mask = 'none', size = 120, className, t
           />
         </g>
       ))}
+      {overlay}
     </svg>
   );
 }

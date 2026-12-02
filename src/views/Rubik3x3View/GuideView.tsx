@@ -3,6 +3,7 @@ import { getLocale } from 'src/i18n/server';
 import BasicsChapter from './chapters/BasicsChapter';
 import CrossChapter from './chapters/CrossChapter';
 import F2lChapter from './chapters/F2lChapter';
+import HandsChapter from './chapters/HandsChapter';
 import { getBookToc } from './chapters/headings';
 import LblChapter from './chapters/LblChapter';
 import OllChapter from './chapters/OllChapter';
@@ -25,6 +26,7 @@ export default async function GuideView() {
         <article className="min-w-0 pb-16">
           <PathChapter />
           <BasicsChapter />
+          <HandsChapter />
           <LblChapter />
           <CrossChapter />
           <F2lChapter />

@@ -1,10 +1,12 @@
 'use client';
 
 import { ComponentProps, memo, useMemo } from 'react';
+import CaroPiece from 'src/components/games/CaroPiece';
 import GameWinLines from 'src/components/games/GameWinLines';
 import { useMessages } from 'src/i18n/client';
 import { caroMessages } from 'src/i18n/messages/caro';
 import { cn } from 'src/lib/utils';
+import { useCaroPiecesStore } from 'src/states/caro-pieces.state';
 import { TCaroGame, TTurn, TWinState } from 'src/types/caro.type';
 
 interface TCaroCellProps extends ComponentProps<'div'> {
@@ -37,6 +39,7 @@ function CaroCell(params: TCaroCellProps) {
     ...props
   } = params;
   const { cell: cellLabel } = useMessages(caroMessages);
+  const pieceStyle = useCaroPiecesStore((state) => state.pieceStyle);
   const icon = useMemo(() => {
     // In blind mode, only show icon if game is over or it's the last move
     if (gameType === 'blind' && !isWin && !isCurrent) {
@@ -101,12 +104,12 @@ function CaroCell(params: TCaroCellProps) {
       }}
       onClick={() => onMove(location)}
     >
-      {icon && (
+      {icon && turn != undefined && (
         <span
           key={icon}
           className="flex h-full w-full animate-in items-center justify-center duration-200 zoom-in-50 fade-in"
         >
-          {icon}
+          <CaroPiece pieceStyle={pieceStyle} turn={turn} className="size-3/5" />
         </span>
       )}
       <GameWinLines turn={turn} winTypes={winTypes} />

@@ -10,6 +10,7 @@ import GameTypeConfig from '../components/GameTypeConfig';
 import PlayModeConfig from '../components/PlayModeConfig';
 import BoardSizeConfig from './BoardSizeConfig';
 import MachineConfig from './MachineConfig';
+import PieceStyleConfig from './PieceStyleConfig';
 import CaroConfigProvider, { useCaroConfigContext } from './caroConfig.context';
 import WinTypeConfig from './WinTypeConfig';
 import { useMessages } from 'src/i18n/client';
@@ -95,6 +96,7 @@ function CaroConfigDialogLayout() {
           <GameTypeConfig />
           <WinTypeConfig />
           <BoardSizeConfig />
+          <PieceStyleConfig />
           <div className="mt-4 flex items-center justify-between">
             <Button onClick={onNewGame}>{actions.newGame}</Button>
             <div>

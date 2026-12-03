@@ -7,6 +7,9 @@ export type TCaroMachineLevel = 'easy' | 'medium' | 'hard' | 'hell';
 export type TCaroGame = 'normal' | 'blind';
 export type TCaroWinMode = 'blockOpponent' | 'non-blockOpponent';
 export type TCaroSizeBoard = 3 | 10 | 15 | 20;
+/** How the two players' pieces are drawn; a display choice of this device only. */
+export type TCaroPieceStyle =
+  'classic' | 'lines' | 'stones' | 'sky' | 'elements' | 'pets' | 'hearts';
 export type TChat = 'yourChat' | 'friendChat';
 export type TCaroEngineLoad = 'loading' | 'ready' | 'failed';
 /** The hell level's engines in the machine worker: Tengen plays until Rapfi is ready. */

@@ -3,6 +3,7 @@ import CaroConfigDialog from 'src/components/AppDialog/CaroConfigDialog';
 import CaroConnectionDialog from 'src/components/AppDialog/CaroConnectionDialog';
 import CaroInstructionDialog from 'src/components/AppDialog/CaroInstructionDialog';
 import CaroMessengerDialog from 'src/components/AppDialog/CaroMessengerDialog';
+import CaroPiece from 'src/components/games/CaroPiece';
 import GameStatus from 'src/components/games/GameStatus';
 import GameToolbar from 'src/components/games/GameToolbar';
 import { Button } from 'src/components/shadcn/button';
@@ -11,6 +12,7 @@ import { useMessages } from 'src/i18n/client';
 import { cn } from 'src/lib/utils';
 import { caroMessages } from 'src/i18n/messages/caro';
 import { commonMessages } from 'src/i18n/messages/common';
+import { useCaroPiecesStore } from 'src/states/caro-pieces.state';
 import { useCaroStore } from 'src/states/caro.state';
 import CaroGameInfo from './CaroGameInfo';
 import HellEngineStatus from './HellEngineStatus';
@@ -22,6 +24,7 @@ export default function HeaderConfig(props: ComponentProps<'div'>) {
   const stepCount = useCaroStore((state) => state.stepsOrder.length);
   const numberOfBlindError = useCaroStore((state) => state.numberOfBlindError);
   const gameType = useCaroStore((state) => state.metadata.gameType);
+  const pieceStyle = useCaroPiecesStore((state) => state.pieceStyle);
   const machineThinking = useCaroStore(
     (state) => state.metadata.playMode == 'machine' && state.turn == state.metadata.machineTurn
   );
@@ -50,12 +53,11 @@ export default function HeaderConfig(props: ComponentProps<'div'>) {
               <span
                 aria-hidden
                 className={cn(
-                  'text-base leading-none font-bold',
-                  turn == 0 ? 'text-player-1' : 'text-player-2',
+                  'flex size-4 items-center justify-center text-base',
                   machineThinking && 'animate-pulse'
                 )}
               >
-                {turn == 0 ? 'x' : 'o'}
+                <CaroPiece pieceStyle={pieceStyle} turn={turn} className="size-3.5" />
               </span>
             }
           />

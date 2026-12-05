@@ -5,13 +5,13 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { ArticleLI, ArticleUL } from 'src/components/box/ArticleBox';
 import TitleBox from 'src/components/box/TitleBox';
-import CopyClipboard from 'src/components/CopyClipboard';
 import ElementItem from 'src/components/format-number/ElementItem';
+import ExampleResult from 'src/components/format-number/ExampleResult';
 import RoundTypeSelect from 'src/components/format-number/RoundTypeSelect';
 import { Input } from 'src/components/shadcn/input';
 import { useDebounceValue } from 'src/hooks/useDebounce';
 import { useMessages } from 'src/i18n/client';
-import { formatNumberMessages } from 'src/i18n/messages/formatNumber';
+import { formatNumberMessages } from 'src/i18n/messages/formatNumber/client';
 
 export default function RoundPage() {
   const t = useMessages(formatNumberMessages);
@@ -102,15 +102,7 @@ export default function RoundPage() {
           />
         }
       />
-      <div className="relative mt-2 min-h-20 rounded-sm bg-muted p-2">
-        <CopyClipboard
-          copyText={fnText}
-          className="absolute top-2 right-2"
-          iconprops={{ className: 'size-4' }}
-        />
-        <p>{fnText}</p>
-        <p>{t.result(result)}</p>
-      </div>
+      <ExampleResult code={fnText} result={result} />
     </ElementItem>
   );
 }

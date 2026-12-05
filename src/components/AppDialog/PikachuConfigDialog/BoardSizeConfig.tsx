@@ -2,7 +2,7 @@ import { TitleContainer } from 'src/components/box/TitleBox';
 import { Button } from 'src/components/shadcn/button';
 import { usePikachuConfigContext } from './pikachuConfig.context';
 import { useMessages } from 'src/i18n/client';
-import { pikachuMessages } from 'src/i18n/messages/pikachu';
+import { pikachuMessages } from 'src/i18n/messages/pikachu/client';
 
 export default function BoardSizeConfig() {
   const {

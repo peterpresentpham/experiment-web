@@ -4,7 +4,7 @@ import { KeyboardEvent, MouseEvent, useEffect, useRef, useState } from 'react';
 import { beVietnamPro } from 'src/configs/constance';
 import { useCaroConnectionContext } from 'src/context/caro-connection.context';
 import { useMessages } from 'src/i18n/client';
-import { caroMessages } from 'src/i18n/messages/caro';
+import { caroMessages } from 'src/i18n/messages/caro/client';
 import { cn } from 'src/lib/utils';
 import { createCaroMessage } from 'src/services/caro.utils';
 import { useCaroChat } from 'src/states/messenger.state';

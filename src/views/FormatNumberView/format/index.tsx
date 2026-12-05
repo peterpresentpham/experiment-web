@@ -12,7 +12,7 @@ import { Input } from 'src/components/shadcn/input';
 import { Toggle } from 'src/components/shadcn/toggle';
 import { useDebounceValue } from 'src/hooks/useDebounce';
 import { useMessages } from 'src/i18n/client';
-import { formatNumberMessages } from 'src/i18n/messages/formatNumber';
+import { formatNumberMessages } from 'src/i18n/messages/formatNumber/client';
 
 export default function FormatPage() {
   const t = useMessages(formatNumberMessages);

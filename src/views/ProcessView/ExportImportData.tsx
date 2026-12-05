@@ -10,7 +10,7 @@ import { exampleProcessData } from 'src/configs/example-process';
 import { parseImportedProcesses } from 'src/services/process.utils';
 import { useProcessStore } from 'src/states/process.state';
 import { useMessages } from 'src/i18n/client';
-import { processMessages } from 'src/i18n/messages/process';
+import { processMessages } from 'src/i18n/messages/process/client';
 
 interface TProps {
   components?: {

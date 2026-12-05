@@ -1,7 +1,7 @@
 import { Timer } from 'lucide-react';
 import { TProcessTime } from 'src/types/process.type';
 import { useMessages } from 'src/i18n/client';
-import { processMessages } from 'src/i18n/messages/process';
+import { processMessages } from 'src/i18n/messages/process/client';
 
 interface TBlockTaskItemProps {
   index?: number;

@@ -1,4 +1,4 @@
-# Caro "Hell" level — engines, network and data
+# Caro "Hell" level — engines, book and data
 
 The hell level (`Địa ngục`) is played by engines that run in the browser. For each machine move
 `src/services/caro-tengen/player.ts` tries, in this order:
@@ -7,93 +7,20 @@ The hell level (`Địa ngục`) is played by engines that run in the browser. F
 2. **Rapfi** (WebAssembly, both rules): the engine that plays almost every move;
 3. **Tengen** (WebAssembly) while Rapfi is still downloading, when Rapfi does not answer or
    fails, or where it cannot run;
-4. the **hard search** (`search`), when Tengen has no answer either;
-5. the **network** below (`network`), only when no engine can run in the browser at all.
+4. the **hard search** (`search`), when Tengen has no answer either.
 
-The sections after 3 cover the engines, the opening book, the games stored from the deployed site
-and the phone checks. Sections 1–3 train the network, which is now just the last fallback.
+The offline tools here build and measure the opening book, measure the level, fetch the games
+stored from the deployed site and check the phone behaviour. Their local data is in `ml-data/`
+(gitignored).
 
-The network (`src/services/caro-hell`) is a small AlphaZero-style one: a fully convolutional
-residual net (64 filters × 6 blocks, ~450k parameters) that outputs a move policy and a win
-estimate, guided by PUCT tree search and wrapped in the classic engine's exact tactics (five,
-forced block, VCF, and a VCF safety check).
-
-Until `public/models/caro-hell/model.json` exists, the network plays like **Hard**. Once a model
-is deployed, a browser that has to use it fine-tunes its own copy after each hell game (IndexedDB,
-`indexeddb://caro-hell-*`), replaying recent games so it does not forget; "Clear memory" resets
-it. Only a browser where both engines failed to load fine-tunes it, since only there is the
-network played.
-
-## 1. One-off setup: native TensorFlow (CPU, no GPU needed)
-
-```bash
-pnpm hell:setup
-```
-
-Compiles TensorFlow's Node binding (needs `xcode-select --install` and python3). Without it the
-scripts fall back to pure JavaScript, where one training step takes minutes instead of 0.6 s —
-not usable. pnpm skips this build on purpose (`pnpm-workspace.yaml`) to keep Vercel lean; run
-the setup again after a fresh `pnpm install`.
-
-## 2. Train: one resumable command
-
-```bash
-pnpm hell:run                         # half the cores, lowest CPU priority
-pnpm hell:run --threads 2 --rest 1    # gentle: 2 cores, rests as long as it works
-pnpm hell:run --hours 3               # stops by itself after 3 hours
-pnpm hell:run --until 07:30           # stops by itself at 07:30
-pnpm hell:run --patience 20           # give up only after 20 rounds in a row without progress
-pnpm hell:status                      # where it is, without running anything
-```
-
-**Stop whenever you like** — Ctrl+C (it finishes the current step and saves; a second Ctrl+C
-two seconds later quits at once), `--hours`/`--until`, or even closing the laptop lid. Run the
-same command again and it continues where it left off. Even a hard kill loses at most a couple of
-hundred training steps or one game: checkpoints (weights **and** optimizer state) are written
-every 200 steps to `ml-data/caro-hell/checkpoints/`, and every finished game is appended to disk.
-
-The run goes through three stages on its own:
-
-| Stage               | What happens                                                                                 | Default size | Time at 4 threads (M1 Pro) |
-| ------------------- | -------------------------------------------------------------------------------------------- | ------------ | -------------------------- |
-| 1. teacher          | the hard engine plays itself                                                                 | 3000 games   | ~2 h                       |
-| 2. pretrain         | the network imitates it, then is deployed                                                    | 15000 steps  | ~3 h                       |
-| 3. self-play rounds | play 40 games with tree search → train 1000 steps → arena vs the deployed network (16 games) | forever      | ~35 min per round          |
-
-Stage 3 is where it keeps improving: a round's network replaces the deployed one only if it
-scores ≥ 55% in its arena, so the deployed model never gets worse. Leave it running across many
-evenings; `pnpm hell:status` shows how many rounds were accepted. `--rest 1` roughly doubles every
-time above.
-
-Stage 3 ends by itself once the network stops improving: after `--patience` rounds in a row
-(default 10) are rejected, the run stops and says so. Running it again stops straight away; pass a
-larger `--patience` to keep trying, or a bigger `--filters`/`--blocks` network (a fresh run) to go
-further.
-
-Useful options (see `scripts/caro-hell/run.ts`): `--teacher-games`, `--pretrain-steps`,
-`--games`, `--sims`, `--temperature-plies` (opening moves self-play picks at random, default 3), `--round-steps`, `--arena-games`, `--rounds N` (stop after round N), and
-`--filters 32 --blocks 4` (smaller, ~4× faster network; only when the run starts).
-
-## 3. Measure
-
-```bash
-pnpm hell:arena --games 20 --time 2500   # deployed network vs the hard engine
-```
-
-## Deploying
-
-Commit `public/models/caro-hell/` (≈2 MB) whenever you are happy with it. The model's `trainedAt`
-metadata changes on every deploy, so browsers drop their old fine-tuned copies and start from the
-new base model. `ml-data/` stays local (gitignored); delete it to start over.
-
-Single-purpose tools also exist: `pnpm hell:generate` (teacher games only) and `pnpm hell:train`
-(one-off training on recorded games).
+An earlier fallback, a small network trained here, was removed with its training scripts; the
+Tengen SPRT script and its balanced openings went with them. All are in git history up to
+`4856d24`.
 
 ## Rapfi and Tengen: the engines the hell level plays
 
-Since the network plateaued around "a bit stronger than Hard", the hell level plays engines
-compiled to WebAssembly. The site sends cross-origin isolation headers (`next.config.ts`) so they
-can search on several threads.
+Both engines are compiled to WebAssembly. The site sends cross-origin isolation headers
+(`next.config.ts`) so they can search on several threads.
 
 - **[Rapfi](https://github.com/dhbloo/rapfi)** (GPL-3.0, `public/engines/rapfi/`, with its NOTICE,
   licence and our patch) plays both rules, thinking 2 s a move (`RAPFI_TURN_MS`). Our patch adds a
@@ -114,23 +41,13 @@ can search on several threads.
 The `source` of each move in the stored games (below) tells which part played it: a game with
 `tengen` moves is one where Rapfi was missing at that moment.
 
-To measure engines natively against our players (engines built into `ml-data/engines/bin/`):
+The tools below run the engines natively (built into `ml-data/engines/bin/`).
 
-```bash
-node --import tsx scripts/caro-hell/engine-match.ts --a tengen --b hell --mode block --games 20 --time 2000 --threads 1
-```
-
-### Measuring Tengen changes
+### Measuring the defence
 
 Under the blocked-ends rule the side that moves first wins almost every engine game from a
-near-empty board (80/80 in a test), so plain matches cannot tell two builds apart. Use:
-
-- **SPRT from balanced openings** (`openings/caro-15.txt`, `openings/caro-20.txt`: 400 openings
-  each that Tengen, thinking 2 s, judges close to even; made with `tengen-tune openings`):
-
-  ```bash
-  sh scripts/caro-hell/tengen-sprt.sh "ml-data/engines/tengen/target/release/pbrain-tengen --weights new.txt"
-  ```
+near-empty board (80/80 in a test), so plain matches cannot tell two builds apart. Measure how
+well the machine defends instead:
 
 - **Defence when moving second** (the hell level's usual situation): the defender always moves
   second against Tengen with more time, whose first moves are random cells near the stones.
@@ -180,7 +97,7 @@ nice node --import tsx scripts/caro-hell/book-check.ts --player strong --samples
 plays it (`rapfi-classical-book`, 2 s, 1 thread), with random near-best choices for its first
 moves; games are appended to `ml-data/caro-hell/attack/games.jsonl` and a rerun goes on until
 `--games` are stored. `hell-attack-report.ts` prints the analysis and saves it next to the games
-for later training rounds:
+for later comparison:
 
 - `analysis.json`: summary, opening tree and every game in cell names (latest run);
 - `mistakes.jsonl`: per won game, the position before the hell move that let the attacker first
@@ -209,8 +126,8 @@ devices:
 - when each engine finished loading (`loaded`, in ms after the level was picked; -1 means it
   failed);
 - every machine move: its time as the player waited for it, which part chose it (`lesson`,
-  `book`, `rapfi`, `tengen` (Rapfi was not there to answer), `search` (the hard search, when
-  Tengen had no answer) or `network`), and whether the previous game was still being analysed
+  `book`, `rapfi`, `tengen` (Rapfi was not there to answer) or `search` (the hard search, when
+  Tengen had no answer)), and whether the previous game was still being analysed
   meanwhile.
 
 A game the player left (page closed or hidden) after a machine move of 10 s or more is posted
@@ -227,7 +144,7 @@ unanswered move had waited.
 ## Checking the machine on phones
 
 `docs/plans/caro-mobile-risks.md` lists what made the machine slow or stuck on phones and the
-checks K0-K9 that prove each one gone. The browser checks (K1-K9) drive Chrome with a phone's
+checks K0-K7 and K9 that prove each one gone. The browser checks (K1-K7, K9) drive Chrome with a phone's
 screen and user agent against a production build:
 
 ```bash

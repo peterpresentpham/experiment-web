@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import useFitBoard from 'src/hooks/useFitBoard';
 import { useMessages } from 'src/i18n/client';
-import { sudokuMessages } from 'src/i18n/messages/sudoku';
+import { sudokuMessages } from 'src/i18n/messages/sudoku/client';
 import { findConflicts } from 'src/services/sudoku/game.utils';
 import { boxOf, columnOf, digitsOf, rowOf } from 'src/services/sudoku/units.utils';
 import { useSudokuStore } from 'src/states/sudoku.state';

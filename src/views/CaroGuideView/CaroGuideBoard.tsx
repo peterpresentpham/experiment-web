@@ -4,7 +4,7 @@ import { Pause, Play, RotateCcw, SkipBack, SkipForward, StepBack, StepForward } 
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from 'src/components/shadcn/button';
 import { useMessages } from 'src/i18n/client';
-import { caroGuideMessages } from 'src/i18n/messages/caroGuide';
+import { caroGuideMessages } from 'src/i18n/messages/caroGuide/client';
 import { cn } from 'src/lib/utils';
 import {
   buildFrames,

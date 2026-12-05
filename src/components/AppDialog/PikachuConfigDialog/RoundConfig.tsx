@@ -12,7 +12,7 @@ import {
 } from 'src/components/shadcn/collapsible';
 import { pikachuRoundTransformations } from 'src/configs/pikachu.constance';
 import { useMessages } from 'src/i18n/client';
-import { pikachuMessages } from 'src/i18n/messages/pikachu';
+import { pikachuMessages } from 'src/i18n/messages/pikachu/client';
 import { cn } from 'src/lib/utils';
 import { removeAtIndex } from 'src/services';
 import { TPikachuTransform } from 'src/types/pikachu.type';

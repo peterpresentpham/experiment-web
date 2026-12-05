@@ -2,7 +2,7 @@ import { CARO_EXAMPLES, CARO_SECTIONS, TCaroLevel } from 'src/configs/caroGuide.
 import { caroGuideMessages } from 'src/i18n/messages/caroGuide';
 import { getMessages } from 'src/i18n/server';
 import CaroGuideBoard from './CaroGuideBoard';
-import { Bullets, Callout, H2, H3, P } from './parts';
+import { Bullets, Callout, H2, H3, P } from 'src/components/article/parts';
 
 /** The sections of one level, each followed by its example boards. */
 export default async function LevelPanel({ level }: { level: TCaroLevel }) {

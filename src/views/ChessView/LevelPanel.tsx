@@ -2,7 +2,7 @@ import LazyChessPlayer from 'src/components/chess/LazyChessPlayer';
 import { CHESS_EXAMPLES, CHESS_SECTIONS, TChessLevel } from 'src/configs/chessGuide.config';
 import { chessMessages } from 'src/i18n/messages/chess';
 import { getMessages } from 'src/i18n/server';
-import { Bullets, Callout, H2, H3, P } from './parts';
+import { Bullets, Callout, H2, H3, P } from 'src/components/article/parts';
 
 /** The sections of one level, each followed by its 3D examples. */
 export default async function LevelPanel({ level }: { level: TChessLevel }) {

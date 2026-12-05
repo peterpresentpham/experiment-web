@@ -9,8 +9,8 @@ import {
   pikachuPieceSrc,
 } from 'src/configs/pikachu.constance';
 import { useMessages } from 'src/i18n/client';
-import { commonMessages } from 'src/i18n/messages/common';
-import { pikachuMessages } from 'src/i18n/messages/pikachu';
+import { commonMessages } from 'src/i18n/messages/common/client';
+import { pikachuMessages } from 'src/i18n/messages/pikachu/client';
 import { useDialogStore } from 'src/states/dialog.state';
 import { Dialog, DialogContent, DialogHeader } from '../shadcn/dialog';
 

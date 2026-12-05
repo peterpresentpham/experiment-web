@@ -1,7 +1,7 @@
 import { TPosition } from './global';
 
-// The piece image set: public/pikachu-<set>/piece1.png..piece90.png.
-export type TPikachuImg = 'magic' | 'vietnamese-food';
+// The piece image set: public/pikachu-<set>/piece1.webp..piece90.webp.
+export type TPikachuImg = 'magic' | 'vietnamese-food' | 'mythical';
 // 'normal' plays the round list in order; 'randomBoard' picks a random round transform.
 export type TPikachuGame = 'normal' | 'randomBoard';
 
@@ -25,6 +25,8 @@ export type TPikachuNewBoard = {
   numberOfRows: number;
   numberOfColumns: number;
   numTypes: number;
+  // Groups of piece values that look alike; a deal avoids taking two from one group.
+  lookalikes?: Array<Array<number>>;
 };
 
 export type TPikachuTransform =

@@ -4,7 +4,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { XIcon } from 'lucide-react';
 import { ComponentProps } from 'react';
 import { useMessages } from 'src/i18n/client';
-import { commonMessages } from 'src/i18n/messages/common';
+import { commonMessages } from 'src/i18n/messages/common/client';
 import { cn } from 'src/lib/utils';
 
 function Dialog({ ...props }: ComponentProps<typeof DialogPrimitive.Root>) {

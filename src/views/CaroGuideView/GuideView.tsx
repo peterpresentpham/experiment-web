@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { CARO_LEVELS } from 'src/configs/caroGuide.config';
 import { caroGuideMessages } from 'src/i18n/messages/caroGuide';
 import { getMessages } from 'src/i18n/server';
-import CaroGuideTabs, { TCaroGuidePanel } from './CaroGuideTabs';
+import LevelTabs, { TLevelPanel } from 'src/components/article/LevelTabs';
 import LevelPanel from './LevelPanel';
 
 // Same order as `caroGuideMessages.sources`.
@@ -17,7 +17,7 @@ const SOURCE_URLS = [
 
 export default async function GuideView({ level }: { level?: string }) {
   const t = await getMessages(caroGuideMessages);
-  const panels: Array<TCaroGuidePanel> = CARO_LEVELS.map((value) => ({
+  const panels: Array<TLevelPanel> = CARO_LEVELS.map((value) => ({
     value,
     ...t.levels[value],
     content: <LevelPanel level={value} />,
@@ -38,7 +38,7 @@ export default async function GuideView({ level }: { level?: string }) {
         {t.playLink}
       </Link>
 
-      <CaroGuideTabs panels={panels} defaultLevel={level} />
+      <LevelTabs panels={panels} defaultLevel={level} />
 
       <section className="mt-16 border-t pt-4 text-sm">
         <p className="font-semibold">{t.sourcesTitle}</p>

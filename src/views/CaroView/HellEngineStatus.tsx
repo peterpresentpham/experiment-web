@@ -3,7 +3,7 @@
 import { Cpu, LoaderCircle } from 'lucide-react';
 import { Badge } from 'src/components/shadcn/badge';
 import { useMessages } from 'src/i18n/client';
-import { caroMessages } from 'src/i18n/messages/caro';
+import { caroMessages } from 'src/i18n/messages/caro/client';
 import { useCaroExperienceStore } from 'src/states/caro-experience.state';
 import { useCaroStore } from 'src/states/caro.state';
 import { TCaroHellEngines } from 'src/types/caro.type';

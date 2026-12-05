@@ -5,8 +5,8 @@ import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { Button } from 'src/components/shadcn/button';
 import { useMessages } from 'src/i18n/client';
-import { blogMessages } from 'src/i18n/messages/blog';
-import { rubikSolverMessages } from 'src/i18n/messages/rubikSolver';
+import { blogMessages } from 'src/i18n/messages/blog/client';
+import { rubikSolverMessages } from 'src/i18n/messages/rubikSolver/client';
 import type { TScanResult } from 'src/lib/cube/color-scan';
 import { Face, FACES } from 'src/lib/cube/cube';
 import {

@@ -4,8 +4,8 @@ import { Bluetooth, Info, Settings } from 'lucide-react';
 import IconDialogTrigger from 'src/components/AppDialog/components/IconDialogTrigger';
 import { DIALOG_KEY } from 'src/configs/constance';
 import { useMessages } from 'src/i18n/client';
-import { caroMessages } from 'src/i18n/messages/caro';
-import { commonMessages } from 'src/i18n/messages/common';
+import { caroMessages } from 'src/i18n/messages/caro/client';
+import { commonMessages } from 'src/i18n/messages/common/client';
 import { useDialogStore } from 'src/states/dialog.state';
 import { Dialog, DialogContent, DialogHeader } from '../shadcn/dialog';
 

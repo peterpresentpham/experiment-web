@@ -1,7 +1,7 @@
 'use client';
 
 import { useMessages } from 'src/i18n/client';
-import { blogMessages } from 'src/i18n/messages/blog';
+import { blogMessages } from 'src/i18n/messages/blog/client';
 
 // `next/dynamic` loading callbacks cannot be async, so the localized text comes from a Client Component.
 export default function ThesisLoading() {

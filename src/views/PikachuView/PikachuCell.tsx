@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { pikachuPieceSrc } from 'src/configs/pikachu.constance';
 import { useMessages } from 'src/i18n/client';
-import { pikachuMessages } from 'src/i18n/messages/pikachu';
+import { pikachuMessages } from 'src/i18n/messages/pikachu/client';
 import { cn } from 'src/lib/utils';
 import { TPikachuImg } from 'src/types/pikachu.type';
 
@@ -38,7 +38,7 @@ function PikachuCell({ row, column, size, value, imgType, isSelected, onPieceCli
           alt={piece(value, row, column)}
           draggable={false}
           decoding="async"
-          className="h-full w-full animate-in object-contain p-1 drop-shadow-sm duration-200 zoom-in-75 fade-in"
+          className="h-full w-full animate-in object-contain p-0.5 drop-shadow-sm duration-200 zoom-in-75 fade-in"
         />
       )}
     </div>

@@ -63,6 +63,14 @@ describe('migratePikachuState', () => {
     expect(random.metadata.gameType).toBe('randomBoard');
   });
 
+  it('moves a game saved with the replaced creatures set to the mythical set', () => {
+    const state = migratePikachuState(
+      { metadata: { ...metadata, imgType: 'creatures' }, board: [], suggestion: [] },
+      3
+    );
+    expect(state.metadata.imgType).toBe('mythical');
+  });
+
   it('keeps a current save as it is', () => {
     const saved = {
       metadata: { ...metadata, imgType: 'vietnamese-food', stacked: true },
@@ -70,6 +78,6 @@ describe('migratePikachuState', () => {
       underBoard: [],
       suggestion: [],
     };
-    expect(migratePikachuState(saved, 3)).toEqual(saved);
+    expect(migratePikachuState(saved, 4)).toEqual(saved);
   });
 });

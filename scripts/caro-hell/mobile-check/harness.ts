@@ -59,8 +59,6 @@ export type TSession = {
   t: () => string;
   workers: Set<Worker>;
   maxWorkers: { value: number };
-  /** Requests for the network the hell level falls back to. */
-  networkRequests: { value: number };
   reports: Array<TReport>;
   reloads: { value: number };
   close: () => Promise<void>;
@@ -127,10 +125,6 @@ export async function openGame(options: TGameOptions): Promise<TSession> {
     maxWorkers.value = Math.max(maxWorkers.value, workers.size);
     worker.on('close', () => workers.delete(worker));
   });
-  const networkRequests = { value: 0 };
-  page.on('request', (request) => {
-    if (request.url().includes('/models/caro-hell/')) networkRequests.value++;
-  });
   // Full page loads after the first: reloads (navigations inside the page do not count).
   const reloads = { value: -1 };
   page.on('domcontentloaded', () => reloads.value++);
@@ -145,7 +139,6 @@ export async function openGame(options: TGameOptions): Promise<TSession> {
     t,
     workers,
     maxWorkers,
-    networkRequests,
     reports,
     reloads,
     close: () => browser.close(),

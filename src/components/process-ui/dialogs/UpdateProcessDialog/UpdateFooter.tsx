@@ -4,8 +4,8 @@ import { useProcessStateMachine } from 'src/state-machine/process.state-machine'
 import { useProcessStore } from 'src/states/process.state';
 import { ProcessMachineEvent } from 'src/types/process.type';
 import { useMessages } from 'src/i18n/client';
-import { processMessages } from 'src/i18n/messages/process';
-import { commonMessages } from 'src/i18n/messages/common';
+import { processMessages } from 'src/i18n/messages/process/client';
+import { commonMessages } from 'src/i18n/messages/common/client';
 
 interface TProps {
   onSave(): void;

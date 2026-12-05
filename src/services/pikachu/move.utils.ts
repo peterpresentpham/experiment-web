@@ -35,11 +35,16 @@ const directions = [
   [0, 1],
 ];
 
-export function findPath(params: TFindPath): Array<TPosition> | undefined {
-  const { numberOfRows, numberOfColumns, board, sourcePiece, targetPiece, numberOfLines } = params;
+/**
+ * Breadth-first search from `sourcePiece` through empty cells, turning at most `numberOfLines`
+ * times, until it reaches a cell that `isTarget` accepts.
+ */
+function searchPath(
+  params: Omit<TFindPath, 'targetPiece'>,
+  isTarget: (row: number, column: number) => boolean
+): Array<TPosition> | undefined {
+  const { numberOfRows, numberOfColumns, board, sourcePiece, numberOfLines } = params;
   const [ax, ay] = sourcePiece;
-  const [bx, by] = targetPiece;
-  if (isPositionEqual(sourcePiece, targetPiece) || board[ax][ay] != board[bx][by]) return undefined;
 
   const parent: (number[] | null)[][][] = Array.from({ length: numberOfRows + 2 }, () =>
     Array.from({ length: numberOfColumns + 2 }, () => Array(4).fill(null))
@@ -64,10 +69,9 @@ export function findPath(params: TFindPath): Array<TPosition> | undefined {
       nx <= numberOfRows + 1 &&
       ny >= 0 &&
       ny <= numberOfColumns + 1 &&
-      (board[nx][ny] === 0 || (nx === bx && ny === by))
+      (board[nx][ny] === 0 || isTarget(nx, ny))
     ) {
-      // Reached target B
-      if (nx === bx && ny === by) {
+      if (isTarget(nx, ny)) {
         const path = reconstructPath(parent, [x, y], d, sourcePiece);
         path.push([nx, ny]);
         return path;
@@ -88,57 +92,22 @@ export function findPath(params: TFindPath): Array<TPosition> | undefined {
   return undefined;
 }
 
-function _findPathWithoutTarget(
-  params: Omit<TFindPath, 'targetPiece'>
-): Array<TPosition> | undefined {
-  const { numberOfRows, numberOfColumns, board, sourcePiece, numberOfLines } = params;
+export function findPath(params: TFindPath): Array<TPosition> | undefined {
+  const { board, sourcePiece, targetPiece } = params;
   const [ax, ay] = sourcePiece;
-  const parent: (number[] | null)[][][] = Array.from({ length: numberOfRows + 2 }, () =>
-    Array.from({ length: numberOfColumns + 2 }, () => Array(4).fill(null))
+  const [bx, by] = targetPiece;
+  if (isPositionEqual(sourcePiece, targetPiece) || board[ax][ay] != board[bx][by]) return undefined;
+  return searchPath(params, (row, column) => row === bx && column === by);
+}
+
+/** The path from `sourcePiece` to any other piece of the same type. */
+function findPathToTwin(params: Omit<TFindPath, 'targetPiece'>) {
+  const { board, sourcePiece } = params;
+  const [ax, ay] = sourcePiece;
+  return searchPath(
+    params,
+    (row, column) => board[row][column] == board[ax][ay] && (row != ax || column != ay)
   );
-  const visited: boolean[][][] = Array.from({ length: numberOfRows + 2 }, () =>
-    Array.from({ length: numberOfColumns + 2 }, () => Array(4).fill(false))
-  );
-  const queue = new Queue<[number, number, number, number]>(); // [row, column, direction, turn]
-  for (let d = 0; d < 4; d++) {
-    queue.enqueue([ax, ay, d, 0]);
-    visited[ax][ay][d] = true;
-  }
-  while (!queue.isEmpty()) {
-    const [x, y, d, turns] = queue.dequeue();
-    const [dx, dy] = directions[d];
-    let nx = x + dx;
-    let ny = y + dy;
-
-    // Continue moving in the same direction
-    while (
-      nx >= 0 &&
-      nx <= numberOfRows + 1 &&
-      ny >= 0 &&
-      ny <= numberOfColumns + 1 &&
-      (board[nx][ny] === 0 || (board[nx][ny] == board[ax][ay] && (nx != ax || ny != ay)))
-    ) {
-      if (board[nx][ny] == board[ax][ay] && (nx != ax || ny != ay)) {
-        const path = reconstructPath(parent, [x, y], d, sourcePiece);
-        path.push([nx, ny]);
-        return path;
-      }
-
-      // Try all 4 directions
-      for (let nd = 0; nd < 4; nd++) {
-        const nturns = turns + (nd !== d ? 1 : 0);
-        if (nturns <= numberOfLines && !visited[nx][ny][nd]) {
-          visited[nx][ny][nd] = true;
-          parent[nx][ny][nd] = [x, y, d];
-          queue.enqueue([nx, ny, nd, nturns]);
-        }
-      }
-
-      nx += dx;
-      ny += dy;
-    }
-  }
-  return undefined;
 }
 
 export function findPathWithoutTarget(params: TFindPathWithoutTarget) {
@@ -148,7 +117,7 @@ export function findPathWithoutTarget(params: TFindPathWithoutTarget) {
     for (let j = 1; j <= numberOfColumns; j++) {
       if (board[i][j] > 0) {
         counter++;
-        const path = _findPathWithoutTarget({
+        const path = findPathToTwin({
           numberOfRows,
           numberOfColumns,
           board,

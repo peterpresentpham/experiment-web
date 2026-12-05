@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import ViewProcessItem from 'src/components/process-ui/ProcessItem/ViewProcessItem';
 import { TProcess } from 'src/types/process.type';
 import { useMessages } from 'src/i18n/client';
-import { processMessages } from 'src/i18n/messages/process';
+import { processMessages } from 'src/i18n/messages/process/client';
 
 interface TProps {
   runningProcess: TProcess | undefined;

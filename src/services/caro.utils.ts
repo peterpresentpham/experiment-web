@@ -182,12 +182,6 @@ export function createCaroMessage(type: TCaroMessage, ...message: Array<string |
   return `${type}_${message.join('_')}`;
 }
 
-export type TSyncReturnType = {
-  size: TCaroSizeBoard;
-  gameType: TCaroGame;
-  isOverride: boolean;
-};
-
 export function decodeCaroMessage(message: string) {
   const [type, ...restMessage] = message.split('_');
   const realType = type as TCaroMessage;

@@ -23,13 +23,13 @@ const HURRIED_TIMING: TTengenTiming = { optimumMs: 800, hardMs: 1_200 };
  * engine, which searches around the moves that lost here before: Rapfi (stronger in both rules),
  * or Tengen when Rapfi cannot run or is still downloading (a small engine, ready in a moment, so
  * the first moves never wait for Rapfi's files), and the hard search when Tengen has no answer
- * (every move it could play lost before, or it failed). Returns null only when no engine runs
- * here, so the caller falls back to the network. A location of -1 means the board is full.
+ * (it cannot run here, it failed, or every move it could play lost before). A location of -1 means
+ * the board is full.
  */
 export async function findTengenMove(
   request: Omit<TCaroMachineRequest, 'level'>,
   book: TExperienceBook
-): Promise<{ location: number; source: TCaroMoveSource } | null> {
+): Promise<{ location: number; source: TCaroMoveSource }> {
   const { steps, size, winMode, turn } = request;
   const started = performance.now();
   const board = new MachineBoard(size, winMode);
@@ -84,18 +84,17 @@ export async function findTengenMove(
     }
   }
 
-  const engine = await getTengen();
-  if (!engine) {
-    log('no-engine', null);
-    return null;
-  }
-  // A running engine that has no answer here: the hard search answers at once, where the network
-  // would first have to download TensorFlow.js and its weights.
+  // No answer from an engine: the hard search, which needs nothing downloaded.
   const search = () => {
     const location = findMachineMove({ ...request, level: 'hard', book });
     log('search', location);
     return { location, source: 'search' as const };
   };
+  const engine = await getTengen();
+  if (!engine) {
+    log('no-engine', null);
+    return search();
+  }
   let move: number;
   try {
     move = engine.think(

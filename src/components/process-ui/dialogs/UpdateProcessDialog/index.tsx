@@ -1,4 +1,5 @@
 import { DialogProps } from '@radix-ui/react-dialog';
+import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { Button } from 'src/components/shadcn/button';
 import { Dialog, DialogContent, DialogHeader, DialogTrigger } from 'src/components/shadcn/dialog';
@@ -9,10 +10,15 @@ import {
   TProcessTime,
   TProcess,
 } from 'src/types/process.type';
-import MainProcessList from './MainProcessList';
 import UpdateFooter from './UpdateFooter';
 import { useMessages } from 'src/i18n/client';
-import { processMessages } from 'src/i18n/messages/process';
+import { processMessages } from 'src/i18n/messages/process/client';
+
+// The form and its validation libraries load the first time the dialog opens.
+const MainProcessList = dynamic(() => import('./MainProcessList'), {
+  ssr: false,
+  loading: () => <div className="h-40 animate-pulse rounded-md bg-muted" />,
+});
 
 export default function UpdateProcessDialog(props: DialogProps) {
   const { data: text } = useMessages(processMessages);

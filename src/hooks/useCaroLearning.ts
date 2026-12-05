@@ -3,8 +3,8 @@
 import { RefObject, useEffect, useRef } from 'react';
 import { caroDeviceInfo, reportCaroGame } from 'src/services/caro-game-report/report';
 import { timingOf, TTimingLog } from 'src/services/caro-game-report/timing-log';
-import { hellLearningPlan } from 'src/services/caro-hell/learning';
 import { TGameRecord } from 'src/services/caro-machine/experience';
+import { learnBudgetMs } from 'src/services/caro-machine/learn-budget';
 import { createLearnQueue, TLearnQueue } from 'src/services/caro-machine/learn-queue';
 import { useCaroExperienceStore } from 'src/states/caro-experience.state';
 import { useCaroStore } from 'src/states/caro.state';
@@ -17,7 +17,7 @@ import {
 
 // Games finished while one is being analysed wait; past this many the oldest is not analysed.
 const MAX_WAITING_GAMES = 2;
-// Far past the analysis budget plus a fine-tune: a learner still silent then is given up on.
+// Far past the analysis budget: a learner still silent then is given up on.
 const LEARNER_TIMEOUT_MS = 120_000;
 
 type TLearnJob = {
@@ -30,26 +30,17 @@ type TLearnJob = {
 type TParams = {
   /** The game is over and worth studying. */
   isFinished: boolean;
-  /** The playing worker, told to drop old network weights after a fine-tune. */
-  workerRef: RefObject<Worker | null>;
   timingRef: RefObject<TTimingLog>;
 };
 
 /** Studies one finished game in its own worker; resolves when its lessons are saved. */
-function runLearner(job: TLearnJob, workerRef: RefObject<Worker | null>) {
+function runLearner(job: TLearnJob) {
   const experience = useCaroExperienceStore.getState();
   const learner = createMachineWorker();
   const done = new Promise<void>((resolve) => {
     learner.onmessage = (event: MessageEvent<TCaroMachineWorkerResponse>) => {
       if (event.data.type != 'learned') return;
-      const { entries, hellGame } = event.data;
-      const { fn } = useCaroExperienceStore.getState();
-      fn.finishLearning(job.game, entries);
-      if (hellGame) {
-        fn.addHellGame(hellGame);
-        // The playing worker still holds the old weights in memory.
-        if (workerRef.current) post(workerRef.current, { type: 'reload-model' });
-      }
+      useCaroExperienceStore.getState().fn.finishLearning(job.game, event.data.entries);
       resolve();
     };
     learner.onerror = () => resolve();
@@ -58,32 +49,27 @@ function runLearner(job: TLearnJob, workerRef: RefObject<Worker | null>) {
   }).finally(() => learner.terminate());
 
   post(learner, { type: 'book', entries: experience.entries });
-  const plan = hellLearningPlan(experience.hellEngines, caroDeviceInfo().device);
   post(learner, {
     type: 'learn',
-    // Only the hell level fine-tunes a network; the analysis budget applies to every level.
-    fineTune: job.level == 'hell' && plan.fineTune,
-    budgetMs: plan.budgetMs,
+    budgetMs: learnBudgetMs(caroDeviceInfo().device),
     record: job.record,
     level: job.level,
     winner: job.winner,
-    epoch: experience.epoch,
-    replay: experience.hellGames,
   });
   return { done, stop: () => learner.terminate() };
 }
 
 /**
- * Every finished game is studied: losses for the losing move, wins and draws for close calls; at
- * the hell level, where the network plays, it is fine-tuned too. The analysis runs in its own
- * worker, one game at a time, and survives a new game. A hell-level game is also reported.
+ * Every finished game is studied: losses for the losing move, wins and draws for close calls. The
+ * analysis runs in its own worker, one game at a time, and survives a new game. A hell-level game
+ * is also reported.
  */
-export default function useCaroLearning({ isFinished, workerRef, timingRef }: TParams) {
+export default function useCaroLearning({ isFinished, timingRef }: TParams) {
   const queueRef = useRef<TLearnQueue<TLearnJob> | null>(null);
   const learningGameRef = useRef('');
 
   useEffect(() => {
-    const queue = createLearnQueue<TLearnJob>((job) => runLearner(job, workerRef), {
+    const queue = createLearnQueue<TLearnJob>(runLearner, {
       maxWaiting: MAX_WAITING_GAMES,
       onBusyChange: (isBusy) => useCaroExperienceStore.getState().fn.setLearning(isBusy),
     });
@@ -92,7 +78,7 @@ export default function useCaroLearning({ isFinished, workerRef, timingRef }: TP
       queue.clear();
       queueRef.current = null;
     };
-  }, [workerRef]);
+  }, []);
 
   useEffect(() => {
     if (!isFinished) return;

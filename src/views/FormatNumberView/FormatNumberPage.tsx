@@ -1,0 +1,38 @@
+import { Metadata } from 'next';
+import { ReactNode } from 'react';
+import CssBreadcrumbs from 'src/components/CssBreadcrumbs';
+import { Separator } from 'src/components/shadcn/separator';
+import { FORMAT_NUMBER_BASE, FORMAT_NUMBER_PAGES } from 'src/configs/blog.config';
+import { blogMessages } from 'src/i18n/messages/blog';
+import { getMessages } from 'src/i18n/server';
+import { generateAppMetadata } from 'src/services';
+
+type TSlug = (typeof FORMAT_NUMBER_PAGES)[number]['slug'];
+
+const findPage = (slug: TSlug) => FORMAT_NUMBER_PAGES.find((item) => item.slug === slug)!;
+
+export async function formatNumberMetadata(slug: TSlug): Promise<Metadata> {
+  const { formatNumber } = await getMessages(blogMessages);
+  return generateAppMetadata(`${formatNumber.title} | ${formatNumber.pages[findPage(slug).slug]}`);
+}
+
+type TProps = { slug: TSlug; children: ReactNode };
+
+/** The breadcrumbs and divider shared by the pages of the format-number docs. */
+export default async function FormatNumberPage({ slug, children }: TProps) {
+  const { title, formatNumber } = await getMessages(blogMessages);
+
+  return (
+    <>
+      <CssBreadcrumbs
+        configs={[
+          { label: title, link: '/blog' },
+          { label: formatNumber.title, link: FORMAT_NUMBER_BASE },
+          { label: findPage(slug).label },
+        ]}
+      />
+      <Separator className="my-2" />
+      {children}
+    </>
+  );
+}

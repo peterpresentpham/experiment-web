@@ -2,7 +2,7 @@
 
 import { Button } from 'src/components/shadcn/button';
 import { useMessages } from 'src/i18n/client';
-import { caroMessages } from 'src/i18n/messages/caro';
+import { caroMessages } from 'src/i18n/messages/caro/client';
 import { useCaroExperienceStore } from 'src/states/caro-experience.state';
 import { useCaroStore } from 'src/states/caro.state';
 

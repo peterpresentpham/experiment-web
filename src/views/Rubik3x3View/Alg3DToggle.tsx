@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { Button } from 'src/components/shadcn/button';
 import { useMessages } from 'src/i18n/client';
-import { blogMessages } from 'src/i18n/messages/blog';
+import { blogMessages } from 'src/i18n/messages/blog/client';
 import type { MaskName } from 'src/lib/cube/render';
 
 // cubing.js touches `window` and custom elements, so the player never renders on the server.

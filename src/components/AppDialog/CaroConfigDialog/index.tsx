@@ -14,8 +14,8 @@ import PieceStyleConfig from './PieceStyleConfig';
 import CaroConfigProvider, { useCaroConfigContext } from './caroConfig.context';
 import WinTypeConfig from './WinTypeConfig';
 import { useMessages } from 'src/i18n/client';
-import { caroMessages } from 'src/i18n/messages/caro';
-import { commonMessages } from 'src/i18n/messages/common';
+import { caroMessages } from 'src/i18n/messages/caro/client';
+import { commonMessages } from 'src/i18n/messages/common/client';
 
 function CaroConfigDialogLayout() {
   const { dialog, setDialog } = useDialogStore();
@@ -90,14 +90,9 @@ function CaroConfigDialogLayout() {
       <IconDialogTrigger label={actions.config} icon={Settings} />
       <DialogContent>
         <DialogHeader>{text.title}</DialogHeader>
-        <form onSubmit={onSaveConfig} className="scroll-hidden max-h-[75vh] overflow-auto">
-          <PlayModeConfig />
-          <MachineConfig />
-          <GameTypeConfig />
-          <WinTypeConfig />
-          <BoardSizeConfig />
-          <PieceStyleConfig />
-          <div className="mt-4 flex items-center justify-between">
+        <form onSubmit={onSaveConfig}>
+          {/* Outside the scroll area, so the actions stay at the top of the dialog. */}
+          <div className="relative z-10 -mx-5 flex items-center justify-between bg-background px-5 py-2 shadow-2xl">
             <Button onClick={onNewGame}>{actions.newGame}</Button>
             <div>
               <Button type="button" onClick={onCancel} variant="outline" className="mr-2">
@@ -105,6 +100,14 @@ function CaroConfigDialogLayout() {
               </Button>
               <Button type="submit">{actions.save}</Button>
             </div>
+          </div>
+          <div className="scroll-hidden max-h-[60vh] overflow-auto">
+            <PlayModeConfig />
+            <MachineConfig />
+            <GameTypeConfig />
+            <WinTypeConfig />
+            <BoardSizeConfig />
+            <PieceStyleConfig />
           </div>
         </form>
       </DialogContent>

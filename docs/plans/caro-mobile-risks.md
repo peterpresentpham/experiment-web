@@ -2,6 +2,9 @@
 
 Cập nhật: 2026-11-26 (kết quả ván thật ở cuối).
 
+Ghi chú 2026-12-05: mạng TF.js đã bỏ khỏi app, nên kiểm tra K8 không còn trong
+`caro:mobile-check`; các mục nhắc đến mạng bên dưới là lịch sử.
+
 ## Bối cảnh
 
 Hai lỗi được báo từ điện thoại:

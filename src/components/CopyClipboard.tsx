@@ -3,7 +3,7 @@
 import { Check, Copy } from 'lucide-react';
 import { ComponentProps, MouseEvent, useState } from 'react';
 import { useMessages } from 'src/i18n/client';
-import { commonMessages } from 'src/i18n/messages/common';
+import { commonMessages } from 'src/i18n/messages/common/client';
 import { cn } from 'src/lib/utils';
 import { TIconProps } from 'src/types/global';
 

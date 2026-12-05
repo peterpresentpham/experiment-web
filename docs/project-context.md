@@ -16,6 +16,8 @@ Independent features, each under `src/app/[lang]/(dashboard)/`:
 
 - **caro**: board game with machine play, online play and the hell-level engine
 - **pikachu**: tile-matching game
+- **snake**: the snake game
+- **blocks**: the falling blocks game
 - **blog**: master thesis web book, `@peter-present/format-number` docs, Rubik guide
 - **process**: process/state machine simulator
 
@@ -31,7 +33,7 @@ Independent features, each under `src/app/[lang]/(dashboard)/`:
 | `src/structure/`                            | Generic data structures (`Queue`, `PriorityQueue`).             |
 | `src/states/`, `src/context/`, `src/hooks/` | Zustand stores, providers, hooks.                               |
 | `src/workers/`                              | Web Workers (e.g. the caro machine search, Tengen helpers).     |
-| `src/i18n/`                                 | Locale config and all UI text (`messages/*.ts`).                |
+| `src/i18n/`                                 | Locale config and all UI text (`messages/`).                    |
 | `src/types/`                                | Shared types.                                                   |
 | `src/configs/`, `src/lib/`                  | Static configuration and small shared utilities.                |
 | `src/server/`                               | The WebRTC signaling server.                                    |

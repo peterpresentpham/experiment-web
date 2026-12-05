@@ -1,5 +1,7 @@
 node_modules
 .next
+# Local training data and game logs: never part of the image.
+ml-data
 .turbo
 dist
 out

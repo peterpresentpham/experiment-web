@@ -4,7 +4,7 @@ import { Camera, Undo2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from 'src/components/shadcn/button';
 import { useMessages } from 'src/i18n/client';
-import { rubikSolverMessages } from 'src/i18n/messages/rubikSolver';
+import { rubikSolverMessages } from 'src/i18n/messages/rubikSolver/client';
 import {
   classifyStickers,
   guideRegion,

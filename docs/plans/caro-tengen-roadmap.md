@@ -19,8 +19,10 @@ nên mục tiêu thực tế là khiến việc tìm ra đường thắng khó t
   xem mục 9), 2 giây mỗi nước, 1 luồng (Safari, iPhone) đến 4 luồng (Chrome, Firefox). Luật chặn
   hai đầu đang dùng đánh giá cổ điển vì mạng vòng 0 bị tắt (xem "Dọn các lỗi còn lại").
 - **Tengen** (GPL-3.0) là dự phòng: chơi khi Rapfi còn đang tải, lỗi hoặc không chạy được. Sau đó
-  là search `hard` của app, và mạng TF.js chỉ khi không engine nào chạy được. Thứ tự này nằm ở
-  `src/services/caro-tengen/player.ts`.
+  là search `hard` của app. Thứ tự này nằm ở `src/services/caro-tengen/player.ts`.
+- Mạng TF.js (dự phòng cuối trước đây) đã bỏ ngày 2026-12-05, cùng script train, script SPRT
+  `tengen-sprt.sh`, bộ khai cuộc cân bằng và `wasm-bench.ts` nhắc ở các mục dưới; tất cả còn trong
+  lịch sử git đến commit `4856d24`.
 - Dữ liệu ván thật đến 2026-11-26 (34 ván): cả 216 nước có đo thời gian đều do Rapfi chọn, không
   có nước nào do Tengen, search hay mạng chơi; nước chậm nhất 2,25 giây.
 - Các mục dưới về Tengen (trọng số, search, build) chỉ còn ảnh hưởng tới bản dự phòng này:

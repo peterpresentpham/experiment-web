@@ -2,7 +2,7 @@ import { ComponentProps } from 'react';
 import { cn } from 'src/lib/utils';
 import { ProcessStatusType } from 'src/types/process.type';
 import { useMessages } from 'src/i18n/client';
-import { processMessages } from 'src/i18n/messages/process';
+import { processMessages } from 'src/i18n/messages/process/client';
 
 type TProps = {
   state: ProcessStatusType;

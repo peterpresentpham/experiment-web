@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTrigger } from 'src/componen
 import { useProcessStateMachine } from 'src/state-machine/process.state-machine';
 import { TProcessMeasureMetrics } from 'src/types/process.type';
 import { useMessages } from 'src/i18n/client';
-import { processMessages } from 'src/i18n/messages/process';
+import { processMessages } from 'src/i18n/messages/process/client';
 
 export default function MetricDialog(props: DialogProps) {
   const { metrics } = useMessages(processMessages);

@@ -12,7 +12,14 @@ export function attachSignalingServer(httpServer) {
   const io = new Server(httpServer, { cors: { origin: '*' } });
   const namespace = io.of('/game-signal');
 
-  /** @type {Map<string, { hostSocketId: string, guestSocketId: string | null, createdAt: number }>} */
+  /**
+   * @typedef {object} TRoom
+   * @property {string} hostSocketId
+   * @property {string | null} guestSocketId
+   * @property {string | null} hostSignal The latest signal of the host, replayed to a joining guest.
+   * @property {number} createdAt
+   */
+  /** @type {Map<string, TRoom>} */
   const rooms = new Map();
   /** @type {Map<string, string>} */
   const socketRooms = new Map();
@@ -43,7 +50,12 @@ export function attachSignalingServer(httpServer) {
   namespace.on('connection', (socket) => {
     socket.on('create_room', () => {
       const roomCode = generateRoomCode();
-      rooms.set(roomCode, { hostSocketId: socket.id, guestSocketId: null, createdAt: Date.now() });
+      rooms.set(roomCode, {
+        hostSocketId: socket.id,
+        guestSocketId: null,
+        hostSignal: null,
+        createdAt: Date.now(),
+      });
       socketRooms.set(socket.id, roomCode);
       socket.emit('room_created', { roomCode });
     });
@@ -62,14 +74,20 @@ export function attachSignalingServer(httpServer) {
       socketRooms.set(socket.id, roomCode);
       socket.emit('joined_room', { roomCode });
       namespace.to(room.hostSocketId).emit('peer_joined');
+      if (room.hostSignal) socket.emit('receive_signal', { signal: room.hostSignal });
     });
 
     socket.on('send_signal', ({ roomCode, signal }) => {
       const room = rooms.get(roomCode);
       if (!room) return;
-      const targetSocketId =
-        room.hostSocketId === socket.id ? room.guestSocketId : room.hostSocketId;
-      if (targetSocketId) namespace.to(targetSocketId).emit('receive_signal', { signal });
+      if (socket.id === room.hostSocketId) {
+        // The host makes its offer as soon as the room exists, usually before anyone has joined,
+        // and a peer without trickle ICE never repeats it.
+        room.hostSignal = signal;
+        if (room.guestSocketId) namespace.to(room.guestSocketId).emit('receive_signal', { signal });
+      } else if (socket.id === room.guestSocketId) {
+        namespace.to(room.hostSocketId).emit('receive_signal', { signal });
+      }
     });
 
     socket.on('disconnect', () => {

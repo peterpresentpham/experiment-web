@@ -2,7 +2,7 @@ import { Bluetooth, Settings } from 'lucide-react';
 import { Button } from 'src/components/shadcn/button';
 import { useCaroConnectionContext } from 'src/context/caro-connection.context';
 import { useMessages } from 'src/i18n/client';
-import { caroMessages } from 'src/i18n/messages/caro';
+import { caroMessages } from 'src/i18n/messages/caro/client';
 import { TPlayMode } from 'src/types/caro.type';
 import { useCaroConfigContext } from '../CaroConfigDialog/caroConfig.context';
 

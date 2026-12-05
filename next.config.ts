@@ -2,6 +2,8 @@
 const nextConfig = {
   // Automatically Copying Traced Files
   output: 'standalone',
+  // The dev log route reads `ml-data/`, which would otherwise be traced into the server build.
+  outputFileTracingExcludes: { '/*': ['./ml-data/**/*'] },
   reactStrictMode: true,
   images: {
     deviceSizes: [520, 640, 750, 828, 1080, 1200, 1920, 2048, 3840],

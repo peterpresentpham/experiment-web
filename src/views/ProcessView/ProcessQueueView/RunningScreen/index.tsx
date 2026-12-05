@@ -6,7 +6,7 @@ import { ProcessMachineEvent, TProcess } from 'src/types/process.type';
 import ExportImportData from '../../ExportImportData';
 import RunningProcessView from './RunningProcessView';
 import { useMessages } from 'src/i18n/client';
-import { processMessages } from 'src/i18n/messages/process';
+import { processMessages } from 'src/i18n/messages/process/client';
 
 interface TProps {
   runningProcess: TProcess | undefined;

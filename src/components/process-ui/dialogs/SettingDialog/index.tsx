@@ -12,8 +12,8 @@ import {
 } from 'src/components/shadcn/dialog';
 import { ProcessSchedulerConfigs } from 'src/configs/constance';
 import { useMessages } from 'src/i18n/client';
-import { commonMessages } from 'src/i18n/messages/common';
-import { processMessages } from 'src/i18n/messages/process';
+import { commonMessages } from 'src/i18n/messages/common/client';
+import { processMessages } from 'src/i18n/messages/process/client';
 import { useProcessStore } from 'src/states/process.state';
 
 export default function SettingDialog(props: DialogProps) {

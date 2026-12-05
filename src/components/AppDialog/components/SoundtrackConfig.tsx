@@ -1,7 +1,7 @@
 import { Volume2, VolumeOff } from 'lucide-react';
 import { Button } from 'src/components/shadcn/button';
 import { useMessages } from 'src/i18n/client';
-import { commonMessages } from 'src/i18n/messages/common';
+import { commonMessages } from 'src/i18n/messages/common/client';
 import { SOUND_EFFECTS } from 'src/services/soundtrack';
 import { useConfigStore } from 'src/states/config.state';
 import { TSound } from 'src/types/global';

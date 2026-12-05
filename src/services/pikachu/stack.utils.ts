@@ -38,8 +38,11 @@ export function createUnderBoard(params: {
   numberOfColumns: number;
   numTypes: number;
   ratio: number;
+  lookalikes?: Array<Array<number>>;
+  // The visible layer, so the hidden pieces do not bring in lookalikes of the visible ones.
+  topBoard?: TBoard;
 }): TBoard {
-  const { numberOfRows, numberOfColumns, numTypes, ratio } = params;
+  const { numberOfRows, numberOfColumns, numTypes, ratio, lookalikes, topBoard } = params;
   const under = emptyBoard(numberOfRows, numberOfColumns);
   const count = Math.floor((numberOfRows * numberOfColumns * ratio) / 2) * 2;
   if (count == 0) return under;
@@ -47,7 +50,8 @@ export function createUnderBoard(params: {
   const cells: Array<TPosition> = [];
   for (let i = 1; i <= numberOfRows; i++)
     for (let j = 1; j <= numberOfColumns; j++) cells.push([i, j]);
-  const tiles = _createRawBoard(count, numTypes);
+  const inUse = topBoard?.flat().filter((value) => value > 0);
+  const tiles = _createRawBoard(count, numTypes, undefined, lookalikes, inUse);
   shuffle(cells)
     .slice(0, count)
     .forEach(([i, j], index) => (under[i][j] = tiles[index]));
@@ -147,9 +151,11 @@ export function changeStackedBoard(params: {
   numberOfColumns: number;
   numTypes: number;
   numberOfLines: number;
+  lookalikes?: Array<Array<number>>;
 }) {
   const { currentBoard, underBoard, numberOfRows, numberOfColumns, numTypes, numberOfLines } =
     params;
+  const { lookalikes } = params;
   const board = currentBoard.map((row) => row.slice());
   const under = underBoard.map((row) => row.slice());
   if (filledCells(board, numberOfRows, numberOfColumns).length == 0)
@@ -161,7 +167,8 @@ export function changeStackedBoard(params: {
   const topCells = filledCells(board, numberOfRows, numberOfColumns);
   const underCells = filledCells(under, numberOfRows, numberOfColumns);
   for (;;) {
-    const tiles = _createRawBoard(topCells.length + underCells.length, numTypes);
+    const total = topCells.length + underCells.length;
+    const tiles = _createRawBoard(total, numTypes, undefined, lookalikes);
     topCells.forEach(([i, j], index) => (board[i][j] = tiles[index]));
     underCells.forEach(([i, j], index) => (under[i][j] = tiles[topCells.length + index]));
     const path = findPathWithoutTarget({ board, numberOfRows, numberOfColumns, numberOfLines });

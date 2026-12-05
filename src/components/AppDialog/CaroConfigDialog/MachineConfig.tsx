@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { TitleContainer } from 'src/components/box/TitleBox';
 import { Button } from 'src/components/shadcn/button';
 import { useMessages } from 'src/i18n/client';
-import { caroMessages } from 'src/i18n/messages/caro';
+import { caroMessages } from 'src/i18n/messages/caro/client';
 import { useCaroExperienceStore } from 'src/states/caro-experience.state';
 import { TCaroMachineLevel } from 'src/types/caro.type';
 import { useCaroConfigContext } from './caroConfig.context';
@@ -21,8 +21,8 @@ export default function MachineConfig() {
   const memoryCount = useCaroExperienceStore((state) => state.entries.length);
   const isLearning = useCaroExperienceStore((state) => state.isLearning);
   const clearMemory = useCaroExperienceStore((state) => state.fn.clear);
-  const hellModel = useCaroExperienceStore((state) => state.hellModel);
-  const hellTrainedGames = useCaroExperienceStore((state) => state.hellTrainedGames);
+  const hellEngines = useCaroExperienceStore((state) => state.hellEngines);
+  const isEngineMissing = hellEngines?.rapfi == 'failed' && hellEngines.tengen == 'failed';
 
   if (playMode != 'machine') return null;
 
@@ -45,12 +45,7 @@ export default function MachineConfig() {
         ))}
         {machineLevel == 'hell' && (
           <p className="w-full text-sm text-muted-foreground">
-            {hellModel == 'ready'
-              ? text.hellHint.ready(hellTrainedGames)
-              : hellModel == 'missing'
-                ? text.hellHint.missing
-                : text.hellHint.unknown}{' '}
-            {text.hellHint.report}
+            {isEngineMissing ? text.hellHint.missing : text.hellHint.engine} {text.hellHint.report}
           </p>
         )}
       </TitleContainer>

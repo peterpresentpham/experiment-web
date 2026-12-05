@@ -1,0 +1,127 @@
+import type { TCommonMessages } from './type';
+
+export const commonEn: TCommonMessages = {
+  site: {
+    description:
+      'A playground of small web experiments: board games, an OS process scheduler visualizer and a chat app.',
+  },
+  nav: {
+    caro: {
+      title: 'Caro',
+      description: 'Classic five-in-a-row with offline, online (peer-to-peer) and blind modes.',
+      tag: 'Game',
+    },
+    pikachu: {
+      title: 'Pikachu',
+      description: 'Match pairs of tiles across a board that shifts as you clear it.',
+      tag: 'Game',
+    },
+    sudoku: {
+      title: 'Sudoku',
+      description:
+        'Classic number puzzle with four difficulty levels, a daily puzzle and hints that teach.',
+      tag: 'Game',
+    },
+    snake: {
+      title: 'Snake',
+      description: 'Steer a growing snake to its food, with three speeds and wrap-around walls.',
+      tag: 'Game',
+    },
+    blocks: {
+      title: 'Blocks',
+      description: 'Stack falling blocks and clear lines before they reach the top.',
+      tag: 'Game',
+    },
+    blog: {
+      title: 'Blog',
+      description: 'A master thesis on account abstraction and ZK proofs, plus library docs.',
+      tag: 'Writing',
+    },
+    process: {
+      title: 'Process',
+      description: 'Visualize how an operating system schedules processes across CPU cores.',
+      tag: 'Simulation',
+    },
+  },
+  header: {
+    homeLabel: 'Experiment Web home',
+    mainNav: 'Main',
+    mobileNav: 'Mobile',
+    openMenu: 'Open menu',
+    menu: 'Menu',
+    menuDescription: 'Navigate between experiments',
+    home: 'Home',
+  },
+  home: {
+    intro:
+      'A playground of small web experiments: board games you can play with a friend, an operating-system scheduler you can watch, and a chat app.',
+    source: 'Source on GitHub',
+    portfolio: 'Portfolio',
+    experiments: 'Experiments',
+  },
+  notFound: {
+    title: 'Page not found',
+    description: 'The page you are looking for does not exist.',
+    back: 'Back to home',
+  },
+  error: {
+    title: 'Something went wrong',
+    description: 'An unexpected error occurred. Please try again.',
+    retry: 'Try again',
+  },
+  loading: 'Loading',
+  settings: {
+    open: 'Open settings',
+    title: 'Settings',
+    language: 'Language',
+    theme: 'Theme',
+    themes: { system: 'System', light: 'Light', dark: 'Dark' },
+    toggleTheme: 'Toggle dark mode',
+    sound: 'Sound effects and background music',
+    mute: 'Mute',
+    unmute: 'Unmute',
+    backgroundMute: 'Mute background',
+    backgroundUnmute: 'Unmute background',
+    effectsVolume: 'Effects volume',
+    musicVolume: 'Music volume',
+    preview: 'Listen',
+    samples: {
+      click: 'Button',
+      select: 'Pick a piece',
+      deselect: 'Drop a piece',
+      match: 'Match',
+      hint: 'Hint',
+      shuffle: 'New board',
+      place: 'Your stone',
+      placeOpponent: 'Opponent stone',
+      undo: 'Undo',
+      error: 'Not allowed',
+      round: 'Round cleared',
+      win: 'Win',
+      lose: 'Lose',
+      draw: 'Draw',
+      noMove: 'No moves left',
+    },
+  },
+  actions: {
+    save: 'Save',
+    cancel: 'Cancel',
+    newGame: 'New game',
+    undo: 'Undo',
+    config: 'Config',
+    instructions: 'Instructions',
+    copy: 'Copy',
+    copied: 'Copied',
+  },
+  languageNames: { en: 'English', vi: 'Tiếng Việt' },
+  ui: {
+    close: 'Close',
+    breadcrumb: 'Breadcrumb',
+    pagination: 'Pagination',
+    previous: 'Previous',
+    next: 'Next',
+    previousPage: 'Go to previous page',
+    nextPage: 'Go to next page',
+    morePages: 'More pages',
+  },
+};

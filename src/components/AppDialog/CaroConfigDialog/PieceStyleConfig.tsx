@@ -3,7 +3,7 @@ import CaroPiece from 'src/components/games/CaroPiece';
 import { Button } from 'src/components/shadcn/button';
 import { CARO_PIECE_STYLES } from 'src/configs/caroPieces.config';
 import { useMessages } from 'src/i18n/client';
-import { caroMessages } from 'src/i18n/messages/caro';
+import { caroMessages } from 'src/i18n/messages/caro/client';
 import { cn } from 'src/lib/utils';
 import { useCaroPiecesStore } from 'src/states/caro-pieces.state';
 import type { TCaroPieceStyle } from 'src/types/caro.type';

@@ -18,6 +18,8 @@ export enum DIALOG_KEY {
   pikachuConfigDialog = 'pikachuConfigDialog',
   pikachuInstructionDialog = 'pikachuInstructionDialog',
   sudokuInstructionDialog = 'sudokuInstructionDialog',
+  snakeInstructionDialog = 'snakeInstructionDialog',
+  blocksInstructionDialog = 'blocksInstructionDialog',
   changeBoardConfirmDialog = 'changeBoardConfirmDialog',
   globalConfigDialog = 'globalConfigDialog',
 }

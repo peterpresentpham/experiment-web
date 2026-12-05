@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
+  PIKACHU_MAX_BOARD_PIECE_SIZE,
   PIKACHU_NUM_TYPES,
   PIKACHU_PIECE_SIZE,
   pikachuPieceSrc,
@@ -37,7 +38,7 @@ function PikachuViewLayout() {
       (width, height) => {
         const columnSize = width / (numberOfColumns + 2);
         const rowSize = height / (numberOfRows + 2);
-        return Math.min(columnSize, rowSize, PIKACHU_PIECE_SIZE);
+        return Math.min(columnSize, rowSize, PIKACHU_MAX_BOARD_PIECE_SIZE);
       },
       [numberOfColumns, numberOfRows]
     ),

@@ -4,7 +4,7 @@ import { ComponentProps, memo, useMemo } from 'react';
 import CaroPiece from 'src/components/games/CaroPiece';
 import GameWinLines from 'src/components/games/GameWinLines';
 import { useMessages } from 'src/i18n/client';
-import { caroMessages } from 'src/i18n/messages/caro';
+import { caroMessages } from 'src/i18n/messages/caro/client';
 import { cn } from 'src/lib/utils';
 import { useCaroPiecesStore } from 'src/states/caro-pieces.state';
 import { TCaroGame, TTurn, TWinState } from 'src/types/caro.type';

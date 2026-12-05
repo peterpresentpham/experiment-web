@@ -151,11 +151,8 @@ async function k2(): Promise<TResult> {
     const slow = times.filter((time) => time == null || time > 10_000).length;
     return result(
       'K2',
-      failures >= 2 &&
-        session.networkRequests.value == 0 &&
-        slow == 0 &&
-        badge == 'Đang tải Rapfi…',
-      `tengen tải ${failures} lần, nước (ms) ${times.join(', ')}, header "${badge}", tải mạng TF.js ${session.networkRequests.value} lần`
+      failures >= 2 && slow == 0 && badge == 'Đang tải Rapfi…',
+      `tengen tải ${failures} lần, nước (ms) ${times.join(', ')}, header "${badge}"`
     );
   } finally {
     await session.close();
@@ -347,37 +344,6 @@ async function k7(): Promise<TResult> {
   );
 }
 
-/** K8: nothing falls back to the TensorFlow.js network. */
-async function k8(): Promise<TResult> {
-  const lines: Array<string> = [];
-  let passed = true;
-  for (const profile of [...PHONES, 'desktop'] as const) {
-    for (const size of [15, 20] as const) {
-      const session = await openGame({
-        url: URL,
-        profile,
-        size,
-        network: profile == 'desktop' ? 'none' : '3g',
-      });
-      try {
-        await playGame(session.page);
-        await sleep(1_000);
-        const sources = session.reports.flatMap(
-          (report) => report.timing?.moves.map((move) => move.source) ?? []
-        );
-        const bad = session.networkRequests.value > 0 || sources.includes('network');
-        passed &&= !bad;
-        lines.push(
-          `${profile} ${size}: ${[...new Set(sources)].join('/') || 'không có báo cáo'}${bad ? ' (MẠNG TF.js)' : ''}`
-        );
-      } finally {
-        await session.close();
-      }
-    }
-  }
-  return result('K8', passed, lines.join('; '));
-}
-
 /** K9: everything together, per device: two games with an idle wait between them. */
 async function k9(): Promise<TResult> {
   const lines: Array<string> = [];
@@ -464,7 +430,6 @@ const CHECKS: Record<string, () => Promise<TResult>> = {
   K5: k5,
   K6: k6,
   K7: k7,
-  K8: k8,
   K9: k9,
 };
 

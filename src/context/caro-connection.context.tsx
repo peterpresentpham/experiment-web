@@ -10,11 +10,11 @@ import {
   useRef,
   useState,
 } from 'react';
-import Peer, { Instance } from 'simple-peer';
+import type { Instance } from 'simple-peer';
 import { toast } from 'sonner';
-import useGameSignalingSocket from 'src/hooks/useGameSignalingSocket';
+import useCaroOnlineTransport from 'src/hooks/useCaroOnlineTransport';
 import { useMessages } from 'src/i18n/client';
-import { caroMessages } from 'src/i18n/messages/caro';
+import { caroMessages } from 'src/i18n/messages/caro/client';
 import { createCaroMessage, decodeCaroMessage } from 'src/services/caro.utils';
 import { useCaroStore } from 'src/states/caro.state';
 import { useCaroChat } from 'src/states/messenger.state';
@@ -55,17 +55,21 @@ export default function CaroConnectionProvider({ children }: TProps) {
   const [role, setRole] = useState<TRole>('host');
   const [roomCode, setRoomCode] = useState('');
   const [connection, setConnection] = useState<TConnection>('init');
-  const { socket } = useGameSignalingSocket();
   const { connection: text, config: configText } = useMessages(caroMessages);
   const roomCodeRef = useRef('');
   const pendingSignalRef = useRef<string | null>(null);
+  // The live peer, for socket handlers: a signal can arrive before the next render, and it must be
+  // applied once, which a state updater does not guarantee.
+  const peerRef = useRef<Instance | null>(null);
   const {
     fn: { addChats },
   } = useCaroChat();
   const {
-    metadata: { size, gameType, isOverride },
+    metadata: { size, gameType, isOverride, playMode },
     fn: { setMetadata, move, undo, reset },
   } = useCaroStore();
+  const { transport, retry } = useCaroOnlineTransport(playMode == 'online');
+  const socket = transport?.socket ?? null;
 
   const flushRoomCode = useCallback(
     (code: string) => {
@@ -90,28 +94,49 @@ export default function CaroConnectionProvider({ children }: TProps) {
     [socket]
   );
 
-  const initConnection = useCallback((type: TRole) => {
-    setRole(type);
-    setConnection('connecting');
-    if (type == 'host') {
-      const p = new Peer({ initiator: true, trickle: false });
-      setPeer(p);
-    }
+  const replacePeer = useCallback((next: Instance | null) => {
+    peerRef.current = next;
+    setPeer(next);
   }, []);
+
+  /** Back to the state before connecting, so that a new connection can be made. */
+  const resetConnection = useCallback(() => {
+    setConnection('init');
+    setRoomCode('');
+    roomCodeRef.current = '';
+    pendingSignalRef.current = null;
+    replacePeer(null);
+  }, [replacePeer]);
+
+  const initConnection = useCallback(
+    (type: TRole) => {
+      if (!transport) {
+        toast.error(text.notReady);
+        retry();
+        return;
+      }
+      setRole(type);
+      setConnection('connecting');
+      if (type == 'host') {
+        replacePeer(new transport.Peer({ initiator: true, trickle: false }));
+      }
+    },
+    [transport, retry, text, replacePeer]
+  );
 
   const joinRoom = useCallback(
     (code: string) => {
-      if (!socket) {
+      if (!transport) {
         toast.error(text.notReady);
+        retry();
         return;
       }
       roomCodeRef.current = code;
       setRoomCode(code);
-      const p = new Peer({ initiator: false, trickle: false });
-      setPeer(p);
-      socket.emit('join_room', { roomCode: code });
+      replacePeer(new transport.Peer({ initiator: false, trickle: false }));
+      transport.socket.emit('join_room', { roomCode: code });
     },
-    [socket, text]
+    [transport, retry, text, replacePeer]
   );
 
   useEffect(() => {
@@ -128,20 +153,10 @@ export default function CaroConnectionProvider({ children }: TProps) {
     };
     const onRoomError = ({ reason }: { reason: string }) => {
       toast.error(text.roomErrors[reason as keyof typeof text.roomErrors] ?? reason);
-      setConnection('init');
-      setRoomCode('');
-      roomCodeRef.current = '';
-      setPeer((current) => {
-        current?.destroy();
-        return null;
-      });
+      peerRef.current?.destroy();
+      resetConnection();
     };
-    const onReceiveSignal = ({ signal }: { signal: string }) => {
-      setPeer((current) => {
-        current?.signal(signal);
-        return current;
-      });
-    };
+    const onReceiveSignal = ({ signal }: { signal: string }) => peerRef.current?.signal(signal);
 
     socket.on('room_created', onRoomCreated);
     socket.on('peer_joined', onPeerJoined);
@@ -156,7 +171,7 @@ export default function CaroConnectionProvider({ children }: TProps) {
       socket.off('room_error', onRoomError);
       socket.off('receive_signal', onReceiveSignal);
     };
-  }, [socket, connection, flushRoomCode, text]);
+  }, [socket, connection, flushRoomCode, resetConnection, text]);
 
   useEffect(() => {
     if (peer && connection == 'connected' && role == 'host') {
@@ -211,16 +226,26 @@ export default function CaroConnectionProvider({ children }: TProps) {
       });
 
       peer.on('close', () => {
-        setConnection('init');
-        setRoomCode('');
-        roomCodeRef.current = '';
+        // A peer that was already replaced must not reset its successor.
+        if (peerRef.current !== peer) return;
         toast.info(text.closed);
-        if (peer) peer.destroy();
+        resetConnection();
       });
 
       return () => peer.destroy();
     }
-  }, [addChats, move, peer, sendSignal, setMetadata, reset, undo, text, configText]);
+  }, [
+    addChats,
+    move,
+    peer,
+    sendSignal,
+    setMetadata,
+    reset,
+    resetConnection,
+    undo,
+    text,
+    configText,
+  ]);
 
   const contextData = useMemo<TCaroConnectionContext>(() => {
     return {

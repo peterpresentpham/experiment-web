@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import SudokuInstructionDialog from 'src/components/AppDialog/SudokuInstructionDialog';
+import GameInstructionDialog from 'src/components/AppDialog/GameInstructionDialog';
+import { DIALOG_KEY } from 'src/configs/constance';
 import GameToolbar from 'src/components/games/GameToolbar';
 import { Badge } from 'src/components/shadcn/badge';
 import { Button } from 'src/components/shadcn/button';
 import { useMessages } from 'src/i18n/client';
-import { commonMessages } from 'src/i18n/messages/common';
-import { sudokuMessages } from 'src/i18n/messages/sudoku';
+import { commonMessages } from 'src/i18n/messages/common/client';
+import { sudokuMessages } from 'src/i18n/messages/sudoku/client';
 import { formatElapsed } from 'src/services/sudoku/game.utils';
 import { TSudokuMode, useSudokuStore } from 'src/states/sudoku.state';
 import { TSound } from 'src/types/global';
@@ -43,7 +44,12 @@ export default function SudokuHeader({ isGenerating, onStart }: TProps) {
           {hintsUsed > 0 && <Badge variant="secondary">{text.status.hints(hintsUsed)}</Badge>}
         </div>
       }
-      tools={<SudokuInstructionDialog />}
+      tools={
+        <GameInstructionDialog
+          dialogKey={DIALOG_KEY.sudokuInstructionDialog}
+          instruction={text.instruction}
+        />
+      }
       actions={
         <>
           <div role="group" className="flex items-center gap-1">

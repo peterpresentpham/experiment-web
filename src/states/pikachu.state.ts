@@ -57,6 +57,7 @@ type TPikachuSavedState = Pick<
  * the default set, and a board using pieces past the sets' range is dropped.
  * Version 3 dropped the 'blind' game type and merged 'customBoard' into 'normal' (both played the
  * round list in order), and added stacking, off for older saves.
+ * Version 4 replaced the 'creatures' image set with 'mythical'.
  */
 export function migratePikachuState(persistedState: unknown, version: number) {
   const state = { ...(persistedState as TPikachuSavedState) };
@@ -73,6 +74,9 @@ export function migratePikachuState(persistedState: unknown, version: number) {
       (state.metadata.gameType as string) == 'randomBoard' ? 'randomBoard' : 'normal';
     state.metadata = { ...state.metadata, gameType, stacked: false };
     state.underBoard = [];
+  }
+  if (version < 4 && (state.metadata?.imgType as string) == 'creatures') {
+    state.metadata = { ...state.metadata, imgType: 'mythical' };
   }
   return state as TPikachuStateType;
 }
@@ -153,7 +157,7 @@ export const usePikachuStore = create<
     }),
     {
       name: 'experiment.pikachu',
-      version: 3,
+      version: 4,
       migrate: migratePikachuState,
       partialize: (state) => {
         const { fn, ...rest } = state;

@@ -62,7 +62,7 @@ const tengen = createRetryingLoad<TTengen>(
 
 /**
  * The engine, or null where WebAssembly cannot run it or its download failed (the caller falls
- * back to the network). A failed download is tried again on the next call.
+ * back to the hard search). A failed download is tried again on the next call.
  */
 export const getTengen = tengen.get;
 /** Whether the engine is loading, ready or unavailable, for the header. */

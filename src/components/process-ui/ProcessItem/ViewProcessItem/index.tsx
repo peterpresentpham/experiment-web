@@ -10,7 +10,7 @@ import { ProcessStatusType, TProcess } from 'src/types/process.type';
 import BlockTaskList from './BlockTaskList';
 import { Clock, Timer } from 'lucide-react';
 import { useMessages } from 'src/i18n/client';
-import { processMessages } from 'src/i18n/messages/process';
+import { processMessages } from 'src/i18n/messages/process/client';
 
 interface TProps {
   data: TProcess;

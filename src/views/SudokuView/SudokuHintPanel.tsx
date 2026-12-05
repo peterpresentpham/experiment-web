@@ -1,6 +1,6 @@
 import { Button } from 'src/components/shadcn/button';
 import { useMessages } from 'src/i18n/client';
-import { sudokuMessages } from 'src/i18n/messages/sudoku';
+import { sudokuMessages } from 'src/i18n/messages/sudoku/client';
 import { describeSudokuStep, sudokuCellName } from 'src/services/sudoku/describe.utils';
 import { useSudokuStore } from 'src/states/sudoku.state';
 

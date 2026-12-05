@@ -6,7 +6,7 @@ import { useTransition } from 'react';
 import { Button } from 'src/components/shadcn/button';
 import { saveLocale, useLocale, useMessages } from 'src/i18n/client';
 import { LOCALES, TLocale } from 'src/i18n/config';
-import { commonMessages } from 'src/i18n/messages/common';
+import { commonMessages } from 'src/i18n/messages/common/client';
 
 export default function LanguageConfig() {
   const locale = useLocale();

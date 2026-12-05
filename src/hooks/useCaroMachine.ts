@@ -46,7 +46,6 @@ export default function useCaroMachine({ isOver, move }: TParams) {
   const winMode = useCaroStore((state) => state.metadata.winMode);
   const turn = useCaroStore((state) => state.turn);
   const stepCount = useCaroStore((state) => state.stepsOrder.length);
-  const epoch = useCaroExperienceStore((state) => state.epoch);
   const workerRef = useRef<Worker | null>(null);
   const requestIdRef = useRef(0);
   const timingRef = useRef(createTimingLog());
@@ -64,7 +63,6 @@ export default function useCaroMachine({ isOver, move }: TParams) {
   useCaroLearning({
     // Easy is meant to stay beatable, and 3x3 has nothing to learn.
     isFinished: isMachineMode && machineLevel != 'easy' && size != 3 && isOver,
-    workerRef,
     timingRef,
   });
 
@@ -98,8 +96,6 @@ export default function useCaroMachine({ isOver, move }: TParams) {
       if (response.type == 'hell-engines') {
         fn.setHellEngines(response.engines);
         recordEngineLoads(timingRef.current, response.engines, performance.now());
-      } else if (response.type == 'hell-status') {
-        fn.setHellModel(response.available ? 'ready' : 'missing');
       } else if (response.type == 'move-failed') {
         if (response.id == requestIdRef.current) recover();
       } else if (response.type == 'move' && response.location >= 0) {
@@ -123,14 +119,14 @@ export default function useCaroMachine({ isOver, move }: TParams) {
     };
   }, [workerKind, generation]);
 
-  // Loads the hell level's engine for this rule as soon as the level is picked.
+  // Loads the hell level's engines for this rule as soon as the level is picked.
   useEffect(() => {
     const worker = workerRef.current;
     if (!isHell || !worker) return;
     // Load times count from the first time the level is picked.
     timingRef.current.loadSince ??= performance.now();
-    post(worker, { type: 'warm-up', epoch, winMode });
-  }, [isHell, epoch, winMode, generation]);
+    post(worker, { type: 'warm-up', winMode });
+  }, [isHell, winMode, generation]);
 
   // Easy to hard play Tengen on boards above 3x3: its download starts when the level is picked.
   useEffect(() => {
@@ -225,7 +221,6 @@ export default function useCaroMachine({ isOver, move }: TParams) {
       winMode,
       turn: machineTurn,
       level: machineLevel,
-      epoch: useCaroExperienceStore.getState().epoch,
     });
 
     return () => {

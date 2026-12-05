@@ -23,7 +23,43 @@ export function _refineNumTypes(halfCells: number, numTypes: number) {
   } else return __refineNumTypes(halfCells, numTypes, 0.5);
 }
 
-export function _createRawBoard(totalCells: number, numTypes: number, percent?: number) {
+/**
+ * The order in which types (0-based) are dealt: random, except that a type looking like an earlier
+ * one goes to the back, so it is only used when there are not enough distinct types. Values in
+ * `inUse` are already on the board: they stay in front and push their lookalikes back.
+ */
+export function pickTypeOrder(
+  numTypes: number,
+  lookalikes: Array<Array<number>> = [],
+  inUse: Array<number> = []
+) {
+  const order = randomSubGroup(numTypes);
+  if (lookalikes.length == 0) return order;
+
+  const groupOf = new Map<number, number>();
+  lookalikes.forEach((group, index) => group.forEach((value) => groupOf.set(value - 1, index)));
+  const onBoard = new Set(inUse.map((value) => value - 1));
+  const takenGroups = new Set(Array.from(onBoard, (type) => groupOf.get(type)));
+
+  const distinct: Array<number> = [];
+  const similar: Array<number> = [];
+  for (const type of order) {
+    const group = groupOf.get(type);
+    if (onBoard.has(type) || group === undefined || !takenGroups.has(group)) {
+      distinct.push(type);
+      takenGroups.add(group);
+    } else similar.push(type);
+  }
+  return [...distinct, ...similar];
+}
+
+export function _createRawBoard(
+  totalCells: number,
+  numTypes: number,
+  percent?: number,
+  lookalikes?: Array<Array<number>>,
+  inUse?: Array<number>
+) {
   if (totalCells % 2 !== 0)
     throw new Error('Total number of cells must be even for matching pairs.');
 
@@ -33,7 +69,7 @@ export function _createRawBoard(totalCells: number, numTypes: number, percent?: 
     ? __refineNumTypes(halfCells, numTypes, percent)
     : _refineNumTypes(halfCells, numTypes);
 
-  const _arr = randomSubGroup(numTypes);
+  const _arr = pickTypeOrder(numTypes, lookalikes, inUse);
   for (let i = 0; i < halfCells; i++) {
     const id = i % refinedNumTypes;
     tileIds.push(_arr[id] + 1);
@@ -47,8 +83,9 @@ export function _createRawBoard(totalCells: number, numTypes: number, percent?: 
   return pairedTiles;
 }
 
-function createBoard(rows: number, cols: number, numTypes: number): Array<Array<number>> {
-  const pairedTiles = _createRawBoard(rows * cols, numTypes);
+function createBoard(params: TPikachuNewBoard): Array<Array<number>> {
+  const { numberOfRows: rows, numberOfColumns: cols, numTypes, lookalikes } = params;
+  const pairedTiles = _createRawBoard(rows * cols, numTypes, undefined, lookalikes);
 
   const board: Array<Array<number>> = [];
   for (let r = 0; r < rows; r++) {
@@ -59,8 +96,8 @@ function createBoard(rows: number, cols: number, numTypes: number): Array<Array<
 }
 
 function _createNewPikachuBoard(params: TPikachuNewBoard) {
-  const { numberOfRows, numberOfColumns, numTypes } = params;
-  const rawBoard = createBoard(numberOfRows, numberOfColumns, numTypes);
+  const { numberOfRows, numberOfColumns } = params;
+  const rawBoard = createBoard(params);
   const board: Array<Array<number>> = [];
   board.push(Array(numberOfColumns + 2).fill(0));
   rawBoard.forEach((row) => {
@@ -71,18 +108,18 @@ function _createNewPikachuBoard(params: TPikachuNewBoard) {
 }
 
 export function createNewPikachuBoard(params: TPikachuNewBoard & { numberOfLines: number }) {
-  const { numberOfRows, numberOfColumns, numTypes, numberOfLines } = params;
-  let board = _createNewPikachuBoard({ numberOfRows, numberOfColumns, numTypes });
+  const { numberOfRows, numberOfColumns, numberOfLines } = params;
+  let board = _createNewPikachuBoard(params);
   let path = findPathWithoutTarget({ numberOfRows, numberOfColumns, board, numberOfLines });
   while (!path) {
-    board = _createNewPikachuBoard({ numberOfRows, numberOfColumns, numTypes });
+    board = _createNewPikachuBoard(params);
     path = findPathWithoutTarget({ numberOfRows, numberOfColumns, board, numberOfLines });
   }
   return { board, path };
 }
 
 function _changePikachuBoard(params: TPikachuNewBoard & { currentBoard: Array<Array<number>> }) {
-  const { numberOfRows, numberOfColumns, numTypes, currentBoard } = params;
+  const { numberOfRows, numberOfColumns, numTypes, lookalikes, currentBoard } = params;
   let totalCells = 0;
   const values: { [key: number]: number } = {};
   for (let i = 1; i <= numberOfRows; i++) {
@@ -99,7 +136,8 @@ function _changePikachuBoard(params: TPikachuNewBoard & { currentBoard: Array<Ar
   for (const value of Object.values(values)) {
     if (value == 4) totalFourCells++;
   }
-  const pairedTiles = _createRawBoard(totalCells, numTypes, 1 - (2 * totalFourCells) / totalCells);
+  const percent = 1 - (2 * totalFourCells) / totalCells;
+  const pairedTiles = _createRawBoard(totalCells, numTypes, percent, lookalikes);
   const rawBoard: Array<Array<number>> = [];
   let index = 0;
   for (let i = 0; i < numberOfRows; i++) {
@@ -121,13 +159,13 @@ function _changePikachuBoard(params: TPikachuNewBoard & { currentBoard: Array<Ar
 export function changePikachuBoard(
   params: TPikachuNewBoard & { currentBoard: Array<Array<number>>; numberOfLines: number }
 ) {
-  const { currentBoard, numberOfRows, numberOfColumns, numTypes, numberOfLines } = params;
+  const { currentBoard, numberOfRows, numberOfColumns, numberOfLines } = params;
   // Nothing to shuffle: retrying would loop forever because an empty board never has a path.
   if (!hasPieces(currentBoard)) return { board: currentBoard.map((row) => row.slice()), path: [] };
-  let board = _changePikachuBoard({ currentBoard, numberOfRows, numberOfColumns, numTypes });
+  let board = _changePikachuBoard(params);
   let path = findPathWithoutTarget({ numberOfRows, numberOfColumns, board, numberOfLines });
   while (!path) {
-    board = _changePikachuBoard({ currentBoard, numberOfRows, numberOfColumns, numTypes });
+    board = _changePikachuBoard(params);
     path = findPathWithoutTarget({ numberOfRows, numberOfColumns, board, numberOfLines });
   }
   return { board, path };

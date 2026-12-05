@@ -18,7 +18,7 @@ Consistency beats theoretical improvements.
 ## Architecture
 
 - App Router only: no Pages Router, no legacy data-fetching APIs.
-- Domains (caro, pikachu, blog, process) are independent: do not merge them into shared
+- Domains (caro, pikachu, snake, blocks, blog, process) are independent: do not merge them into shared
   abstractions. Extract shared code only when it is already reused.
 - Keep route files in `src/app/` thin; compose pages in `src/views/`.
 - `src/components/` holds reusable UI only, no business logic.
@@ -59,8 +59,10 @@ Consistency beats theoretical improvements.
 
 **Text (i18n)**
 
-- No hard-coded UI text. Add every string to `src/i18n/messages/<domain>.ts` in **both `en` and
-  `vi`**.
+- No hard-coded UI text. Add every string to `src/i18n/messages/<domain>` in **both `en` and
+  `vi`** (`<domain>/en.ts` and `<domain>/vi.ts` for domains that Client Components read).
+- In such a domain, Server Components import `<domain>` (both locales) and Client Components
+  import `<domain>/client`, which downloads only the active locale.
 
 **Comments**
 

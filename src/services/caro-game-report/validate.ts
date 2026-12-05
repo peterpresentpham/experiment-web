@@ -2,8 +2,8 @@ import { checkWin } from 'src/services/caro.utils';
 import { TCaroSizeBoard, TCaroWinMode, TTurn } from 'src/types/caro.type';
 
 /** Which part of the hell level chose a machine move. */
-export type TCaroMoveSource = 'lesson' | 'book' | 'rapfi' | 'tengen' | 'search' | 'network';
-const SOURCES: Array<TCaroMoveSource> = ['lesson', 'book', 'rapfi', 'tengen', 'search', 'network'];
+export type TCaroMoveSource = 'lesson' | 'book' | 'rapfi' | 'tengen' | 'search';
+const SOURCES: Array<TCaroMoveSource> = ['lesson', 'book', 'rapfi', 'tengen', 'search'];
 
 /** The kind of device, the only thing about it that is kept (not the browser or its version). */
 export type TCaroDevice = 'ios' | 'android' | 'desktop';

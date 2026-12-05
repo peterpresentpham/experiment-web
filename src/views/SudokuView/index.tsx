@@ -5,7 +5,7 @@ import GameStatus from 'src/components/games/GameStatus';
 import useSudokuGame from 'src/hooks/useSudokuGame';
 import useSudokuKeyboard from 'src/hooks/useSudokuKeyboard';
 import { useMessages } from 'src/i18n/client';
-import { sudokuMessages } from 'src/i18n/messages/sudoku';
+import { sudokuMessages } from 'src/i18n/messages/sudoku/client';
 import { formatElapsed } from 'src/services/sudoku/game.utils';
 import { soundtrack } from 'src/services/soundtrack';
 import { dailyResultKey, useSudokuStore } from 'src/states/sudoku.state';

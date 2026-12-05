@@ -2,7 +2,7 @@ export type TTurn = 0 | 1;
 export type TRole = 'host' | 'guest';
 export type TConnection = 'init' | 'connecting' | 'connected';
 export type TPlayMode = 'offline' | 'online' | 'machine';
-/** `hell` is the self-learning neural network level; see src/services/caro-hell. */
+/** `hell` plays the strongest engine; see src/services/caro-tengen/player.ts. */
 export type TCaroMachineLevel = 'easy' | 'medium' | 'hard' | 'hell';
 export type TCaroGame = 'normal' | 'blind';
 export type TCaroWinMode = 'blockOpponent' | 'non-blockOpponent';

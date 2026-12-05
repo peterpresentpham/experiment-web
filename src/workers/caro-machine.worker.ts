@@ -1,5 +1,4 @@
 import type { TCaroMoveSource } from 'src/services/caro-game-report/validate';
-import type { THellGame } from 'src/services/caro-hell/encode';
 import { logCaroEvent } from 'src/services/caro-dev-log';
 import { findMachineMove, learnFromGame, TCaroMachineRequest } from 'src/services/caro-machine';
 import {
@@ -14,25 +13,18 @@ export type TExperienceEntries = Array<[string, TExperienceEntry]>;
 
 export type TCaroMachineWorkerRequest =
   | { type: 'book'; entries: TExperienceEntries }
-  | ({ type: 'move'; id: number; epoch: number } & Omit<TCaroMachineRequest, 'book'>)
+  | ({ type: 'move'; id: number } & Omit<TCaroMachineRequest, 'book'>)
   | {
       type: 'learn';
       record: TGameRecord;
       level: TCaroMachineLevel;
       /** 0 or 1 when someone won, -1 for a draw. */
       winner: number;
-      epoch: number;
-      /** Recent hell games, replayed while fine-tuning the network. */
-      replay: Array<THellGame>;
-      /** Hell level: whether to fine-tune the network (only when it is what plays). */
-      fineTune: boolean;
       /** How long the analysis may take. */
       budgetMs: number;
     }
-  /** Hell level: load the engine for this rule (or the network) before the first move. */
-  | { type: 'warm-up'; epoch: number; winMode: TCaroWinMode }
-  /** Hell level: the learner saved new weights, drop the cached network. */
-  | { type: 'reload-model' }
+  /** Hell level: load the engines for this rule before the first move. */
+  | { type: 'warm-up'; winMode: TCaroWinMode }
   /** Easy to hard on boards above 3x3: start loading Tengen and the book before the first move. */
   | { type: 'preload-levels' };
 
@@ -41,8 +33,7 @@ export type TCaroMachineWorkerResponse =
   | { type: 'move'; id: number; location: number; source?: TCaroMoveSource }
   /** The move could not be found: the page restarts the worker or reloads. */
   | { type: 'move-failed'; id: number }
-  | { type: 'learned'; entries: TExperienceEntries; hellGame: THellGame | null }
-  | { type: 'hell-status'; available: boolean }
+  | { type: 'learned'; entries: TExperienceEntries }
   | { type: 'hell-engines'; engines: TCaroHellEngines };
 
 // The worker keeps its own copy of the book so it is not cloned into every move request.
@@ -52,11 +43,7 @@ function reply(response: TCaroMachineWorkerResponse) {
   self.postMessage(response);
 }
 
-// TensorFlow.js and the network are only loaded once the hell level actually needs them: the
-// level plays Rapfi (a WebAssembly engine), with Tengen standing in for it, and keeps the
-// network as the last fallback, for browsers where neither engine can run.
-let hellRuntime: Promise<typeof import('src/services/caro-hell/worker-runtime')> | undefined;
-const loadHell = () => (hellRuntime ??= import('src/services/caro-hell/worker-runtime'));
+// Each level's engines are only loaded once that level needs them.
 const loadTengen = () => import('src/services/caro-tengen/player');
 const loadLevels = () => import('src/services/caro-tengen/levels');
 
@@ -69,30 +56,15 @@ function reportEngines(next: TCaroHellEngines) {
 
 /** Finds and sends the machine's move. */
 async function playMove(message: Extract<TCaroMachineWorkerRequest, { type: 'move' }>) {
-  const { id, type: _type, epoch, ...request } = message;
+  const { id, type: _type, ...request } = message;
   if (request.level == 'hell' && request.size != 3) {
     const player = await loadTengen();
     const found = await player.findTengenMove(request, book);
     // Once the warm-up reported them, the header follows the engines' later changes.
     const now = player.engineLoads();
     if (engines && (now.rapfi != engines.rapfi || now.tengen != engines.tengen)) reportEngines(now);
-    if (found != null) {
-      reply({ type: 'hell-status', available: true });
-      reply({ type: 'move', id, ...found });
-      if (found.source == 'tengen') player.remeasureTengenOnce();
-      return;
-    }
-    const hell = await loadHell();
-    const { location, available } = await hell.findHellLevelMove(request, epoch, book);
-    logCaroEvent({
-      type: 'move',
-      source: 'network',
-      location,
-      size: request.size,
-      steps: request.steps,
-    });
-    reply({ type: 'hell-status', available });
-    reply({ type: 'move', id, location, source: 'network' });
+    reply({ type: 'move', id, ...found });
+    if (found.source == 'tengen') player.remeasureTengenOnce();
   } else if (request.level != 'hell' && request.size != 3) {
     const { findLevelMove } = await loadLevels();
     const { location } = await findLevelMove({ ...request, level: request.level }, book);
@@ -102,19 +74,13 @@ async function playMove(message: Extract<TCaroMachineWorkerRequest, { type: 'mov
   }
 }
 
-/** Studies a finished game: lessons for the book and, when asked, a fine-tune of the network. */
-async function learn(message: Extract<TCaroMachineWorkerRequest, { type: 'learn' }>) {
-  const { record, level, winner, epoch, replay, fineTune, budgetMs } = message;
+/** Studies a finished game and returns the lessons for the book. */
+function learn(message: Extract<TCaroMachineWorkerRequest, { type: 'learn' }>) {
+  const { record, level, winner, budgetMs } = message;
   const didMachineLose = winner >= 0 && winner != record.machineTurn;
   const entries = learnFromGame(record, book, didMachineLose, budgetMs);
   logCaroEvent({ type: 'game', level, winner, record, learned: entries });
-  let hellGame: THellGame | null = null;
-  if (level == 'hell' && fineTune) {
-    mergeExperience(book, entries);
-    const hell = await loadHell();
-    hellGame = await hell.learnHellGame(record, winner, { book, replay, epoch }).catch(() => null);
-  }
-  return { entries, hellGame };
+  return entries;
 }
 
 async function handle(message: TCaroMachineWorkerRequest) {
@@ -132,33 +98,23 @@ async function handle(message: TCaroMachineWorkerRequest) {
     }
   } else if (message.type == 'learn') {
     // Always answers, so the page's queue of games to study moves on.
-    const result = await learn(message).catch((error: unknown) => {
+    let entries: TExperienceEntries = [];
+    try {
+      entries = learn(message);
+    } catch (error) {
       console.error('[caro] could not study the game', error);
-      return { entries: [], hellGame: null };
-    });
-    reply({ type: 'learned', ...result });
+    }
+    reply({ type: 'learned', entries });
   } else if (message.type == 'warm-up') {
     const player = await loadTengen();
-    const available = await player.warmUpTengen(message.winMode, (engines) => {
-      reportEngines(engines);
-      // The level plays as soon as either engine can.
-      if (engines.rapfi == 'ready' || engines.tengen == 'ready')
-        reply({ type: 'hell-status', available: true });
-    });
-    if (available) return;
-    const hell = await loadHell();
-    reply({ type: 'hell-status', available: await hell.warmUpHell(message.epoch) });
+    await player.warmUpTengen(message.winMode, reportEngines);
   } else if (message.type == 'preload-levels') {
     (await loadLevels()).preloadLevels();
-  } else if (message.type == 'reload-model') {
-    // Only a network this worker already loaded holds old weights. Loading TensorFlow.js here
-    // just to drop nothing would hold up the next move.
-    if (hellRuntime) (await hellRuntime).resetHellModel();
   }
 }
 
 // Runs the search off the main thread so the board stays responsive while the machine thinks.
-// Messages are handled one at a time, in order, even when the hell level awaits its model. A
+// Messages are handled one at a time, in order, even when the hell level awaits its engine. A
 // warm-up or preload only starts downloads, so it runs beside the queue: a move must not wait
 // for them.
 let queue = Promise.resolve();

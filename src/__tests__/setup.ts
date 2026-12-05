@@ -1,4 +1,16 @@
-import { vi } from 'vitest';
+import { LOCALES } from 'src/i18n/config';
+import { blocksMessages } from 'src/i18n/messages/blocks/client';
+import { blogMessages } from 'src/i18n/messages/blog/client';
+import { caroMessages } from 'src/i18n/messages/caro/client';
+import { caroGuideMessages } from 'src/i18n/messages/caroGuide/client';
+import { commonMessages } from 'src/i18n/messages/common/client';
+import { formatNumberMessages } from 'src/i18n/messages/formatNumber/client';
+import { pikachuMessages } from 'src/i18n/messages/pikachu/client';
+import { processMessages } from 'src/i18n/messages/process/client';
+import { rubikSolverMessages } from 'src/i18n/messages/rubikSolver/client';
+import { snakeMessages } from 'src/i18n/messages/snake/client';
+import { sudokuMessages } from 'src/i18n/messages/sudoku/client';
+import { beforeAll, vi } from 'vitest';
 
 /**
  * Vitest setup file.
@@ -19,3 +31,21 @@ vi.mock('next/font/google', () => ({
     style: { fontFamily: 'mock' },
   }),
 }));
+
+// Client messages download per locale; loading them up front lets components render synchronously.
+beforeAll(async () => {
+  const features = [
+    blocksMessages,
+    blogMessages,
+    caroMessages,
+    caroGuideMessages,
+    commonMessages,
+    formatNumberMessages,
+    pikachuMessages,
+    processMessages,
+    rubikSolverMessages,
+    snakeMessages,
+    sudokuMessages,
+  ];
+  await Promise.all(features.flatMap((messages) => LOCALES.map((locale) => messages.load(locale))));
+});

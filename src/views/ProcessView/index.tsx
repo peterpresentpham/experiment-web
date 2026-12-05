@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { ListEmpty } from 'src/components/box/Empty';
 import { Button } from 'src/components/shadcn/button';
 import { ProcessMachineContext } from 'src/state-machine/process.state-machine';
@@ -7,9 +8,14 @@ import { useProcessStore } from 'src/states/process.state';
 import ExportImportData from './ExportImportData';
 import ProcessHeader from './ProcessHeader';
 import ProcessQueueView from './ProcessQueueView';
-import TimelineChart from './TimelineChart';
 import { useMessages } from 'src/i18n/client';
-import { processMessages } from 'src/i18n/messages/process';
+import { processMessages } from 'src/i18n/messages/process/client';
+
+// visx is only needed in chart mode, so it is left out of the first load.
+const TimelineChart = dynamic(() => import('./TimelineChart'), {
+  ssr: false,
+  loading: () => <div className="size-full animate-pulse rounded-md bg-muted" />,
+});
 
 function ProcessViewLayout() {
   const text = useMessages(processMessages);

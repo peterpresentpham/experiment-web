@@ -1,8 +1,8 @@
 import { Eraser, Lightbulb, ListChecks, Pencil, Redo2, Undo2 } from 'lucide-react';
 import { Button } from 'src/components/shadcn/button';
 import { useMessages } from 'src/i18n/client';
-import { commonMessages } from 'src/i18n/messages/common';
-import { sudokuMessages } from 'src/i18n/messages/sudoku';
+import { commonMessages } from 'src/i18n/messages/common/client';
+import { sudokuMessages } from 'src/i18n/messages/sudoku/client';
 import { countDigits } from 'src/services/sudoku/game.utils';
 import { useSudokuStore } from 'src/states/sudoku.state';
 import { TSound } from 'src/types/global';

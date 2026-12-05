@@ -5,7 +5,7 @@ import { Button } from 'src/components/shadcn/button';
 import { TProcessDataObject } from 'src/types/process.type';
 import ExportImportData from 'src/views/ProcessView/ExportImportData';
 import { useMessages } from 'src/i18n/client';
-import { processMessages } from 'src/i18n/messages/process';
+import { processMessages } from 'src/i18n/messages/process/client';
 
 interface TProps {
   data: TProcessDataObject;

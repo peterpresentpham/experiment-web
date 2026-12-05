@@ -1,55 +1,59 @@
 # Experiment Web
 
-Nơi mình thử nghiệm ý tưởng web: vài trò chơi, một trình mô phỏng và một blog. Viết bằng
-**Next.js 16** (App Router), **React 19**, **TypeScript**, **Tailwind CSS 4** và **shadcn/ui**;
-trạng thái quản lý bằng **Zustand** và **XState**. Giao diện có tiếng Việt và tiếng Anh.
+Where I try out web ideas: a few games, a simulator and a blog. Built with **Next.js 16**
+(App Router), **React 19**, **TypeScript**, **Tailwind CSS 4** and **shadcn/ui**; state is managed
+with **Zustand** and **XState**. The UI is available in Vietnamese and English.
 
-## Có gì bên trong
+## What's inside
 
-- **Caro**: chơi với bạn trên cùng máy, chơi online qua WebRTC, hoặc đấu với máy ở bốn mức. Mức
-  Địa ngục chạy engine caro (Rapfi, Tengen) bằng WebAssembly ngay trong trình duyệt, hỗ trợ cả
-  luật chặn hai đầu.
-- **Pikachu**: trò nối hình cổ điển.
-- **Process**: mô phỏng lập lịch tiến trình (MLFQ) với các nhân CPU, log và vòng đời tiến trình.
-- **Blog**: luận văn thạc sĩ, tài liệu thư viện `@peter-present/format-number` và hướng dẫn giải
-  Rubik 3x3.
+- **Caro**: play a friend on the same machine, play online over WebRTC, or take on the computer at
+  four levels. The Hell level runs caro engines (Rapfi, Tengen) in WebAssembly right in the browser,
+  and also supports the blocked-both-ends rule.
+- **Pikachu**: the classic tile-connecting game.
+- **Snake**: three speeds, solid or wrap-around walls, saved high scores.
+- **Blocks**: stack falling blocks to clear lines, with a hold slot and a ghost piece showing where
+  the block will land.
+- **Process**: a process scheduling (MLFQ) simulator with CPU cores, logs and the process life cycle.
+- **Blog**: a master's thesis, documentation for the `@peter-present/format-number` library and a
+  guide to solving the 3x3 Rubik's Cube.
 
-Bố cục thư mục và quy ước code: [docs/project-context.md](docs/project-context.md) và
-[AGENTS.md](AGENTS.md).
+For the directory layout and code conventions, see
+[docs/project-context.md](docs/project-context.md) and [AGENTS.md](AGENTS.md).
 
-## Chạy local
+## Running locally
 
-Cần Node.js 20+ và pnpm (`corepack enable` để dùng đúng phiên bản trong `packageManager`).
+Requires Node.js 20+ and pnpm (`corepack enable` to use the exact version in `packageManager`).
 
 ```bash
 pnpm install
-cp .env-example .env   # điền các biến cần thiết
+cp .env-example .env   # fill in the required variables
 pnpm dev               # http://localhost:3007
 ```
 
-Muốn thử caro online thì chạy thêm signaling server ở một terminal khác, rồi mở hai tab: một tab
-bấm **Host** lấy mã phòng, tab kia bấm **Guest** và nhập mã.
+To try online caro, also run the signaling server in another terminal, then open two tabs: in one,
+click **Host** to get a room code; in the other, click **Guest** and enter the code.
 
 ```bash
 pnpm signal            # http://localhost:4001
 ```
 
-`NEXT_PUBLIC_GAME_SIGNAL_URL` (mặc định `http://localhost:4001`) được nhúng vào bundle lúc build,
-nên phải đặt trước `pnpm build`. Chi tiết: [docs/game-signaling.md](docs/game-signaling.md).
+`NEXT_PUBLIC_GAME_SIGNAL_URL` (default `http://localhost:4001`) is embedded into the bundle at
+build time, so it must be set before `pnpm build`. Details:
+[docs/game-signaling.md](docs/game-signaling.md).
 
-### Bằng Docker
+### With Docker
 
 ```bash
 docker compose up --build   # web: http://localhost:4004, signal: http://localhost:4005
 ```
 
-## Lệnh thường dùng
+## Common commands
 
-| Lệnh                        | Việc                    |
-| --------------------------- | ----------------------- |
-| `pnpm dev`                  | Chạy dev                |
-| `pnpm build` / `pnpm start` | Build / chạy production |
-| `pnpm signal`               | Chạy signaling server   |
-| `pnpm test`                 | Chạy test (Vitest)      |
-| `pnpm eslint`               | Lint                    |
-| `pnpm format`               | Format bằng Prettier    |
+| Command                     | Description              |
+| --------------------------- | ------------------------ |
+| `pnpm dev`                  | Run the dev server       |
+| `pnpm build` / `pnpm start` | Build / run production   |
+| `pnpm signal`               | Run the signaling server |
+| `pnpm test`                 | Run tests (Vitest)       |
+| `pnpm eslint`               | Lint                     |
+| `pnpm format`               | Format with Prettier     |

@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { ReactNode } from 'react';
 import { VISIBLE_NAV_ITEMS } from 'src/configs/navigation';
 import { useMessages } from 'src/i18n/client';
-import { commonMessages } from 'src/i18n/messages/common';
+import { commonMessages } from 'src/i18n/messages/common/client';
 import { cn } from 'src/lib/utils';
 import IconButton from '../buttons/IconButton';
 import {
@@ -42,7 +42,7 @@ export default function AppHeader({ actions }: TProps) {
             <span className="size-2.5 rounded-full bg-primary" aria-hidden />
             Experiment Web
           </Link>
-          <nav aria-label={header.mainNav} className="hidden items-center gap-1 md:flex">
+          <nav aria-label={header.mainNav} className="hidden items-center gap-1 lg:flex">
             {VISIBLE_NAV_ITEMS.map((item) => {
               const active = isActive(pathname, item.href);
 
@@ -52,7 +52,7 @@ export default function AppHeader({ actions }: TProps) {
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
+                    'rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors',
                     active
                       ? 'bg-accent text-accent-foreground'
                       : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
@@ -68,7 +68,7 @@ export default function AppHeader({ actions }: TProps) {
           {actions}
           <Sheet>
             <SheetTrigger asChild>
-              <IconButton aria-label={header.openMenu} className="md:hidden">
+              <IconButton aria-label={header.openMenu} className="lg:hidden">
                 <Menu size={20} />
               </IconButton>
             </SheetTrigger>

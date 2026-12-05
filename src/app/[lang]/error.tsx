@@ -2,7 +2,7 @@
 
 import { Button } from 'src/components/shadcn/button';
 import { useMessages } from 'src/i18n/client';
-import { commonMessages } from 'src/i18n/messages/common';
+import { commonMessages } from 'src/i18n/messages/common/client';
 
 type TProps = {
   error: Error & { digest?: string };

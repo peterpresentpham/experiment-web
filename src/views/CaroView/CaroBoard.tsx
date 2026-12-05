@@ -10,6 +10,7 @@ import { soundtrack } from 'src/services/soundtrack';
 import { useCaroStore } from 'src/states/caro.state';
 import { TSound } from 'src/types/global';
 import CaroCell from './CaroCell';
+import CaroGameOver from './CaroGameOver';
 import HeaderConfig from './HeaderConfig';
 
 export default function CaroBoard(props: ComponentProps<'div'>) {
@@ -23,7 +24,9 @@ export default function CaroBoard(props: ComponentProps<'div'>) {
   const winState = useCaroStore((state) => state.winState);
   const {
     shouldDisableBoard,
-    fn: { move },
+    isOver,
+    playerText,
+    fn: { move, reset },
   } = useCaroStateContext();
 
   const errorCount = numberOfBlindError[0] + numberOfBlindError[1];
@@ -129,6 +132,7 @@ export default function CaroBoard(props: ComponentProps<'div'>) {
             </div>
           )}
         </div>
+        {isOver && size > 0 && <CaroGameOver message={playerText} onNewGame={() => reset()} />}
       </div>
     </div>
   );

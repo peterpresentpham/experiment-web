@@ -3,7 +3,7 @@
 import { Settings2 } from 'lucide-react';
 import { DIALOG_KEY } from 'src/configs/constance';
 import { useMessages } from 'src/i18n/client';
-import { commonMessages } from 'src/i18n/messages/common';
+import { commonMessages } from 'src/i18n/messages/common/client';
 import { useDialogStore } from 'src/states/dialog.state';
 import IconButton from '../buttons/IconButton';
 import { Dialog, DialogContent, DialogHeader, DialogTrigger } from '../shadcn/dialog';

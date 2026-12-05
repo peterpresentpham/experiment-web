@@ -16,13 +16,7 @@
     "eslint": "eslint --cache",
     "test": "vitest --run",
     "test:ui": "vitest --ui",
-    "test:coverage": "vitest run --coverage",
-    "hell:setup": "sh scripts/caro-hell/setup-native.sh",
-    "hell:generate": "node --import tsx scripts/caro-hell/generate.ts",
-    "hell:train": "node --import tsx scripts/caro-hell/train.ts",
-    "hell:run": "node --import tsx scripts/caro-hell/run.ts",
-    "hell:status": "node --import tsx scripts/caro-hell/run.ts --status",
-    "hell:arena": "node --import tsx scripts/caro-hell/arena.ts"
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -41,10 +35,6 @@
     "@radix-ui/react-tooltip": "^1.2.8",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
-    "@tensorflow/tfjs-backend-cpu": "4.22.0",
-    "@tensorflow/tfjs-backend-webgl": "4.22.0",
-    "@tensorflow/tfjs-core": "4.22.0",
-    "@tensorflow/tfjs-layers": "4.22.0",
     "@vercel/blob": "^2.9.0",
     "@visx/axis": "^3.12.0",
     "@visx/event": "^3.12.0",
@@ -81,7 +71,6 @@
     "@eslint/js": "^9.29.0",
     "@next/eslint-plugin-next": "^16.4.6",
     "@tailwindcss/postcss": "^4.1.11",
-    "@tensorflow/tfjs-node": "4.22.0",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/react": "^16.3.0",
     "@types/node": "^20",

@@ -43,5 +43,5 @@ next-env.d.ts
 
 .eslintcache
 
-# caro hell training data (scripts/caro-hell)
+# local data of the offline tools, e.g. scripts/caro-hell
 /ml-data/

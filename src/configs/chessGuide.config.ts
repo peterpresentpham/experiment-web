@@ -149,5 +149,3 @@ export const CHESS_SECTIONS: Record<
     { id: 'habits', examples: [] },
   ],
 };
-
-export const CHESS_BASE = '/blog/chess';

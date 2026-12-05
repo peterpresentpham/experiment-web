@@ -1,7 +1,7 @@
 import { CHESS_LEVELS } from 'src/configs/chessGuide.config';
 import { chessMessages } from 'src/i18n/messages/chess';
 import { getMessages } from 'src/i18n/server';
-import ChessTabs, { TChessPanel } from './ChessTabs';
+import LevelTabs, { TLevelPanel } from 'src/components/article/LevelTabs';
 import LevelPanel from './LevelPanel';
 
 // Same order as `chessMessages.sources`.
@@ -15,7 +15,7 @@ const SOURCE_URLS = [
 
 export default async function GuideView({ level }: { level?: string }) {
   const t = await getMessages(chessMessages);
-  const panels: Array<TChessPanel> = CHESS_LEVELS.map((value) => ({
+  const panels: Array<TLevelPanel> = CHESS_LEVELS.map((value) => ({
     value,
     ...t.levels[value],
     content: <LevelPanel level={value} />,
@@ -29,7 +29,7 @@ export default async function GuideView({ level }: { level?: string }) {
         {t.howTo}
       </p>
 
-      <ChessTabs panels={panels} defaultLevel={level} />
+      <LevelTabs panels={panels} defaultLevel={level} />
 
       <section className="mt-16 border-t pt-4 text-sm">
         <p className="font-semibold">{t.sourcesTitle}</p>

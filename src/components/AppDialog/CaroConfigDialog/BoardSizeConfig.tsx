@@ -1,7 +1,7 @@
 import { TitleContainer } from 'src/components/box/TitleBox';
 import { Button } from 'src/components/shadcn/button';
 import { useMessages } from 'src/i18n/client';
-import { caroMessages } from 'src/i18n/messages/caro';
+import { caroMessages } from 'src/i18n/messages/caro/client';
 import { useCaroConfigContext } from './caroConfig.context';
 
 export default function BoardSizeConfig() {

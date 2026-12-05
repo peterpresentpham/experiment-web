@@ -11,8 +11,8 @@ import {
 import { CELL_FLAG } from './pattern';
 import { analyzePosition, searchBestMove, TSearchOptions } from './search';
 import { findThreatWin } from './threat';
+import { LEARN_TIME_BUDGET_MS } from './learn-budget';
 import { findTicTacToeMove } from './tic-tac-toe';
-import { LEARN_TIME_BUDGET_MS } from 'src/services/caro-hell/learning';
 
 export type TCaroMachineRequest = {
   steps: { [location: number]: TTurn };
@@ -106,8 +106,7 @@ export function findMachineMove(request: TCaroMachineRequest) {
   if (board.stones.length >= board.area) return -1;
 
   if (level == 'easy') return findEasyMove(board, side, random);
-  // Hell normally runs the neural network (src/services/caro-hell); without a trained model it
-  // falls back to the hard search.
+  // Hell normally plays an engine (src/services/caro-tengen/player.ts); here it is the hard search.
   const search = SEARCH_BY_LEVEL[level == 'hell' ? 'hard' : level];
   const options = {
     ...search,

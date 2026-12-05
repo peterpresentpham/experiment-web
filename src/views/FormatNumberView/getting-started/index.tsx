@@ -7,7 +7,7 @@ import { Separator } from 'src/components/shadcn/separator';
 import { ToggleGroup, ToggleGroupItem } from 'src/components/shadcn/toggle-group';
 import { IMAGES } from 'src/configs/images';
 import { useMessages } from 'src/i18n/client';
-import { formatNumberMessages } from 'src/i18n/messages/formatNumber';
+import { formatNumberMessages } from 'src/i18n/messages/formatNumber/client';
 
 type CliType = 'npm' | 'yarn' | 'pnpm' | 'bun';
 

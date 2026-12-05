@@ -5,7 +5,7 @@ import BaseInput from 'src/components/input/BaseInput';
 import { Button } from 'src/components/shadcn/button';
 import { useCaroConnectionContext } from 'src/context/caro-connection.context';
 import { useMessages } from 'src/i18n/client';
-import { caroMessages } from 'src/i18n/messages/caro';
+import { caroMessages } from 'src/i18n/messages/caro/client';
 import { useCaroStore } from 'src/states/caro.state';
 import { useCaroConfigContext } from '../CaroConfigDialog/caroConfig.context';
 

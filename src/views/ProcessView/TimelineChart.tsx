@@ -10,7 +10,7 @@ import { localPoint } from '@visx/event';
 import { useProcessMonitorData } from 'src/state-machine/process.state-machine';
 import { ProcessMonitoringStatusType } from 'src/types/process.type';
 import { useMessages } from 'src/i18n/client';
-import { processMessages } from 'src/i18n/messages/process';
+import { processMessages } from 'src/i18n/messages/process/client';
 
 const MARGIN = { top: 50, right: 20, bottom: 50, left: 80 };
 const BAR_HEIGHT = 24;

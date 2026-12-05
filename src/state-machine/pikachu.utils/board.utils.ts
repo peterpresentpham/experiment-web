@@ -1,7 +1,7 @@
-import { PIKACHU_NUM_TYPES } from 'src/configs/pikachu.constance';
+import { PIKACHU_NUM_TYPES, pikachuLookalikes } from 'src/configs/pikachu.constance';
 import { toast } from 'sonner';
 import { getDocumentLocale } from 'src/i18n/client';
-import { pikachuMessages } from 'src/i18n/messages/pikachu';
+import { pikachuMessages } from 'src/i18n/messages/pikachu/client';
 import { getRandom, isPositionEqual } from 'src/services';
 import { soundtrack } from 'src/services/soundtrack';
 import PikachuService from 'src/services/pikachu';
@@ -19,7 +19,8 @@ export type TMoveResolution =
 
 export function changeBoard() {
   const state = usePikachuStore.getState();
-  const { numberOfRows, numberOfColumns, numberOfLines } = state.metadata;
+  const { numberOfRows, numberOfColumns, numberOfLines, imgType } = state.metadata;
+  const lookalikes = pikachuLookalikes[imgType];
   if (state.underBoard.length > 0) {
     const { board, underBoard, path } = PikachuService.changeStackedBoard({
       currentBoard: state.board,
@@ -28,6 +29,7 @@ export function changeBoard() {
       numberOfColumns,
       numberOfLines,
       numTypes: PIKACHU_NUM_TYPES,
+      lookalikes,
     });
     state.fn.changeBoard(board, path, underBoard);
     return;
@@ -38,6 +40,7 @@ export function changeBoard() {
     numberOfColumns,
     numberOfLines,
     numTypes: PIKACHU_NUM_TYPES,
+    lookalikes,
   });
   state.fn.changeBoard(board, path, state.underBoard);
 }
@@ -142,10 +145,10 @@ export function commitMatchResult(result: TMatchResult | undefined) {
 
 export function notifyOutOfMove() {
   soundtrack.play({ type: TSound.NO_MOVE });
-  toast.warning(pikachuMessages[getDocumentLocale()].outOfMove);
+  void pikachuMessages.load(getDocumentLocale()).then((text) => toast.warning(text.outOfMove));
 }
 
 export function notifyWin() {
   soundtrack.play({ type: TSound.WIN });
-  toast.success(pikachuMessages[getDocumentLocale()].win);
+  void pikachuMessages.load(getDocumentLocale()).then((text) => toast.success(text.win));
 }

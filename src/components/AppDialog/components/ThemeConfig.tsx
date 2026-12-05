@@ -4,7 +4,7 @@ import { Monitor, Moon, Palette, Sun } from 'lucide-react';
 import { Button } from 'src/components/shadcn/button';
 import { useTheme } from 'src/hooks/useTheme';
 import { useMessages } from 'src/i18n/client';
-import { commonMessages } from 'src/i18n/messages/common';
+import { commonMessages } from 'src/i18n/messages/common/client';
 import { THEMES } from 'src/lib/theme';
 
 const THEME_ICONS = { system: Monitor, light: Sun, dark: Moon };

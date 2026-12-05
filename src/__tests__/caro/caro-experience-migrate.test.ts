@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 const migrate = useCaroExperienceStore.persist.getOptions().migrate!;
 
 describe('caro experience migration', () => {
+  // As version 4 saved it, with what the removed hell network stored.
   const saved = {
     entries: [['key', { avoid: [1], best: 2 }]],
     lastGame: 'game',
@@ -14,19 +15,12 @@ describe('caro experience migration', () => {
     epoch: 1,
   };
 
-  it('starts every older save over and retires the personal network', async () => {
-    for (const version of [1, 2]) {
-      expect(await migrate(saved, version)).toEqual({
-        entries: [],
-        lastGame: '',
-        hellGames: [],
-        hellTrainedGames: 0,
-        epoch: 2,
-      });
-    }
+  it('starts every older save over', async () => {
+    for (const version of [1, 2])
+      expect(await migrate(saved, version)).toEqual({ entries: [], lastGame: '' });
   });
 
-  it('keeps a current save', async () => {
-    expect(await migrate(saved, 3)).toEqual(saved);
+  it('keeps the lessons and drops what the network stored', async () => {
+    expect(await migrate(saved, 4)).toEqual({ entries: saved.entries, lastGame: 'game' });
   });
 });

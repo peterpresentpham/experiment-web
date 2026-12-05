@@ -3,7 +3,7 @@ import { TitleContainer } from 'src/components/box/TitleBox';
 import { Button } from 'src/components/shadcn/button';
 import { usePikachuConfigContext } from './pikachuConfig.context';
 import { useMessages } from 'src/i18n/client';
-import { pikachuMessages } from 'src/i18n/messages/pikachu';
+import { pikachuMessages } from 'src/i18n/messages/pikachu/client';
 
 // Stacking is an add-on to either game type, so it sits in the same box as a separate toggle.
 export default function GameTypeConfig() {

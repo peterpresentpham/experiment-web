@@ -2,7 +2,7 @@ import { TitleContainer } from 'src/components/box/TitleBox';
 import { Button } from 'src/components/shadcn/button';
 import { useCaroConfigContext } from './caroConfig.context';
 import { useMessages } from 'src/i18n/client';
-import { caroMessages } from 'src/i18n/messages/caro';
+import { caroMessages } from 'src/i18n/messages/caro/client';
 
 export default function WinTypeConfig() {
   const {

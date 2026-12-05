@@ -1,8 +1,8 @@
 'use client';
 
-import { createContext, ReactNode, useContext } from 'react';
+import { createContext, ReactNode, use, useContext } from 'react';
 import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, TLocale } from './config';
-import { TLocalized } from './define';
+import type { TLazyMessages } from './lazy';
 
 const LocaleContext = createContext<TLocale>(DEFAULT_LOCALE);
 
@@ -14,9 +14,14 @@ export function useLocale() {
   return useContext(LocaleContext);
 }
 
-/** Messages of one feature in the current locale, for Client Components. */
-export function useMessages<T>(messages: TLocalized<T>): T {
-  return messages[useLocale()];
+/**
+ * Messages of one feature in the current locale, for Client Components. Suspends while the locale
+ * is still downloading.
+ */
+export function useMessages<T>(messages: TLazyMessages<T>): T {
+  // `use` must run on every render: skipping it on the retry after a suspension corrupts React's
+  // server render.
+  return use(messages.load(useLocale()));
 }
 
 /**

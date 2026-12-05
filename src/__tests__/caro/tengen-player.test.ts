@@ -8,6 +8,7 @@ const working = (move: number): TFakeRapfi => ({
   isBroken: () => false,
 });
 const tengenThink = vi.fn(() => 113);
+const tengen = { canRun: true };
 vi.mock('src/services/caro-rapfi/browser', () => ({
   readyRapfi: () => rapfi.state,
   rapfiLoadState: () => 'ready',
@@ -18,7 +19,7 @@ vi.mock('src/services/caro-rapfi/browser', () => ({
   takeRapfiTrace: () => [],
 }));
 vi.mock('src/services/caro-tengen/browser', () => ({
-  getTengen: () => Promise.resolve({ think: tengenThink }),
+  getTengen: () => Promise.resolve(tengen.canRun ? { think: tengenThink } : null),
   getOpeningBook: () => Promise.resolve(new Map()),
   tengenLoadState: () => 'ready',
   readyTengen: () => undefined,
@@ -65,7 +66,7 @@ describe('findTengenMove', () => {
     expect(think).not.toHaveBeenCalled();
   });
 
-  it('answers with the hard search, not the network, when Tengen has no answer', async () => {
+  it('answers with the hard search when Tengen has no answer', async () => {
     rapfi.state = null;
     tengenThink.mockImplementationOnce(() => {
       throw new Error('tengen: illegal position');
@@ -77,6 +78,15 @@ describe('findTengenMove', () => {
     // Tengen offering a move that lost here before: the same.
     tengenThink.mockImplementationOnce(() => 112);
     expect((await findTengenMove(request, new Map()))?.source).toBe('search');
+  });
+
+  it('answers with the hard search where no engine can run', async () => {
+    rapfi.state = null;
+    tengen.canRun = false;
+    const found = await findTengenMove(request, new Map());
+    tengen.canRun = true;
+    expect(found.source).toBe('search');
+    expect(found.location).toBeGreaterThanOrEqual(0);
   });
 
   it('plays Tengen where Rapfi cannot run', async () => {

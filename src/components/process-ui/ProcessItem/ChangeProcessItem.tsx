@@ -14,7 +14,7 @@ import { formatText } from 'src/services';
 import { TProcess } from 'src/types/process.type';
 import z from 'zod';
 import { useMessages } from 'src/i18n/client';
-import { processMessages } from 'src/i18n/messages/process';
+import { processMessages } from 'src/i18n/messages/process/client';
 
 type TSchemaErrors = { arrivalMin: string; executionMin: string; executionMax: string };
 

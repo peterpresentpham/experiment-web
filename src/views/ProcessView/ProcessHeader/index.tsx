@@ -12,7 +12,7 @@ import { ProcessMachineEvent } from 'src/types/process.type';
 import SettingSpot from './SettingSpot';
 import TimeSliceCounter from './TimeSliceCounter';
 import { useMessages } from 'src/i18n/client';
-import { processMessages } from 'src/i18n/messages/process';
+import { processMessages } from 'src/i18n/messages/process/client';
 
 export default function ProcessHeader() {
   const [updateProcessOpen, setUpdateProcessOpen] = useState(false);

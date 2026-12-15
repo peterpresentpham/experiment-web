@@ -18,6 +18,7 @@ Independent features, each under `src/app/[lang]/(dashboard)/`:
 - **pikachu**: tile-matching game
 - **snake**: the snake game
 - **blocks**: the falling blocks game
+- **mermaid**: Mermaid diagram editor, flowcharts editable on the rendered diagram, several pages saved to one Markdown file, no account or server
 - **blog**: master thesis web book, `@peter-present/format-number` docs, Rubik guide
 - **process**: process/state machine simulator
 

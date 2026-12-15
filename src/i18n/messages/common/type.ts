@@ -12,6 +12,7 @@ export type TCommonMessages = {
     blocks: TNavText;
     blog: TNavText;
     process: TNavText;
+    mermaid: TNavText;
   };
   header: {
     homeLabel: string;

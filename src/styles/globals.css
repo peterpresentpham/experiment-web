@@ -324,3 +324,56 @@ input[type='number'] {
 ) {
   scroll-margin-top: calc(var(--header-height) + 1rem);
 }
+
+/* Mermaid draws with id-scoped styles, so the interaction states need `!important`. */
+.mermaid-canvas [data-node] {
+  cursor: pointer;
+  outline: none;
+}
+
+.mermaid-canvas
+  [data-node]:is(:hover, :focus-visible, [data-selected], [data-drop])
+  :is(rect, polygon, circle, ellipse, path) {
+  stroke: var(--primary) !important;
+  stroke-width: 2.5px !important;
+}
+
+.mermaid-canvas path[data-hit] {
+  fill: none !important;
+  stroke: transparent !important;
+  stroke-width: 16px !important;
+  stroke-dasharray: none !important;
+  marker-start: none !important;
+  marker-end: none !important;
+  cursor: pointer;
+}
+
+.mermaid-canvas path[data-hit]:is(:hover, [data-selected], [data-drop]) {
+  stroke: color-mix(in oklab, var(--primary) 35%, transparent) !important;
+}
+
+.mermaid-canvas g[data-link] {
+  cursor: pointer;
+}
+
+.mermaid-canvas [data-frame] {
+  cursor: pointer;
+  outline: none;
+}
+
+.mermaid-canvas
+  [data-frame]:is(:focus-visible, [data-selected], [data-drop])
+  > rect:not([data-frame-title]) {
+  stroke: var(--primary) !important;
+  stroke-width: 2.5px !important;
+}
+
+.mermaid-canvas rect[data-frame-title] {
+  fill: transparent !important;
+  stroke: none !important;
+  cursor: grab;
+}
+
+.mermaid-canvas rect[data-frame-title]:hover {
+  fill: color-mix(in oklab, var(--primary) 12%, transparent) !important;
+}

@@ -42,6 +42,11 @@ export const commonEn: TCommonMessages = {
       description: 'Visualize how an operating system schedules processes across CPU cores.',
       tag: 'Simulation',
     },
+    mermaid: {
+      title: 'Mermaid',
+      description: 'Draw Mermaid diagrams by dragging shapes or writing code, with no account.',
+      tag: 'Tool',
+    },
   },
   header: {
     homeLabel: 'Experiment Web home',

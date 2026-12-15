@@ -1,6 +1,17 @@
-import { Blocks, BookOpen, Cpu, Gamepad2, Grid3x3, LucideIcon, Puzzle, Worm } from 'lucide-react';
+import {
+  Blocks,
+  BookOpen,
+  Cpu,
+  Gamepad2,
+  Grid3x3,
+  LucideIcon,
+  Puzzle,
+  Workflow,
+  Worm,
+} from 'lucide-react';
 
-export type TNavId = 'caro' | 'pikachu' | 'sudoku' | 'snake' | 'blocks' | 'blog' | 'process';
+export type TNavId =
+  'caro' | 'pikachu' | 'sudoku' | 'snake' | 'blocks' | 'blog' | 'process' | 'mermaid';
 
 // Titles, descriptions and tags live in `commonMessages.nav`, keyed by `id`.
 export type TNavItem = {
@@ -17,6 +28,7 @@ export const NAV_ITEMS: Array<TNavItem> = [
   { id: 'blocks', href: '/blocks', icon: Blocks },
   { id: 'blog', href: '/blog', icon: BookOpen },
   { id: 'process', href: '/process', icon: Cpu },
+  { id: 'mermaid', href: '/mermaid', icon: Workflow },
 ];
 
 /** Links shown in the header and on the home page: the blog is hidden, reachable by URL and

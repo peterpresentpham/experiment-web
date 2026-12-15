@@ -5,6 +5,7 @@ import { caroMessages } from 'src/i18n/messages/caro/client';
 import { caroGuideMessages } from 'src/i18n/messages/caroGuide/client';
 import { commonMessages } from 'src/i18n/messages/common/client';
 import { formatNumberMessages } from 'src/i18n/messages/formatNumber/client';
+import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
 import { pikachuMessages } from 'src/i18n/messages/pikachu/client';
 import { processMessages } from 'src/i18n/messages/process/client';
 import { rubikSolverMessages } from 'src/i18n/messages/rubikSolver/client';
@@ -41,6 +42,7 @@ beforeAll(async () => {
     caroGuideMessages,
     commonMessages,
     formatNumberMessages,
+    mermaidMessages,
     pikachuMessages,
     processMessages,
     rubikSolverMessages,

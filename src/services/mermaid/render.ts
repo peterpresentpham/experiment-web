@@ -1,0 +1,30 @@
+let renderCount = 0;
+let queue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Renders in the browser. Mermaid keeps global configuration, so calls run one at a time.
+ * `securityLevel: 'strict'` matters: a shared link puts someone else's code on this page.
+ */
+export function renderMermaid(code: string, isDark: boolean) {
+  const task = queue.then(async () => {
+    const { default: mermaid } = await import('mermaid');
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      suppressErrorRendering: true,
+      theme: isDark ? 'dark' : 'default',
+      // HTML labels become `foreignObject`, which taints the canvas used for PNG export. The screen
+      // and the exported image use the same setting, so that they look the same.
+      htmlLabels: false,
+      // The default label background is half transparent, so links strike through their text.
+      themeCSS: '.edgeLabel rect { opacity: 1 !important; }',
+      // Straight links by default. Mermaid's default flowchart layout (`elk`) ignores `curve`, so it
+      // takes `dagre`. A diagram can still choose otherwise in its own config.
+      flowchart: { layout: 'dagre', curve: 'linear' },
+    });
+    const { svg } = await mermaid.render(`mermaid-studio-${++renderCount}`, code);
+    return svg;
+  });
+  queue = task.catch(() => {});
+  return task;
+}

@@ -18,7 +18,7 @@ Consistency beats theoretical improvements.
 ## Architecture
 
 - App Router only: no Pages Router, no legacy data-fetching APIs.
-- Domains (caro, pikachu, snake, blocks, blog, process) are independent: do not merge them into shared
+- Domains (caro, pikachu, snake, blocks, blog, process, mermaid) are independent: do not merge them into shared
   abstractions. Extract shared code only when it is already reused.
 - Keep route files in `src/app/` thin; compose pages in `src/views/`.
 - `src/components/` holds reusable UI only, no business logic.

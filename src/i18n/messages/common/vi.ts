@@ -44,6 +44,11 @@ export const commonVi: TCommonMessages = {
       description: 'Xem hệ điều hành lập lịch các tiến trình trên nhiều nhân CPU.',
       tag: 'Mô phỏng',
     },
+    mermaid: {
+      title: 'Mermaid',
+      description: 'Vẽ biểu đồ Mermaid bằng kéo thả hoặc code, không cần đăng nhập.',
+      tag: 'Công cụ',
+    },
   },
   header: {
     homeLabel: 'Trang chủ Experiment Web',

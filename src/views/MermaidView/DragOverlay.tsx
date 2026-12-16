@@ -4,6 +4,7 @@ import { useMessages } from 'src/i18n/client';
 import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
 import { cn } from 'src/lib/utils';
 import { TDragIntent } from 'src/services/mermaid/drag';
+import { plainLabel } from 'src/services/mermaid/label-format';
 import { TFlowchart } from 'src/types/mermaid.type';
 
 type TProps = {
@@ -18,7 +19,7 @@ export default function DragOverlay({ chart, line, intent }: TProps) {
 
   function nameOf(id: string) {
     const item =
-      chart.nodes.find((node) => node.id === id)?.label ??
+      plainLabel(chart.nodes.find((node) => node.id === id)?.label ?? '') ||
       chart.subgraphs.find((frame) => frame.id === id)?.title;
     return item?.trim() || id;
   }

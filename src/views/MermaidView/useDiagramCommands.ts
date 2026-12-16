@@ -50,8 +50,8 @@ export default function useDiagramCommands(
   }
 
   function onKeyDown(event: KeyboardEvent) {
-    const { tagName } = event.target as HTMLElement;
-    if (['TEXTAREA', 'INPUT'].includes(tagName)) return;
+    const { tagName, isContentEditable } = event.target as HTMLElement;
+    if (['TEXTAREA', 'INPUT'].includes(tagName) || isContentEditable) return;
     // Selects use the arrow keys themselves. Their open list is portalled, yet bubbles to here.
     if ((event.target as Element).closest('[role="combobox"], [role="listbox"]')) return;
     const focused = targetAt(event.target as Element);

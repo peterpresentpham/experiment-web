@@ -10,6 +10,7 @@ import { updateFrame } from 'src/services/mermaid/flowchart.frames';
 import { TNudge } from 'src/services/mermaid/neighbor';
 import { TFlowchart } from 'src/types/mermaid.type';
 import EdgeControls from './EdgeControls';
+import RichLabel from './RichLabel';
 import ElementControls from './ElementControls';
 import LabelInput from './LabelInput';
 import type { TSelection } from './useDiagramEditing';
@@ -17,7 +18,7 @@ import type { TSelection } from './useDiagramEditing';
 type TProps = {
   chart: TFlowchart;
   selection: Exclude<TSelection, { type: 'many' }>;
-  inputRef: RefObject<HTMLTextAreaElement | null>;
+  inputRef: RefObject<HTMLElement | null>;
   onChange: (chart: TFlowchart, selection: TSelection | null) => void;
   /** Adds a node after the selected one, or inside the selected frame. */
   onAdd: () => void;
@@ -51,15 +52,27 @@ export default function SelectionBar(props: TProps) {
 
   return (
     <div className="absolute inset-x-1 bottom-1 z-10 mx-auto flex max-h-1/2 w-fit max-w-[calc(100%-0.5rem)] flex-wrap items-center justify-center gap-1.5 overflow-auto rounded-xl border bg-popover p-1.5 shadow-lg">
-      {!(edge && edge.line === 'invisible') && (
-        <LabelInput
+      {node ? (
+        <RichLabel
           key={key}
           ref={inputRef}
           label={placeholder}
           value={value}
           onChange={changeText}
           onDone={onClose}
+          hasToolbar
         />
+      ) : (
+        !(edge && edge.line === 'invisible') && (
+          <LabelInput
+            key={key}
+            ref={inputRef}
+            label={placeholder}
+            value={value}
+            onChange={changeText}
+            onDone={onClose}
+          />
+        )
       )}
       {selection.type === 'edge' ? (
         <EdgeControls

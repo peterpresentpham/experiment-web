@@ -2,7 +2,7 @@ import { RefObject, useState } from 'react';
 import { Textarea } from 'src/components/shadcn/textarea';
 
 type TProps = {
-  ref: RefObject<HTMLTextAreaElement | null>;
+  ref: RefObject<HTMLElement | null>;
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -23,7 +23,7 @@ export default function LabelInput({ ref, label, value, onChange, onDone }: TPro
 
   return (
     <Textarea
-      ref={ref}
+      ref={ref as RefObject<HTMLTextAreaElement | null>}
       aria-label={label}
       placeholder={label}
       value={draft}

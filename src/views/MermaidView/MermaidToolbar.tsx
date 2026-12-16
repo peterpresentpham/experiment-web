@@ -43,7 +43,13 @@ export default function MermaidToolbar({ code, name }: TProps) {
       const blob =
         format === 'svg'
           ? new Blob([withFixedSize(svg)], { type: 'image/svg+xml' })
-          : await svgToPng(svg, '#ffffff');
+          : await svgToPng(svg, '#ffffff').catch(async () =>
+              // The browser refused HTML labels in an image: SVG text, without font sizes.
+              svgToPng(
+                await renderMermaid(code, false, { groupAreas, htmlLabels: false }),
+                '#ffffff'
+              )
+            );
       downloadBlob(blob, `${name}.${format}`);
     } catch {
       toast.error(text.exportFailed);

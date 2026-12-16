@@ -8,12 +8,14 @@ import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
 import { errorLine } from 'src/services/mermaid/error-line';
 import { withGroups } from 'src/services/mermaid/flowchart.groups';
 import { parseFlowchart } from 'src/services/mermaid/flowchart.parse';
+import { parseSequence } from 'src/services/mermaid/sequence.parse';
 import { selectActiveTab, useMermaidStore } from 'src/states/mermaid.state';
 import { TMermaidTab } from 'src/types/mermaid.type';
 import CodePanel from './CodePanel';
 import DiagramPanel from './DiagramPanel';
 import MermaidToolbar from './MermaidToolbar';
 import PanelResizer from './PanelResizer';
+import SequencePanel from './sequence/SequencePanel';
 import TabBar from './TabBar';
 import useSharedDiagram from './useSharedDiagram';
 import useUndoShortcuts from './useUndoShortcuts';
@@ -36,6 +38,7 @@ function Workspace({ tab, name }: TWorkspaceProps) {
   const isDark = useTheme().resolvedTheme === 'dark';
   const { svg, code: drawnCode, error } = useMermaidSvg(code, isDark, groupAreas);
   const parsed = useMemo(() => parseFlowchart(code), [code]);
+  const sequence = useMemo(() => parseSequence(code), [code]);
 
   // Regions of older versions become groups as soon as their page is open. It can be undone.
   useEffect(() => {
@@ -53,14 +56,24 @@ function Workspace({ tab, name }: TWorkspaceProps) {
     >
       <CodePanel code={code} status={status} errorLine={error ? errorLine(code, error) : null} />
       <PanelResizer label={text.editor.resize} width={codeWidth} onResize={setCodeWidth} />
-      <DiagramPanel
-        code={code}
-        parsed={parsed}
-        svg={svg}
-        isCurrent={isCurrent}
-        error={error}
-        actions={<MermaidToolbar code={code} name={name} />}
-      />
+      {sequence.ok || sequence.reason !== 'notSequence' ? (
+        <SequencePanel
+          parsed={sequence}
+          svg={svg}
+          isCurrent={isCurrent}
+          error={error}
+          actions={<MermaidToolbar code={code} name={name} />}
+        />
+      ) : (
+        <DiagramPanel
+          code={code}
+          parsed={parsed}
+          svg={svg}
+          isCurrent={isCurrent}
+          error={error}
+          actions={<MermaidToolbar code={code} name={name} />}
+        />
+      )}
     </div>
   );
 }
@@ -72,7 +85,7 @@ function MermaidEditor() {
   useUndoShortcuts();
 
   return (
-    <div className="flex flex-col gap-1.5 p-1.5 lg:h-[calc(100dvh-var(--header-height))]">
+    <div className="scroll-slim flex flex-col gap-1.5 p-1.5 lg:h-[calc(100dvh-var(--header-height))]">
       <h1 className="sr-only">{text.title}</h1>
       <Workspace key={tab.id} tab={tab} name={tab.name ?? text.pages.name(1)} />
       <TabBar />

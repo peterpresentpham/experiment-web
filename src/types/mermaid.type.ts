@@ -73,3 +73,50 @@ export type TMermaidTab = {
   /** `null` is a page nobody has touched: a blank flowchart. */
   code: string | null;
 };
+
+export type TSeqKind = 'participant' | 'actor';
+
+export type TSeqParticipant = {
+  id: string;
+  /** Text shown in the column head; the id when it has none of its own. */
+  label: string;
+  kind: TSeqKind;
+};
+
+export type TSeqArrow =
+  '->>' | '-->>' | '->' | '-->' | '-x' | '--x' | '-)' | '--)' | '<<->>' | '<<-->>';
+
+export type TSeqBlockKind = 'loop' | 'alt' | 'opt' | 'par' | 'critical' | 'break' | 'rect';
+
+export type TSeqStatement =
+  | {
+      type: 'message';
+      from: string;
+      to: string;
+      arrow: TSeqArrow;
+      /** `+` starts an activation on the target, `-` ends one on the source. */
+      activation?: '+' | '-';
+      text: string;
+    }
+  | { type: 'note'; placement: 'over' | 'left of' | 'right of'; ids: string[]; text: string }
+  | { type: 'block'; kind: TSeqBlockKind; text: string }
+  /** `else` of `alt`, `and` of `par`, `option` of `critical`. */
+  | { type: 'section'; keyword: 'else' | 'and' | 'option'; text: string }
+  | { type: 'end' }
+  /** `activate`, `deactivate` and other lines the editor keeps as they are. */
+  | { type: 'raw'; text: string };
+
+export type TSequence = {
+  /** Front matter, `%%{init}%%` and comments above the diagram, kept verbatim. */
+  preamble: string[];
+  /** `title` and `accTitle` lines, kept verbatim. */
+  head: string[];
+  autonumber: boolean;
+  participants: TSeqParticipant[];
+  statements: TSeqStatement[];
+};
+
+export type TSeqParseResult =
+  | { ok: true; sequence: TSequence }
+  | { ok: false; reason: 'notSequence' }
+  | { ok: false; reason: 'unsupported'; line: number; text: string };

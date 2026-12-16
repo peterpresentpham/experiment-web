@@ -10,6 +10,7 @@ import {
   TNodeColor,
 } from './flowchart.style';
 import { TGroupLayout } from './groups-layout';
+import { plainLabel } from './label-format';
 
 // Draws the groups of a chart as areas around their members, onto the drawing Mermaid made of the
 // variant from `groups-layout.ts`. Groups that share members get areas that overlap. An area is a
@@ -86,23 +87,6 @@ function lookOf(chart: TFlowchart, id: string, index: number) {
   };
 }
 
-const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
-
-/** A straight line from a box to the nearest side of an area, both in drawing coordinates. */
-function lineTo(from: DOMRect, area: DOMRect): DOMPoint[] {
-  const x = from.x + from.width / 2;
-  const y = from.y + from.height / 2;
-  const inset = 20;
-  const alongX = clamp(x, area.left + inset, area.right - inset);
-  const alongY = clamp(y, area.top + inset, area.bottom - inset);
-  if (from.bottom <= area.top)
-    return [new DOMPoint(x, from.bottom), new DOMPoint(alongX, area.top)];
-  if (from.top >= area.bottom)
-    return [new DOMPoint(x, from.top), new DOMPoint(alongX, area.bottom)];
-  if (x < area.left) return [new DOMPoint(from.right, y), new DOMPoint(area.left, alongY)];
-  return [new DOMPoint(from.left, y), new DOMPoint(area.right, alongY)];
-}
-
 /** Mermaid names the elements of a link after its ends: the variant's ends are not the code's. */
 function renameLinks(root: SVGSVGElement, renamed: Map<string, string>) {
   for (const element of root.querySelectorAll('[data-id^="L_"], [id*="-L_"]')) {
@@ -113,20 +97,66 @@ function renameLinks(root: SVGSVGElement, renamed: Map<string, string>) {
   }
 }
 
-/** Redraws a link straight between two points, and moves its label along. */
-function relink(root: SVGSVGElement, toRoot: DOMMatrix, domId: string, ends: DOMPoint[]) {
+const STEP = 2;
+
+/** Points of a path, every `STEP` along it, without the ones on a straight stretch. */
+function pointsOf(path: SVGPathElement, from: number, to: number) {
+  const points: DOMPoint[] = [];
+  for (let at = from; ; at = Math.min(at + STEP, to)) {
+    const point = path.getPointAtLength(at);
+    const [a, b] = points.slice(-2);
+    // Drops the middle one of three points in a line.
+    if (a && b && Math.abs((b.x - a.x) * (point.y - a.y) - (b.y - a.y) * (point.x - a.x)) < 0.5) {
+      points.pop();
+    }
+    points.push(point);
+    if (at >= to) return points;
+  }
+}
+
+/**
+ * Cuts a link where it enters the area of a group, at its end (`atEnd`) or its start. Mermaid laid
+ * the link out to a member inside the area: its route stays, only the part inside goes.
+ */
+function trimLink(
+  root: SVGSVGElement,
+  toRoot: DOMMatrix,
+  domId: string,
+  area: DOMRect,
+  atEnd: boolean
+) {
   const path = root.querySelector<SVGPathElement>(`path[data-id="${domId}"]`);
   if (!path) return;
-  // The path may sit in a translated group.
+  // The path may sit in a translated group: the area in the path's own coordinates.
   const toPath = toRoot.multiply(path.getScreenCTM()!).inverse();
-  const [start, end] = ends.map((point) => point.matrixTransform(toPath));
-  path.setAttribute('d', `M${start.x},${start.y}L${end.x},${end.y}`);
+  const [min, max] = [
+    new DOMPoint(area.left, area.top).matrixTransform(toPath),
+    new DOMPoint(area.right, area.bottom).matrixTransform(toPath),
+  ];
+  const isInside = (at: number) => {
+    const { x, y } = path.getPointAtLength(at);
+    return x >= min.x && x <= max.x && y >= min.y && y <= max.y;
+  };
+  const length = path.getTotalLength();
+  let cut = atEnd ? 0 : length;
+  // Walks in from the end outside the area until the path enters it.
+  while (atEnd ? cut < length && !isInside(cut) : cut > 0 && !isInside(cut)) {
+    cut += atEnd ? STEP / 2 : -STEP / 2;
+  }
+  if (atEnd ? cut <= 0 : cut >= length) return;
+  const points = atEnd ? pointsOf(path, 0, cut) : pointsOf(path, cut, length);
+  path.setAttribute('d', points.map((p, i) => `${i ? 'L' : 'M'}${p.x},${p.y}`).join(''));
+  const middle = path.getPointAtLength(path.getTotalLength() / 2);
   const label = root.querySelector(`g.label[data-id="${domId}"]`)?.parentElement;
   if (label?.classList.contains('edgeLabel')) {
-    label.setAttribute(
-      'transform',
-      `translate(${(start.x + end.x) / 2}, ${(start.y + end.y) / 2})`
-    );
+    // The label stays on the part that is left.
+    const toLabel = toRoot.multiply(path.getScreenCTM()!);
+    const { x, y } = middle
+      .matrixTransform(toLabel)
+      .matrixTransform(
+        toRoot.multiply((label.parentNode as SVGGraphicsElement).getScreenCTM()!).inverse()
+      );
+    label.setAttribute('transform', `translate(${x}, ${y})`);
   }
 }
 
@@ -191,20 +221,18 @@ export function drawGroups(svg: string, chart: TFlowchart, layout: TGroupLayout)
         'data-group': group.id,
         style: `fill:${look.stroke};font-size:12px;font-weight:600`,
       });
-      title.textContent = group.label.trim() || ' ';
+      title.textContent = plainLabel(group.label).replace(/\s+/g, ' ').trim() || ' ';
       titles.push(title);
       [left, top] = [Math.min(left, x - 4), Math.min(top, y - 4)];
       [right, bottom] = [Math.max(right, x + width + 4), Math.max(bottom, y + height + 4)];
     });
 
     // Links to a group were laid out to one of its members; they end at the area instead.
-    for (const { index, domId, source, target } of layout.edges) {
-      if (!source && !target) continue;
-      const edge = chart.edges[index];
-      const from = (source && areas.get(source)) || boxes.get(edge.source);
-      const to = (target && areas.get(target)) || boxes.get(edge.target);
-      if (!from || !to) continue;
-      relink(root, toRoot, domId, target ? lineTo(from, to) : lineTo(to, from).reverse());
+    for (const { domId, source, target } of layout.edges) {
+      const targetArea = target && areas.get(target);
+      const sourceArea = source && areas.get(source);
+      if (targetArea) trimLink(root, toRoot, domId, targetArea, true);
+      if (sourceArea) trimLink(root, toRoot, domId, sourceArea, false);
     }
 
     above.append(...titles);

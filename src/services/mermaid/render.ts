@@ -11,7 +11,11 @@ let queue: Promise<unknown> = Promise.resolve();
  * `groupAreas` draws groups as areas around their members, the way this editor shows them.
  * `securityLevel: 'strict'` matters: a shared link puts someone else's code on this page.
  */
-export function renderMermaid(code: string, isDark: boolean, { groupAreas = true } = {}) {
+export function renderMermaid(
+  code: string,
+  isDark: boolean,
+  { groupAreas = true, htmlLabels = true } = {}
+) {
   const task = queue.then(async () => {
     const { default: mermaid } = await import('mermaid');
     mermaid.initialize({
@@ -19,17 +23,16 @@ export function renderMermaid(code: string, isDark: boolean, { groupAreas = true
       securityLevel: 'strict',
       suppressErrorRendering: true,
       theme: isDark ? 'dark' : 'default',
-      // HTML labels become `foreignObject`, which taints the canvas used for PNG export. The screen
-      // and the exported image use the same setting, so that they look the same.
-      htmlLabels: false,
+      // HTML labels, as GitHub draws them: only they show font sizes inside a label. Some browsers
+      // (Safari) refuse a PNG made from their `foreignObject`, so the export can ask for SVG text.
+      htmlLabels,
       // The default label background is half transparent, so links strike through their text.
       themeCSS: '.edgeLabel rect { opacity: 1 !important; }',
-      // Straight links by default. Mermaid's default flowchart layout (`elk`) ignores `curve`, so it
-      // takes `dagre`. A diagram can still choose otherwise in its own config.
-      flowchart: {
-        layout: 'dagre',
-        curve: 'linear',
-      },
+      // ELK orders shapes to keep links from crossing and linked shapes close, and routes links
+      // at right angles. It is only how this page draws: the code stays plain, and a diagram can
+      // still choose another layout in its own config.
+      layout: 'elk',
+      flowchart: { curve: 'linear' },
     });
     const draw = async (source: string) =>
       (await mermaid.render(`mermaid-studio-${++renderCount}`, source)).svg;

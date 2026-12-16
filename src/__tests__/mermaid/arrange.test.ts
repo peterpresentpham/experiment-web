@@ -18,14 +18,28 @@ describe('frame arrangement', () => {
   const linked = parse('flowchart TD\n    subgraph g\n        a --> b\n    end\n');
 
   it.each([
-    [unlinked, 'row', 'TB'],
-    [unlinked, 'column', 'LR'],
+    [unlinked, 'row', 'LR'],
+    [unlinked, 'column', 'TB'],
     [linked, 'row', 'LR'],
     [linked, 'column', 'TB'],
   ] as const)('picks the direction that gives a %#', (chart, arrangement, direction) => {
     const next = arrangeFrame(chart, 'g', arrangement);
     expect(next.subgraphs[0].direction).toBe(direction);
     expect(arrangementOf(next, 'g')).toBe(arrangement);
+  });
+
+  it('chains unlinked shapes with invisible links first', () => {
+    const next = arrangeFrame(
+      parse('flowchart TD\n    subgraph g\n        a\n        b\n        c\n    end\n'),
+      'g',
+      'row'
+    );
+    expect(next.edges.map((edge) => `${edge.source}~${edge.target}:${edge.line}`)).toEqual([
+      'a~b:invisible',
+      'b~c:invisible',
+    ]);
+    // Arranging again adds nothing more.
+    expect(arrangeFrame(next, 'g', 'column').edges).toHaveLength(2);
   });
 
   it('is not offered once something inside is linked to the outside', () => {

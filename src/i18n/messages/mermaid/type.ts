@@ -1,8 +1,16 @@
 import type { TNodeColor } from 'src/services/mermaid/flowchart.style';
-import { TFlowDirection, TFlowLine, TFlowShape, TFlowTip } from 'src/types/mermaid.type';
+import {
+  TFlowDirection,
+  TFlowLine,
+  TFlowShape,
+  TFlowTip,
+  TSeqArrow,
+  TSeqBlockKind,
+  TSeqKind,
+} from 'src/types/mermaid.type';
 
 export type TMermaidTemplate =
-  'blank' | 'flowchart' | 'sequence' | 'class' | 'er' | 'state' | 'gantt';
+  'blank' | 'blankSequence' | 'flowchart' | 'sequence' | 'class' | 'er' | 'state' | 'gantt';
 
 export type TMermaidMessages = {
   meta: { title: string; description: string };
@@ -126,6 +134,10 @@ export type TMermaidMessages = {
     border: string;
     borders: { solid: string; dashed: string; dotted: string };
     editText: string;
+    bold: string;
+    italic: string;
+    smaller: string;
+    larger: string;
     selectedCount: (count: number) => string;
     duplicateMany: string;
     removeMany: string;
@@ -158,5 +170,46 @@ export type TMermaidMessages = {
     close: string;
     shapes: Record<TFlowShape, string>;
     lines: Record<TFlowLine, string>;
+  };
+  sequence: {
+    palette: string;
+    kinds: Record<TSeqKind, string>;
+    add: (name: string) => string;
+    /** Text of a new column of each kind. */
+    newColumn: Record<TSeqKind, string>;
+    autonumber: string;
+    autonumberHint: string;
+    hint: string;
+    empty: string;
+    newStep: string;
+    replyText: string;
+    newNote: string;
+    newSection: string;
+    columnName: string;
+    kind: string;
+    moveLeft: string;
+    moveRight: string;
+    connect: string;
+    connecting: string;
+    removeColumn: string;
+    stepText: string;
+    arrow: string;
+    arrows: Record<TSeqArrow, string>;
+    reverse: string;
+    up: string;
+    down: string;
+    reply: string;
+    note: string;
+    wrap: string;
+    blocks: Record<TSeqBlockKind, string>;
+    blockKind: string;
+    blockText: string;
+    addSection: string;
+    sectionText: string;
+    noteText: string;
+    remove: string;
+    removeBlock: string;
+    close: string;
+    unsupported: (line: number, text: string) => string;
   };
 };

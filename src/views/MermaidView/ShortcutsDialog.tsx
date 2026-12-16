@@ -24,7 +24,10 @@ export default function ShortcutsDialog() {
         <Keyboard />
       </Button>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent aria-describedby={undefined} className="max-h-[85dvh] overflow-y-auto">
+        <DialogContent
+          aria-describedby={undefined}
+          className="scroll-slim max-h-[85dvh] overflow-y-auto"
+        >
           <DialogHeader>{shortcuts.title}</DialogHeader>
           {shortcuts.groups.map((group) => (
             <section key={group.title}>

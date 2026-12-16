@@ -1,4 +1,5 @@
 import { TFlowchart } from 'src/types/mermaid.type';
+import { plainLabel } from './label-format';
 
 // Ties the elements of a rendered flowchart back to the parsed model, so that the drawing itself
 // can be clicked and dragged. It depends on the ids Mermaid writes; the tests pin them down.
@@ -70,7 +71,7 @@ export function annotateDiagram(svg: SVGSVGElement, chart: TFlowchart) {
     const node = nodes.get(nodeIdOfElement(element.id) ?? '');
     if (!node) return;
     element.setAttribute('data-node', node.id);
-    makeFocusable(element, node.label);
+    makeFocusable(element, plainLabel(node.label));
   });
   annotateFrames(svg, chart);
   svg.querySelectorAll<SVGGraphicsElement>('[data-node], [data-frame]').forEach(addPort);

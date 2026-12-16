@@ -191,6 +191,38 @@ input[type='number'] {
   opacity: 100;
 }
 
+/* Thin, rounded scrollbars on an element and everything inside it. Browsers that know the
+   standard properties use them; Safari draws the webkit ones. */
+.scroll-slim,
+.scroll-slim * {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent) transparent;
+}
+.scroll-slim:hover,
+.scroll-slim *:hover {
+  scrollbar-color: color-mix(in oklab, var(--muted-foreground) 60%, transparent) transparent;
+}
+.scroll-slim::-webkit-scrollbar,
+.scroll-slim *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scroll-slim::-webkit-scrollbar-track,
+.scroll-slim *::-webkit-scrollbar-track,
+.scroll-slim::-webkit-scrollbar-corner,
+.scroll-slim *::-webkit-scrollbar-corner {
+  background: transparent;
+}
+.scroll-slim::-webkit-scrollbar-thumb,
+.scroll-slim *::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--muted-foreground) 35%, transparent);
+}
+.scroll-slim::-webkit-scrollbar-thumb:hover,
+.scroll-slim *::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
+}
+
 .scroll-hidden {
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE 10+ */
@@ -418,4 +450,34 @@ input[type='number'] {
 
 .mermaid-canvas rect[data-frame-title]:hover {
   fill: color-mix(in oklab, var(--primary) 12%, transparent) !important;
+}
+
+/* Sequence diagrams: invisible hit areas over the steps, notes, blocks and column lines. */
+.mermaid-canvas [data-seq-layer] rect {
+  fill: transparent;
+  stroke: none;
+  cursor: pointer;
+}
+
+.mermaid-canvas [data-seq-layer] rect[data-seq-life] {
+  cursor: crosshair;
+}
+
+.mermaid-canvas [data-seq-layer] rect[data-seq-step]:is(:hover, [data-selected]) {
+  fill: color-mix(in oklab, var(--primary) 10%, transparent);
+  stroke: var(--primary);
+  stroke-width: 1.5px;
+}
+
+.mermaid-canvas [data-seq-layer] rect[data-seq-life]:is(:hover, [data-drop]) {
+  fill: color-mix(in oklab, var(--primary) 14%, transparent);
+}
+
+.mermaid-canvas [data-seq-col] {
+  cursor: grab;
+}
+
+.mermaid-canvas [data-seq-col]:is(:hover, [data-selected]) :is(rect, circle, line) {
+  stroke: var(--primary) !important;
+  stroke-width: 2.5px !important;
 }

@@ -33,8 +33,36 @@ export function arrangementOf(chart: TFlowchart, frame: string): TArrangement | 
   return isHorizontal == (directionFor(chart, frame, 'row') == 'LR') ? 'row' : 'column';
 }
 
+/**
+ * Lines up a frame's content as a row or a column. ELK, which draws this page, stacks unlinked
+ * shapes whatever the frame's direction says, so unlinked shapes are first chained by invisible
+ * links (`a ~~~ b`): linked shapes follow the direction in every layout, GitHub's too.
+ */
 export function arrangeFrame(chart: TFlowchart, frame: string, arrangement: TArrangement) {
-  return updateFrame(chart, frame, { direction: directionFor(chart, frame, arrangement) });
+  const isLinked = chart.edges.some(
+    (edge) => isInside(chart, edge.source, frame) && isInside(chart, edge.target, frame)
+  );
+  const children = chart.nodes.filter((node) => node.subgraph == frame).map((node) => node.id);
+  const chained: TFlowchart =
+    isLinked || children.length < 2
+      ? chart
+      : {
+          ...chart,
+          // Added at the end, so that `linkStyle` numbers stay right.
+          edges: [
+            ...chart.edges,
+            ...children.slice(1).map((target, index): TFlowEdge => ({
+              source: children[index],
+              target,
+              line: 'invisible',
+              head: 'none',
+              tail: 'none',
+              label: '',
+              length: 1,
+            })),
+          ],
+        };
+  return updateFrame(chained, frame, { direction: directionFor(chained, frame, arrangement) });
 }
 
 function reorderLinkStyle(directive: string, position: Map<number, number>) {

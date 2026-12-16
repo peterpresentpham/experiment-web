@@ -42,13 +42,15 @@ export default function useDiagramEditing(chart: TFlowchart | null) {
   const [selection, setSelection] = useState<TSelection | null>(null);
   /** Source while "link to…" waits for the target to be clicked. */
   const [connectingFrom, setConnectingFrom] = useState<string | null>(null);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const inputRef = useRef<HTMLElement>(null);
 
   function focusLabel() {
     // The bar appears with this render, so the field exists only afterwards.
     requestAnimationFrame(() => {
-      inputRef.current?.focus();
-      inputRef.current?.select();
+      const field = inputRef.current;
+      field?.focus();
+      if (field instanceof HTMLTextAreaElement) field.select();
+      else if (field) window.getSelection()?.selectAllChildren(field);
     });
   }
 

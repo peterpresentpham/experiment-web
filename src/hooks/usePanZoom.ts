@@ -1,4 +1,4 @@
-import { RefObject, useCallback, useEffect, useState } from 'react';
+import { RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 const MIN_SCALE = 0.2;
 const MAX_SCALE = 3;
@@ -77,24 +77,45 @@ export default function usePanZoom(
 
   const fit = useCallback(() => setMoved(null), []);
 
-  // React registers wheel listeners as passive, which cannot stop the page from scrolling.
+  // The latest handlers, for the wheel listener that stays registered for the whole gesture.
+  const latest = useRef({ view, zoomAt, panTo });
+  useLayoutEffect(() => {
+    latest.current = { view, zoomAt, panTo };
+  });
+
+  // React registers wheel listeners as passive, which cannot stop the page from scrolling. The
+  // listener is added once: replaced during a swipe, the browser may take the swipe for its own
+  // back and forward gesture.
   useEffect(() => {
     const element = container.current;
     if (!element) return;
+    const root = document.documentElement;
     function onWheel(event: WheelEvent) {
       event.preventDefault();
+      const { view: current, zoomAt: zoom, panTo: pan } = latest.current;
       const box = element!.getBoundingClientRect();
       // A trackpad pinch arrives as a wheel event with `ctrlKey`; plain scrolling pans.
       if (event.ctrlKey || event.metaKey) {
         const factor = Math.exp(-event.deltaY / 200);
-        zoomAt(factor, event.clientX - box.x, event.clientY - box.y);
+        zoom(factor, event.clientX - box.x, event.clientY - box.y);
       } else {
-        panTo(view.x - event.deltaX, view.y - event.deltaY);
+        pan(current.x - event.deltaX, current.y - event.deltaY);
       }
     }
+    // A sideways swipe over the drawing pans it. Browsers start their history gesture from the
+    // page's overscroll setting, so it is turned off while the pointer is over the drawing.
+    const hold = () => root.style.setProperty('overscroll-behavior-x', 'none');
+    const release = () => root.style.removeProperty('overscroll-behavior-x');
     element.addEventListener('wheel', onWheel, { passive: false });
-    return () => element.removeEventListener('wheel', onWheel);
-  }, [container, view.x, view.y, zoomAt, panTo]);
+    element.addEventListener('pointerenter', hold);
+    element.addEventListener('pointerleave', release);
+    return () => {
+      element.removeEventListener('wheel', onWheel);
+      element.removeEventListener('pointerenter', hold);
+      element.removeEventListener('pointerleave', release);
+      release();
+    };
+  }, [container]);
 
   return { view, zoomAt, panTo, fit };
 }

@@ -19,6 +19,8 @@ type TMermaidStateType = {
   typedAt: number;
   /** Width of the code panel in pixels, on wide screens; `null` is the default. */
   codeWidth: number | null;
+  /** Groups are drawn as areas around their members, or else as they are written: nodes. */
+  groupAreas: boolean;
   fn: {
     /** `setCode`, `undo` and `redo` act on the open tab. */
     setCode: (code: TCode, source?: 'typing' | 'action') => void;
@@ -33,6 +35,7 @@ type TMermaidStateType = {
     moveTab: (id: string, index: number) => void;
     removeTab: (id: string) => void;
     setCodeWidth: (width: number | null) => void;
+    setGroupAreas: (isOn: boolean) => void;
   };
 };
 
@@ -59,6 +62,7 @@ export const useMermaidStore = create<
       history: {},
       typedAt: 0,
       codeWidth: null,
+      groupAreas: true,
       fn: {
         setCode: (code, source = 'action') => {
           set((state) => {
@@ -154,6 +158,11 @@ export const useMermaidStore = create<
             state.codeWidth = width;
           });
         },
+        setGroupAreas: (isOn) => {
+          set((state) => {
+            state.groupAreas = isOn;
+          });
+        },
       },
     })),
     {
@@ -169,7 +178,12 @@ export const useMermaidStore = create<
         return { tabs: [{ ...FIRST_TAB, code }], activeId: FIRST_TAB.id, codeWidth };
       },
       // The undo history is not saved: it starts over on each visit.
-      partialize: ({ tabs, activeId, codeWidth }) => ({ tabs, activeId, codeWidth }),
+      partialize: ({ tabs, activeId, codeWidth, groupAreas }) => ({
+        tabs,
+        activeId,
+        codeWidth,
+        groupAreas,
+      }),
     }
   )
 );

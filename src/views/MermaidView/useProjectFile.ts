@@ -42,7 +42,11 @@ export default function useProjectFile() {
   const queue = useRef<Promise<void>>(Promise.resolve());
 
   const pageNames = useCallback(
-    () => ({ firstName: text.pages.name(1), blank: text.templates.code.blank }),
+    () => ({
+      firstName: text.pages.name(1),
+      blank: text.templates.code.blank,
+      member: text.panel.member,
+    }),
     [text]
   );
 

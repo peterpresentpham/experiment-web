@@ -14,16 +14,13 @@ import useProjectFile from './useProjectFile';
 export default function FileActions() {
   const { pages } = useMessages(mermaidMessages);
   const project = useProjectFile();
-  const { save, open } = useDiagramFile();
+  const { open } = useDiagramFile();
 
   if (!project.isSupported) {
     return (
       <>
         <Button size="sm" variant="outline" className="ml-auto h-7" onClick={open}>
           <FolderOpen /> {pages.openFile}
-        </Button>
-        <Button size="sm" variant="outline" className="h-7" onClick={save}>
-          <Save /> {pages.saveFile}
         </Button>
       </>
     );

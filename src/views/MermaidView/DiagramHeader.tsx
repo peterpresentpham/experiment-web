@@ -1,11 +1,13 @@
 'use client';
 
-import { Minus, Plus } from 'lucide-react';
+import { Minus, Plus, SquareDashed } from 'lucide-react';
 import { ReactNode } from 'react';
 import { Button } from 'src/components/shadcn/button';
 import { useMessages } from 'src/i18n/client';
 import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
 import { TFlowDirection } from 'src/types/mermaid.type';
+import BarSelect from './BarSelect';
+import ShortcutsDialog from './ShortcutsDialog';
 
 const DIRECTIONS: TFlowDirection[] = ['TB', 'LR', 'BT', 'RL'];
 
@@ -19,6 +21,9 @@ type TProps = {
   onZoomIn: () => void;
   onZoomOut: () => void;
   onFit: () => void;
+  /** Missing when the diagram has no groups. */
+  groupAreas?: boolean;
+  onGroupAreas: (isOn: boolean) => void;
 };
 
 export default function DiagramHeader(props: TProps) {
@@ -27,18 +32,14 @@ export default function DiagramHeader(props: TProps) {
   return (
     <header className="flex min-h-9 shrink-0 flex-wrap items-center gap-1 border-b px-1.5 py-0.5">
       {props.direction && (
-        <select
-          aria-label={diagram.direction}
+        <BarSelect
+          label={diagram.direction}
           value={props.direction}
-          onChange={(event) => props.onDirection(event.target.value as TFlowDirection)}
-          className="h-7 rounded-md border border-input bg-background px-2 text-xs"
-        >
-          {DIRECTIONS.map((direction) => (
-            <option key={direction} value={direction}>
-              {diagram.directions[direction]}
-            </option>
-          ))}
-        </select>
+          options={DIRECTIONS.map(
+            (direction) => [direction, diagram.directions[direction]] as const
+          )}
+          onChange={(direction) => props.onDirection(direction as TFlowDirection)}
+        />
       )}
       <div className="mr-auto flex items-center">
         <Button size="sm" variant="ghost" aria-label={diagram.zoomOut} onClick={props.onZoomOut}>
@@ -57,6 +58,18 @@ export default function DiagramHeader(props: TProps) {
           <Plus />
         </Button>
       </div>
+      {props.groupAreas !== undefined && (
+        <Button
+          size="sm"
+          variant={props.groupAreas ? 'secondary' : 'ghost'}
+          aria-pressed={props.groupAreas}
+          title={diagram.groupAreas.hint}
+          onClick={() => props.onGroupAreas(!props.groupAreas)}
+        >
+          <SquareDashed /> {diagram.groupAreas.label}
+        </Button>
+      )}
+      <ShortcutsDialog />
       {props.children}
     </header>
   );

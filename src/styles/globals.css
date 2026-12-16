@@ -338,6 +338,48 @@ input[type='number'] {
   stroke-width: 2.5px !important;
 }
 
+.mermaid-canvas[data-dragging] [data-frame] > :is(rect:not([data-frame-title]), .label-container) {
+  stroke: var(--primary) !important;
+  stroke-width: 2px !important;
+  stroke-dasharray: 6 4 !important;
+}
+
+.mermaid-canvas[data-dragging]
+  [data-frame][data-drop]
+  > :is(rect:not([data-frame-title]), .label-container) {
+  fill: color-mix(in srgb, var(--primary) 18%, transparent) !important;
+  stroke-dasharray: none !important;
+}
+
+.mermaid-canvas text[data-group] {
+  cursor: pointer;
+}
+
+.mermaid-canvas text[data-group]:is(:hover, [data-selected]) {
+  text-decoration: underline;
+}
+
+.mermaid-canvas rect[data-group-area]:is([data-selected], [data-drop]) {
+  stroke: var(--primary) !important;
+  stroke-width: 2.5px !important;
+}
+
+.mermaid-canvas circle[data-port] {
+  fill: var(--primary) !important;
+  stroke: var(--background) !important;
+  stroke-width: 2px !important;
+  opacity: 0;
+  pointer-events: none;
+  cursor: crosshair;
+  transition: opacity 120ms;
+}
+
+.mermaid-canvas [data-node]:is(:hover, [data-selected]) > circle[data-port],
+.mermaid-canvas [data-frame]:is(:hover, [data-selected]) > circle[data-port] {
+  opacity: 1;
+  pointer-events: all;
+}
+
 .mermaid-canvas path[data-hit] {
   fill: none !important;
   stroke: transparent !important;

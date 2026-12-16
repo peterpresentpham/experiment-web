@@ -1,6 +1,6 @@
 'use client';
 
-import { Download, Link2, Redo2, Undo2 } from 'lucide-react';
+import { Link2, Redo2, Undo2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from 'src/components/shadcn/button';
 import { useMessages } from 'src/i18n/client';
@@ -9,6 +9,8 @@ import { downloadBlob, svgToPng, withFixedSize } from 'src/services/mermaid/expo
 import { renderMermaid } from 'src/services/mermaid/render';
 import { encodeDiagram, SHARE_PARAM } from 'src/services/mermaid/share';
 import { useMermaidStore } from 'src/states/mermaid.state';
+import ExportSelect from './ExportSelect';
+import useDiagramFile from './useDiagramFile';
 
 type TProps = {
   code: string;
@@ -20,6 +22,7 @@ export default function MermaidToolbar({ code, name }: TProps) {
   const text = useMessages(mermaidMessages);
   const fn = useMermaidStore((state) => state.fn);
   const history = useMermaidStore((state) => state.history[state.activeId]);
+  const { save } = useDiagramFile();
 
   async function copyLink() {
     try {
@@ -35,7 +38,8 @@ export default function MermaidToolbar({ code, name }: TProps) {
   // Exports always use the light theme, which reads well wherever the image is pasted.
   async function download(format: 'svg' | 'png') {
     try {
-      const svg = await renderMermaid(code, false);
+      const { groupAreas } = useMermaidStore.getState();
+      const svg = await renderMermaid(code, false, { groupAreas });
       const blob =
         format === 'svg'
           ? new Blob([withFixedSize(svg)], { type: 'image/svg+xml' })
@@ -68,12 +72,7 @@ export default function MermaidToolbar({ code, name }: TProps) {
       >
         <Redo2 />
       </Button>
-      <Button size="sm" variant="outline" className="h-7" onClick={() => void download('svg')}>
-        <Download /> {text.actions.downloadSvg}
-      </Button>
-      <Button size="sm" variant="outline" className="h-7" onClick={() => void download('png')}>
-        <Download /> {text.actions.downloadPng}
-      </Button>
+      <ExportSelect onExport={(format) => void (format === 'md' ? save() : download(format))} />
       <Button size="sm" className="h-7" onClick={() => void copyLink()}>
         <Link2 /> {text.actions.share}
       </Button>

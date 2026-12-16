@@ -1,13 +1,25 @@
 'use client';
 
 import { DragEvent, KeyboardEvent } from 'react';
-import { useMermaidStore } from 'src/states/mermaid.state';
 import { SHAPE_DRAG_TYPE, TPaletteItem } from './ShapePalette';
+import { TTarget } from 'src/services/mermaid/drag';
+import { TNudge } from 'src/services/mermaid/neighbor';
 import { targetAt } from './targetAt';
 import useDiagramEditing from './useDiagramEditing';
 
+const NUDGE_KEYS: Partial<Record<string, TNudge>> = {
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+};
+
 /** What the palette, the keyboard and the add button do to the diagram. */
-export default function useDiagramCommands(editing: ReturnType<typeof useDiagramEditing>) {
+export default function useDiagramCommands(
+  editing: ReturnType<typeof useDiagramEditing>,
+  nudge: (direction: TNudge) => void,
+  editText: (target: TTarget) => void
+) {
   const { selection } = editing;
 
   function onDrop(event: DragEvent) {
@@ -39,22 +51,37 @@ export default function useDiagramCommands(editing: ReturnType<typeof useDiagram
 
   function onKeyDown(event: KeyboardEvent) {
     const { tagName } = event.target as HTMLElement;
-    if (['TEXTAREA', 'INPUT', 'SELECT'].includes(tagName)) return;
+    if (['TEXTAREA', 'INPUT'].includes(tagName)) return;
+    // Selects use the arrow keys themselves. Their open list is portalled, yet bubbles to here.
+    if ((event.target as Element).closest('[role="combobox"], [role="listbox"]')) return;
     const focused = targetAt(event.target as Element);
+    const direction = NUDGE_KEYS[event.key];
+    if (
+      direction &&
+      (selection?.type === 'node' || selection?.type === 'many') &&
+      !event.metaKey &&
+      !event.ctrlKey
+    ) {
+      event.preventDefault();
+      // The focused shape goes away with the redraw, and the next key would go with it.
+      (event.currentTarget as HTMLElement).focus({ preventScroll: true });
+      return nudge(direction);
+    }
     if (event.key === 'Enter' && focused) {
-      editing.setSelection(focused);
-      editing.focusLabel();
+      event.preventDefault();
+      editText(focused);
     } else if (event.key === 'Escape') {
       editing.setSelection(null);
       editing.setConnectingFrom(null);
     } else if ((event.key === 'Delete' || event.key === 'Backspace') && selection) {
       event.preventDefault();
       editing.remove();
-    } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') {
+    } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'd' && selection) {
+      // Also keeps the browser from bookmarking the page.
       event.preventDefault();
-      const { fn } = useMermaidStore.getState();
-      if (event.shiftKey) fn.redo();
-      else fn.undo();
+      // The focused shape goes away with the redraw, and the next shortcut would go with it.
+      (event.currentTarget as HTMLElement).focus({ preventScroll: true });
+      editing.duplicate();
     }
   }
 
@@ -64,7 +91,7 @@ export default function useDiagramCommands(editing: ReturnType<typeof useDiagram
     if (!target) editing.create('rect');
     else if (target.type === 'frame' && !target.onTitle) {
       editing.create('rect', { frame: target.id });
-    } else editing.focusLabel();
+    } else editText(target);
   }
 
   return { onDrop, onPaletteClick, addFromSelection, onKeyDown, onDoubleClick };

@@ -39,9 +39,60 @@ export function insertOnEdge(
   return { id: added.id, chart: { ...added.chart, edges } };
 }
 
+function shiftLinkStyle(directive: string, from: number) {
+  return directive.replace(/^(linkStyle\s+)([\d,\s]+?)(\s+\S.*)$/, (_, keyword, list, rest) => {
+    const indexes = (list as string).split(',').map(Number);
+    return keyword + indexes.map((item) => (item < from ? item : item + 1)).join(',') + rest;
+  });
+}
+
+/**
+ * Index of the hidden link holding a reversed link's ends in place, or -1. Mermaid lays a link's
+ * source out before its target, so a reversed link is paired with an invisible one the other way.
+ */
+export function anchorOf(chart: TFlowchart, index: number) {
+  const edge = chart.edges[index];
+  if (edge.line == 'invisible') return -1;
+  return chart.edges.findIndex(
+    (other) =>
+      other.line == 'invisible' && other.source == edge.target && other.target == edge.source
+  );
+}
+
+/** Turns a link's arrow around without moving what it joins. Reversing again undoes it exactly. */
 export function reverseEdge(chart: TFlowchart, index: number) {
   const { source, target } = chart.edges[index];
-  return updateEdge(chart, index, { source: target, target: source });
+  const anchor = anchorOf(chart, index);
+  const reversed = updateEdge(chart, index, { source: target, target: source });
+  if (anchor >= 0)
+    return {
+      chart: removeElements(reversed, [], [anchor]),
+      index: index - (anchor < index ? 1 : 0),
+    };
+  if (source == target || chart.edges[index].line == 'invisible') return { chart: reversed, index };
+
+  // Mermaid breaks the loop these two links form from whichever end it meets first.
+  let nodes = chart.nodes;
+  const from = nodes.findIndex((node) => node.id == source);
+  const to = nodes.findIndex((node) => node.id == target);
+  if (to >= 0 && to < from) {
+    nodes = [...nodes];
+    nodes.splice(from, 0, ...nodes.splice(to, 1));
+  }
+  const hidden: TFlowEdge = {
+    source,
+    target,
+    line: 'invisible',
+    head: 'none',
+    tail: 'none',
+    label: '',
+    length: 1,
+  };
+  // Mermaid only keeps the order when the hidden link comes first, which moves the later links up.
+  const edges = [...reversed.edges];
+  edges.splice(index, 0, hidden);
+  const directives = chart.directives.map((directive) => shiftLinkStyle(directive, index));
+  return { chart: { ...reversed, nodes, edges, directives }, index: index + 1 };
 }
 
 export function updateNode(

@@ -1,15 +1,28 @@
 'use client';
 
-import { Plus, Spline } from 'lucide-react';
+import { Copy, Plus, Spline } from 'lucide-react';
 import { Button } from 'src/components/shadcn/button';
 import { useMessages } from 'src/i18n/client';
 import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
 import { updateNode } from 'src/services/mermaid/flowchart.edit';
-import { framesFor, moveInto, parentOf, updateFrame } from 'src/services/mermaid/flowchart.frames';
-import { colorOf, setColor } from 'src/services/mermaid/flowchart.style';
+import { framesFor, moveInto, parentOf } from 'src/services/mermaid/flowchart.frames';
+import {
+  borderOf,
+  colorOf,
+  isTransparent,
+  setBorder,
+  setColor,
+  setTransparent,
+  TBorder,
+} from 'src/services/mermaid/flowchart.style';
+import { TNudge } from 'src/services/mermaid/neighbor';
 import { TFlowchart, TFlowShape } from 'src/types/mermaid.type';
 import BarSelect from './BarSelect';
+import ClearToggle from './ClearToggle';
 import ColorSwatches from './ColorSwatches';
+import FrameArrange from './FrameArrange';
+import NudgeButtons from './NudgeButtons';
+import GroupToggles from './GroupToggles';
 
 type TProps = {
   chart: TFlowchart;
@@ -18,14 +31,14 @@ type TProps = {
   onChange: (chart: TFlowchart) => void;
   onAdd: () => void;
   onConnect: () => void;
+  onDuplicate: () => void;
+  onNudge: (direction: TNudge) => void;
 };
-
-const DIRECTIONS = ['TB', 'LR', 'BT', 'RL'] as const;
 
 /** Controls of a node or a frame. */
 export default function ElementControls(props: TProps) {
   const { chart, id, isFrame, onChange } = props;
-  const { panel, diagram } = useMessages(mermaidMessages);
+  const { panel } = useMessages(mermaidMessages);
   const node = chart.nodes.find((item) => item.id === id);
   const frame = chart.subgraphs.find((item) => item.id === id);
   const frames = framesFor(chart, id);
@@ -44,6 +57,16 @@ export default function ElementControls(props: TProps) {
         value={colorOf(chart, id)}
         onChange={(c) => onChange(setColor(chart, id, c))}
       />
+      <ClearToggle
+        isClear={isTransparent(chart, id)}
+        onToggle={() => onChange(setTransparent(chart, id, !isTransparent(chart, id)))}
+      />
+      <BarSelect
+        label={panel.border}
+        value={borderOf(chart, id)}
+        options={Object.entries(panel.borders)}
+        onChange={(border) => onChange(setBorder(chart, id, border as TBorder))}
+      />
       {(frames.length > 0 || parentOf(chart, id)) && (
         <BarSelect
           label={panel.frame}
@@ -53,24 +76,23 @@ export default function ElementControls(props: TProps) {
           onChange={(target) => onChange(moveInto(chart, id, target || undefined) ?? chart)}
         />
       )}
-      {frame && (
-        <BarSelect
-          label={panel.direction}
-          value={frame.direction ?? ''}
-          options={[
-            ['', panel.autoDirection],
-            ...DIRECTIONS.map((item) => [item, diagram.directions[item]] as const),
-          ]}
-          onChange={(direction) =>
-            onChange(updateFrame(chart, id, { direction: direction || undefined }))
-          }
-        />
-      )}
+      {frame && <FrameArrange chart={chart} id={id} onChange={onChange} />}
+      {node && <GroupToggles chart={chart} id={id} onChange={onChange} />}
+      {node && <NudgeButtons onNudge={props.onNudge} />}
       <Button size="sm" onClick={props.onAdd}>
         <Plus /> {isFrame ? panel.addInside : panel.addNext}
       </Button>
       <Button size="sm" variant="outline" onClick={props.onConnect}>
         <Spline /> {panel.connect}
+      </Button>
+      <Button
+        size="sm"
+        variant="outline"
+        aria-label={panel.duplicate}
+        title={panel.duplicate}
+        onClick={props.onDuplicate}
+      >
+        <Copy />
       </Button>
     </>
   );

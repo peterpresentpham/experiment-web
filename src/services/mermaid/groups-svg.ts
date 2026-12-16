@@ -1,0 +1,220 @@
+import { TFlowchart } from 'src/types/mermaid.type';
+import { nodeIdOfElement } from './diagram-dom';
+import { withFixedSize } from './export';
+import {
+  borderOf,
+  BORDERS,
+  colorOf,
+  isTransparent,
+  NODE_COLORS,
+  TNodeColor,
+} from './flowchart.style';
+import { TGroupLayout } from './groups-layout';
+
+// Draws the groups of a chart as areas around their members, onto the drawing Mermaid made of the
+// variant from `groups-layout.ts`. Groups that share members get areas that overlap. An area is a
+// rectangle, so a group whose members cannot be enclosed without enclosing anything else is
+// reported back, to be drawn as a node instead.
+
+const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
+const LABEL_HEIGHT = 22;
+const PADDING = 12;
+/** Extra room per level, so that the borders of overlapping areas stay apart. */
+const LEVEL_STEP = 8;
+
+function create(name: string, attributes: Record<string, string | number>) {
+  const element = document.createElementNS(SVG_NAMESPACE, name);
+  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, `${value}`);
+  return element;
+}
+
+type TBox = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>;
+
+const overlaps = (a: TBox, b: TBox) =>
+  a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+
+function hull(boxes: DOMRect[]) {
+  const left = Math.min(...boxes.map((box) => box.left));
+  const top = Math.min(...boxes.map((box) => box.top));
+  const right = Math.max(...boxes.map((box) => box.right));
+  const bottom = Math.max(...boxes.map((box) => box.bottom));
+  return new DOMRect(left, top, right - left, bottom - top);
+}
+
+/** A level for each box, so that boxes which overlap never share one. */
+export function levelsOf(boxes: TBox[]) {
+  const levels: number[] = [];
+  const order = boxes.map((_, index) => index).sort((a, b) => boxes[a].left - boxes[b].left);
+  for (const index of order) {
+    const taken = new Set(
+      boxes.flatMap((other, at) =>
+        levels[at] !== undefined && overlaps(other, boxes[index]) ? [levels[at]] : []
+      )
+    );
+    let level = 0;
+    while (taken.has(level)) level++;
+    levels[index] = level;
+  }
+  return levels;
+}
+
+/** The boxes of the nodes, in the coordinates of the whole drawing. */
+function measure(root: SVGSVGElement, toRoot: DOMMatrix) {
+  const boxes = new Map<string, DOMRect>();
+  root.querySelectorAll<SVGGraphicsElement>('g.node').forEach((node) => {
+    const id = nodeIdOfElement(node.id);
+    if (!id) return;
+    const box = node.getBBox();
+    const matrix = toRoot.multiply(node.getScreenCTM()!);
+    const from = new DOMPoint(box.x, box.y).matrixTransform(matrix);
+    const to = new DOMPoint(box.x + box.width, box.y + box.height).matrixTransform(matrix);
+    boxes.set(id, new DOMRect(from.x, from.y, to.x - from.x, to.y - from.y));
+  });
+  return boxes;
+}
+
+const COLORS = Object.keys(NODE_COLORS) as TNodeColor[];
+
+/** The look of a group, from the style written for its node, or else a colour of its own. */
+function lookOf(chart: TFlowchart, id: string, index: number) {
+  const color = colorOf(chart, id) ?? COLORS[index % COLORS.length];
+  const isClear = isTransparent(chart, id);
+  return {
+    fill: isClear ? 'none' : NODE_COLORS[color].fill,
+    stroke: NODE_COLORS[color].stroke,
+    dash: BORDERS[borderOf(chart, id)] ?? 'none',
+  };
+}
+
+const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
+
+/** A straight line from a box to the nearest side of an area, both in drawing coordinates. */
+function lineTo(from: DOMRect, area: DOMRect): DOMPoint[] {
+  const x = from.x + from.width / 2;
+  const y = from.y + from.height / 2;
+  const inset = 20;
+  const alongX = clamp(x, area.left + inset, area.right - inset);
+  const alongY = clamp(y, area.top + inset, area.bottom - inset);
+  if (from.bottom <= area.top)
+    return [new DOMPoint(x, from.bottom), new DOMPoint(alongX, area.top)];
+  if (from.top >= area.bottom)
+    return [new DOMPoint(x, from.top), new DOMPoint(alongX, area.bottom)];
+  if (x < area.left) return [new DOMPoint(from.right, y), new DOMPoint(area.left, alongY)];
+  return [new DOMPoint(from.left, y), new DOMPoint(area.right, alongY)];
+}
+
+/** Mermaid names the elements of a link after its ends: the variant's ends are not the code's. */
+function renameLinks(root: SVGSVGElement, renamed: Map<string, string>) {
+  for (const element of root.querySelectorAll('[data-id^="L_"], [id*="-L_"]')) {
+    const dataId = element.getAttribute('data-id');
+    if (dataId && renamed.has(dataId)) element.setAttribute('data-id', renamed.get(dataId)!);
+    const match = /^(.*-)(L_.+)$/.exec(element.id);
+    if (match && renamed.has(match[2])) element.id = match[1] + renamed.get(match[2]);
+  }
+}
+
+/** Redraws a link straight between two points, and moves its label along. */
+function relink(root: SVGSVGElement, toRoot: DOMMatrix, domId: string, ends: DOMPoint[]) {
+  const path = root.querySelector<SVGPathElement>(`path[data-id="${domId}"]`);
+  if (!path) return;
+  // The path may sit in a translated group.
+  const toPath = toRoot.multiply(path.getScreenCTM()!).inverse();
+  const [start, end] = ends.map((point) => point.matrixTransform(toPath));
+  path.setAttribute('d', `M${start.x},${start.y}L${end.x},${end.y}`);
+  const label = root.querySelector(`g.label[data-id="${domId}"]`)?.parentElement;
+  if (label?.classList.contains('edgeLabel')) {
+    label.setAttribute(
+      'transform',
+      `translate(${(start.x + end.x) / 2}, ${(start.y + end.y) / 2})`
+    );
+  }
+}
+
+/**
+ * Draws the groups of `layout` as areas. Browser only: it measures. `failed` lists the groups
+ * that cannot be drawn truthfully as areas, and then nothing is drawn.
+ */
+export function drawGroups(svg: string, chart: TFlowchart, layout: TGroupLayout) {
+  const host = document.createElement('div');
+  host.style.cssText = 'position:absolute;left:-100000px;top:0;visibility:hidden';
+  host.innerHTML = withFixedSize(svg);
+  document.body.append(host);
+  try {
+    const root = host.querySelector('svg')!;
+    const toRoot = root.getScreenCTM()!.inverse();
+    const boxes = measure(root, toRoot);
+    const hulls = layout.groups.map((group) => hull(group.members.map((id) => boxes.get(id)!)));
+    const failed = layout.groups.flatMap((group, index) =>
+      [...boxes].some(([id, box]) => !group.members.includes(id) && overlaps(box, hulls[index]))
+        ? [group.id]
+        : []
+    );
+    if (failed.length > 0) return { svg, failed };
+
+    renameLinks(root, layout.renamed);
+    const levels = levelsOf(hulls);
+    const areas = new Map<string, DOMRect>();
+    const below = create('g', { 'data-group-areas': '' });
+    // Borders and titles go over everything, so that no link lying across a title takes its clicks.
+    const above = create('g', { 'data-group-borders': '' });
+    const titles: Element[] = [];
+    const view = root.viewBox.baseVal;
+    let [left, top, right, bottom] = [view.x, view.y, view.x + view.width, view.y + view.height];
+
+    layout.groups.forEach((group, index) => {
+      const box = hulls[index];
+      const side = PADDING + levels[index] * LEVEL_STEP;
+      const x = box.left - side;
+      const y = box.top - 4 - LABEL_HEIGHT * (levels[index] + 1);
+      const width = box.right + side - x;
+      const height = box.bottom + side - y;
+      areas.set(group.id, new DOMRect(x, y, width, height));
+      const look = lookOf(chart, group.id, index);
+      const shape = { x, y, width, height, rx: 14, 'pointer-events': 'none' };
+      // The fill lies behind everything. The border lies over frames, whose fill would hide it.
+      if (look.fill != 'none') {
+        below.append(create('rect', { ...shape, fill: look.fill, 'fill-opacity': 0.45 }));
+      }
+      above.append(
+        create('rect', {
+          ...shape,
+          'data-group-area': group.id,
+          fill: 'none',
+          stroke: look.stroke,
+          'stroke-width': 1.5,
+          'stroke-dasharray': look.dash,
+        })
+      );
+      const title = create('text', {
+        x: x + 12,
+        y: y + 16,
+        'data-group': group.id,
+        style: `fill:${look.stroke};font-size:12px;font-weight:600`,
+      });
+      title.textContent = group.label.trim() || ' ';
+      titles.push(title);
+      [left, top] = [Math.min(left, x - 4), Math.min(top, y - 4)];
+      [right, bottom] = [Math.max(right, x + width + 4), Math.max(bottom, y + height + 4)];
+    });
+
+    // Links to a group were laid out to one of its members; they end at the area instead.
+    for (const { index, domId, source, target } of layout.edges) {
+      if (!source && !target) continue;
+      const edge = chart.edges[index];
+      const from = (source && areas.get(source)) || boxes.get(edge.source);
+      const to = (target && areas.get(target)) || boxes.get(edge.target);
+      if (!from || !to) continue;
+      relink(root, toRoot, domId, target ? lineTo(from, to) : lineTo(to, from).reverse());
+    }
+
+    above.append(...titles);
+    root.insertBefore(below, root.querySelector(':scope > g') ?? root.firstChild);
+    root.append(above);
+    root.setAttribute('viewBox', `${left} ${top} ${right - left} ${bottom - top}`);
+    root.setAttribute('width', `${right - left}`);
+    root.setAttribute('height', `${bottom - top}`);
+    return { svg: new XMLSerializer().serializeToString(root), failed };
+  } finally {
+    host.remove();
+  }
+}

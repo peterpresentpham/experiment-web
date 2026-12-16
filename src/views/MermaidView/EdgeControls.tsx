@@ -4,7 +4,7 @@ import { ArrowLeftRight, Minus, MoveHorizontal, Plus } from 'lucide-react';
 import { Button } from 'src/components/shadcn/button';
 import { useMessages } from 'src/i18n/client';
 import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
-import { reverseEdge, updateEdge } from 'src/services/mermaid/flowchart.edit';
+import { updateEdge } from 'src/services/mermaid/flowchart.edit';
 import { TFlowchart, TFlowEdge, TFlowLine, TFlowTip } from 'src/types/mermaid.type';
 import BarSelect from './BarSelect';
 
@@ -14,9 +14,10 @@ type TProps = {
   chart: TFlowchart;
   index: number;
   onChange: (chart: TFlowchart) => void;
+  onReverse: () => void;
 };
 
-export default function EdgeControls({ chart, index, onChange }: TProps) {
+export default function EdgeControls({ chart, index, onChange, onReverse }: TProps) {
   const { panel } = useMessages(mermaidMessages);
   const edge = chart.edges[index];
   const isHidden = edge.line === 'invisible';
@@ -85,7 +86,7 @@ export default function EdgeControls({ chart, index, onChange }: TProps) {
           <Plus />
         </Button>
       </div>
-      <Button size="sm" variant="outline" onClick={() => onChange(reverseEdge(chart, index))}>
+      <Button size="sm" variant="outline" onClick={onReverse}>
         <ArrowLeftRight /> {panel.reverse}
       </Button>
     </>

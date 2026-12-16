@@ -1,11 +1,17 @@
+import { parseFlowchart } from './flowchart.parse';
+import { serializeFlowchart } from './flowchart.serialize';
+import { groupLayout } from './groups-layout';
+import { drawGroups } from './groups-svg';
+
 let renderCount = 0;
 let queue: Promise<unknown> = Promise.resolve();
 
 /**
  * Renders in the browser. Mermaid keeps global configuration, so calls run one at a time.
+ * `groupAreas` draws groups as areas around their members, the way this editor shows them.
  * `securityLevel: 'strict'` matters: a shared link puts someone else's code on this page.
  */
-export function renderMermaid(code: string, isDark: boolean) {
+export function renderMermaid(code: string, isDark: boolean, { groupAreas = true } = {}) {
   const task = queue.then(async () => {
     const { default: mermaid } = await import('mermaid');
     mermaid.initialize({
@@ -20,10 +26,24 @@ export function renderMermaid(code: string, isDark: boolean) {
       themeCSS: '.edgeLabel rect { opacity: 1 !important; }',
       // Straight links by default. Mermaid's default flowchart layout (`elk`) ignores `curve`, so it
       // takes `dagre`. A diagram can still choose otherwise in its own config.
-      flowchart: { layout: 'dagre', curve: 'linear' },
+      flowchart: {
+        layout: 'dagre',
+        curve: 'linear',
+      },
     });
-    const { svg } = await mermaid.render(`mermaid-studio-${++renderCount}`, code);
-    return svg;
+    const draw = async (source: string) =>
+      (await mermaid.render(`mermaid-studio-${++renderCount}`, source)).svg;
+    const parsed = groupAreas ? parseFlowchart(code) : null;
+    if (!parsed?.ok) return draw(code);
+    // A group that cannot be an area is drawn as a node, and the rest are laid out again.
+    const asNodes = new Set<string>();
+    for (;;) {
+      const layout = groupLayout(parsed.chart, asNodes);
+      if (!layout) return draw(code);
+      const drawn = drawGroups(await draw(serializeFlowchart(layout.chart)), parsed.chart, layout);
+      if (drawn.failed.length == 0) return drawn.svg;
+      drawn.failed.forEach((id) => asNodes.add(id));
+    }
   });
   queue = task.catch(() => {});
   return task;

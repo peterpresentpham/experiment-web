@@ -5,8 +5,9 @@ import { RefObject } from 'react';
 import { Button } from 'src/components/shadcn/button';
 import { useMessages } from 'src/i18n/client';
 import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
-import { updateEdge, updateNode } from 'src/services/mermaid/flowchart.edit';
+import { reverseEdge, updateEdge, updateNode } from 'src/services/mermaid/flowchart.edit';
 import { updateFrame } from 'src/services/mermaid/flowchart.frames';
+import { TNudge } from 'src/services/mermaid/neighbor';
 import { TFlowchart } from 'src/types/mermaid.type';
 import EdgeControls from './EdgeControls';
 import ElementControls from './ElementControls';
@@ -15,12 +16,14 @@ import type { TSelection } from './useDiagramEditing';
 
 type TProps = {
   chart: TFlowchart;
-  selection: TSelection;
+  selection: Exclude<TSelection, { type: 'many' }>;
   inputRef: RefObject<HTMLTextAreaElement | null>;
   onChange: (chart: TFlowchart, selection: TSelection | null) => void;
   /** Adds a node after the selected one, or inside the selected frame. */
   onAdd: () => void;
   onConnect: (from: string) => void;
+  onDuplicate: () => void;
+  onNudge: (direction: TNudge) => void;
   onRemove: () => void;
   onClose: () => void;
 };
@@ -59,7 +62,15 @@ export default function SelectionBar(props: TProps) {
         />
       )}
       {selection.type === 'edge' ? (
-        <EdgeControls chart={chart} index={selection.index} onChange={change} />
+        <EdgeControls
+          chart={chart}
+          index={selection.index}
+          onChange={change}
+          onReverse={() => {
+            const next = reverseEdge(chart, selection.index);
+            onChange(next.chart, { type: 'edge', index: next.index });
+          }}
+        />
       ) : (
         <ElementControls
           chart={chart}
@@ -68,6 +79,8 @@ export default function SelectionBar(props: TProps) {
           onChange={change}
           onAdd={props.onAdd}
           onConnect={() => props.onConnect(selection.id)}
+          onDuplicate={props.onDuplicate}
+          onNudge={props.onNudge}
         />
       )}
       <Button

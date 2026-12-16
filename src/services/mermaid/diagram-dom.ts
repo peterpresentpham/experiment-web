@@ -51,6 +51,19 @@ function annotateFrames(svg: SVGSVGElement, chart: TFlowchart) {
   });
 }
 
+/** The dot on the right edge of a shape or a frame, dragged to draw a link from it. */
+function addPort(element: SVGGraphicsElement) {
+  // Not available where nothing is laid out, such as in tests.
+  if (typeof element.getBBox != 'function') return;
+  const box = element.getBBox();
+  const port = element.ownerDocument.createElementNS(SVG_NAMESPACE, 'circle');
+  port.setAttribute('cx', `${box.x + box.width}`);
+  port.setAttribute('cy', `${box.y + box.height / 2}`);
+  port.setAttribute('r', '8');
+  port.setAttribute('data-port', '');
+  element.append(port);
+}
+
 export function annotateDiagram(svg: SVGSVGElement, chart: TFlowchart) {
   const nodes = new Map(chart.nodes.map((node) => [node.id, node]));
   svg.querySelectorAll('g.node').forEach((element) => {
@@ -60,13 +73,15 @@ export function annotateDiagram(svg: SVGSVGElement, chart: TFlowchart) {
     makeFocusable(element, node.label);
   });
   annotateFrames(svg, chart);
+  svg.querySelectorAll<SVGGraphicsElement>('[data-node], [data-frame]').forEach(addPort);
 
   const indexes = new Map(edgeDomIds(chart).map((id, index) => [id, index]));
   svg.querySelectorAll('[id*="L_"], [data-id^="L_"]').forEach((element) => {
     const index = indexes.get(element.getAttribute('data-id') ?? element.id);
     if (index === undefined) return;
     element.setAttribute('data-link', `${index}`);
-    if (element.tagName.toLowerCase() != 'path') return;
+    // A hidden link gets no hit area: it often lies under a visible one and would take its clicks.
+    if (element.tagName.toLowerCase() != 'path' || chart.edges[index].line == 'invisible') return;
     // Links are too thin to hit, above all with a finger: an unseen wider copy takes the pointer.
     const target = svg.ownerDocument.createElementNS(SVG_NAMESPACE, 'path');
     target.setAttribute('d', element.getAttribute('d') ?? '');

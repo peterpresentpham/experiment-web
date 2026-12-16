@@ -3,9 +3,17 @@
 import { CircleAlert, CircleCheck, Copy, LoaderCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from 'src/components/shadcn/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from 'src/components/shadcn/select';
 import { useMessages } from 'src/i18n/client';
 import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
 import type { TMermaidTemplate } from 'src/i18n/messages/mermaid/type';
+import { toFencedCode } from 'src/services/mermaid/document';
 import { useMermaidStore } from 'src/states/mermaid.state';
 import CodeEditor from './CodeEditor';
 
@@ -22,7 +30,7 @@ export default function CodePanel({ code, status, errorLine }: TProps) {
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(code);
+      await navigator.clipboard.writeText(toFencedCode(code));
       toast.success(text.editor.copied);
     } catch {
       toast.error(text.share.failed);
@@ -33,21 +41,21 @@ export default function CodePanel({ code, status, errorLine }: TProps) {
     <section className="flex h-80 min-h-0 min-w-0 flex-col overflow-hidden rounded-md border bg-card lg:h-auto">
       <header className="flex h-9 shrink-0 items-center gap-1 border-b pr-1 pl-2">
         <h2 className="mr-auto text-sm font-semibold">{text.editor.title}</h2>
-        <select
-          aria-label={text.templates.label}
+        <Select
           value=""
-          onChange={(event) => setCode(text.templates.code[event.target.value as TMermaidTemplate])}
-          className="h-7 max-w-40 min-w-0 rounded-md border border-input bg-background px-2 text-xs"
+          onValueChange={(template) => setCode(text.templates.code[template as TMermaidTemplate])}
         >
-          <option value="" disabled>
-            {text.templates.label}
-          </option>
-          {templates.map((template) => (
-            <option key={template} value={template}>
-              {text.templates.names[template]}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger size="sm" aria-label={text.templates.label} className="max-w-44 min-w-0">
+            <SelectValue placeholder={text.templates.label} />
+          </SelectTrigger>
+          <SelectContent align="end">
+            {templates.map((template) => (
+              <SelectItem key={template} value={template}>
+                {text.templates.names[template]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <Button
           size="sm"
           variant="ghost"

@@ -39,7 +39,11 @@ export default function useAnnotatedSvg({ svg, isCurrent, chart, selection }: TO
     const selector =
       selection.type === 'edge'
         ? `[data-link="${selection.index}"]`
-        : `[data-${selection.type}="${selection.id}"]`;
+        : selection.type === 'many'
+          ? selection.ids.map((id) => `[data-node="${id}"], [data-frame="${id}"]`).join(', ')
+          : selection.type === 'node'
+            ? `[data-node="${selection.id}"], [data-group="${selection.id}"], [data-group-area="${selection.id}"]`
+            : `[data-frame="${selection.id}"]`;
     element.querySelectorAll(selector).forEach((item) => item.setAttribute('data-selected', ''));
   }, [svg, isCurrent, chart, selection]);
 

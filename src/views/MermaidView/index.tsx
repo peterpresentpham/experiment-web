@@ -1,11 +1,12 @@
 'use client';
 
-import { CSSProperties, useMemo, useSyncExternalStore } from 'react';
+import { CSSProperties, useEffect, useMemo, useSyncExternalStore } from 'react';
 import useMermaidSvg from 'src/hooks/useMermaidSvg';
 import { useTheme } from 'src/hooks/useTheme';
 import { useMessages } from 'src/i18n/client';
 import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
 import { errorLine } from 'src/services/mermaid/error-line';
+import { withGroups } from 'src/services/mermaid/flowchart.groups';
 import { parseFlowchart } from 'src/services/mermaid/flowchart.parse';
 import { selectActiveTab, useMermaidStore } from 'src/states/mermaid.state';
 import { TMermaidTab } from 'src/types/mermaid.type';
@@ -15,6 +16,7 @@ import MermaidToolbar from './MermaidToolbar';
 import PanelResizer from './PanelResizer';
 import TabBar from './TabBar';
 import useSharedDiagram from './useSharedDiagram';
+import useUndoShortcuts from './useUndoShortcuts';
 
 const noopSubscribe = () => () => {};
 
@@ -27,12 +29,19 @@ type TWorkspaceProps = {
 function Workspace({ tab, name }: TWorkspaceProps) {
   const text = useMessages(mermaidMessages);
   const codeWidth = useMermaidStore((state) => state.codeWidth);
-  const { setCodeWidth } = useMermaidStore((state) => state.fn);
+  const groupAreas = useMermaidStore((state) => state.groupAreas);
+  const { setCodeWidth, setCode } = useMermaidStore((state) => state.fn);
   // A page nobody has touched yet is a blank flowchart.
   const code = tab.code ?? text.templates.code.blank;
   const isDark = useTheme().resolvedTheme === 'dark';
-  const { svg, code: drawnCode, error } = useMermaidSvg(code, isDark);
+  const { svg, code: drawnCode, error } = useMermaidSvg(code, isDark, groupAreas);
   const parsed = useMemo(() => parseFlowchart(code), [code]);
+
+  // Regions of older versions become groups as soon as their page is open. It can be undone.
+  useEffect(() => {
+    const migrated = withGroups(code, text.panel.member);
+    if (migrated !== code) setCode(migrated);
+  }, [code, setCode, text.panel.member]);
   const isCurrent = drawnCode === code;
   const status = error ? 'invalid' : isCurrent ? 'valid' : 'checking';
 
@@ -60,6 +69,7 @@ function MermaidEditor() {
   const text = useMessages(mermaidMessages);
   const tab = useMermaidStore(selectActiveTab);
   useSharedDiagram();
+  useUndoShortcuts();
 
   return (
     <div className="flex flex-col gap-1.5 p-1.5 lg:h-[calc(100dvh-var(--header-height))]">

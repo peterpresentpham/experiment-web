@@ -19,6 +19,7 @@ export default function useDiagramFile() {
     const pages = pagesOf(useMermaidStore.getState().tabs, {
       firstName: text.pages.name(1),
       blank: text.templates.code.blank,
+      member: text.panel.member,
     });
     const blob = new Blob([toDocument(pages)], { type: 'text/markdown' });
     downloadBlob(blob, `${text.pages.fileName}.md`);

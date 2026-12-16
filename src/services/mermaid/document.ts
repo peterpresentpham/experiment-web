@@ -4,13 +4,19 @@
  */
 export type TDocumentPage = { name: string; code: string };
 
+/** The code as a `mermaid` block, ready to paste into Markdown. */
+export function toFencedCode(code: string) {
+  // The fence has to be longer than any run of backticks inside the code.
+  const runs = code.match(/`{3,}/g) ?? [];
+  const fence = '`'.repeat(Math.max(3, ...runs.map((run) => run.length + 1)));
+  const body = code.endsWith('\n') ? code : `${code}\n`;
+  return `${fence}mermaid\n${body}${fence}\n`;
+}
+
 export function toDocument(pages: TDocumentPage[]) {
   const blocks = pages.map(({ name, code }) => {
-    // The fence has to be longer than any run of backticks inside the code.
-    const runs = code.match(/`{3,}/g) ?? [];
-    const fence = '`'.repeat(Math.max(3, ...runs.map((run) => run.length + 1)));
-    const body = code.endsWith('\n') ? code : `${code}\n`;
-    return `## ${name.replace(/\s+/g, ' ')}\n\n${fence}mermaid\n${body}${fence}\n`;
+    const title = name.replace(/\s+/g, ' ');
+    return `## ${title}\n\n${toFencedCode(code)}`;
   });
   return blocks.join('\n');
 }

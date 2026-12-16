@@ -13,11 +13,11 @@ export type TMermaidMessages = {
     code: Record<TMermaidTemplate, string>;
   };
   actions: {
+    export: string;
+    formats: { svg: string; png: string; md: string };
     undo: string;
     redo: string;
     share: string;
-    downloadSvg: string;
-    downloadPng: string;
   };
   share: {
     copied: string;
@@ -25,6 +25,10 @@ export type TMermaidMessages = {
     broken: string;
     opened: string;
     tabName: string;
+  };
+  shortcuts: {
+    title: string;
+    groups: { title: string; items: [keys: string, action: string][] }[];
   };
   pages: {
     label: string;
@@ -38,7 +42,6 @@ export type TMermaidMessages = {
     confirmText: string;
     cancel: string;
     remove: string;
-    saveFile: string;
     openFile: string;
     fileName: string;
     nothingFound: string;
@@ -67,6 +70,17 @@ export type TMermaidMessages = {
     resize: string;
   };
   diagram: {
+    newGroup: (index: number) => string;
+    groupAreas: { label: string; hint: string };
+    nudge: {
+      label: string;
+      left: string;
+      right: string;
+      up: string;
+      down: string;
+      none: string;
+      mixed: string;
+    };
     title: string;
     loading: string;
     error: string;
@@ -87,6 +101,10 @@ export type TMermaidMessages = {
       moveOut: string;
       create: string;
       blocked: string;
+      linked: string;
+      before: (name: string) => string;
+      after: (name: string) => string;
+      join: (group: string) => string;
     };
   };
   palette: {
@@ -98,6 +116,22 @@ export type TMermaidMessages = {
     names: Record<TFlowShape, string>;
   };
   panel: {
+    transparent: string;
+    groupMany: string;
+    /** Label of the dotted link from a group to a member. */
+    member: string;
+    joinGroup: (name: string) => string;
+    leaveGroup: (name: string) => string;
+    frameMany: string;
+    border: string;
+    borders: { solid: string; dashed: string; dotted: string };
+    editText: string;
+    selectedCount: (count: number) => string;
+    duplicateMany: string;
+    removeMany: string;
+    arrangements: { row: string; column: string };
+    arrangeBlocked: string;
+    duplicate: string;
     label: string;
     edgeLabel: string;
     frameTitle: string;

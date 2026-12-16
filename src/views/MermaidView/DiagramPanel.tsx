@@ -6,15 +6,21 @@ import usePanZoom from 'src/hooks/usePanZoom';
 import { useMessages } from 'src/i18n/client';
 import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
 import { svgSize } from 'src/services/mermaid/export';
+import { groupsOf } from 'src/services/mermaid/flowchart.groups';
+import { isTransparent } from 'src/services/mermaid/flowchart.style';
 import { serializeFlowchart } from 'src/services/mermaid/flowchart.serialize';
 import { useMermaidStore } from 'src/states/mermaid.state';
 import { TFlowParseResult } from 'src/types/mermaid.type';
 import DiagramHeader from './DiagramHeader';
 import DragOverlay from './DragOverlay';
+import InlineLabel from './InlineLabel';
+import ManyBar from './ManyBar';
 import SelectionBar from './SelectionBar';
 import ShapePalette, { SHAPE_DRAG_TYPE } from './ShapePalette';
 import useAnnotatedSvg from './useAnnotatedSvg';
 import useDiagramCommands from './useDiagramCommands';
+import useInlineEdit from './useInlineEdit';
+import useNudge from './useNudge';
 import useDiagramEditing from './useDiagramEditing';
 import useDiagramPointer from './useDiagramPointer';
 
@@ -33,6 +39,8 @@ type TProps = {
 export default function DiagramPanel({ code, parsed, svg, isCurrent, error, actions }: TProps) {
   const text = useMessages(mermaidMessages);
   const setCode = useMermaidStore((state) => state.fn.setCode);
+  const groupAreas = useMermaidStore((state) => state.groupAreas);
+  const setGroupAreas = useMermaidStore((state) => state.fn.setGroupAreas);
   const chart = parsed.ok ? parsed.chart : null;
   const editing = useDiagramEditing(chart);
   const { selection } = editing;
@@ -48,7 +56,9 @@ export default function DiagramPanel({ code, parsed, svg, isCurrent, error, acti
   const [dropActive, setDropActive] = useState(false);
 
   const drawing = useAnnotatedSvg({ svg, isCurrent, chart, selection });
-  const commands = useDiagramCommands(editing);
+  const nudge = useNudge({ container, chart, isCurrent, editing });
+  const inline = useInlineEdit(container, chart, editing);
+  const commands = useDiagramCommands(editing, nudge, inline.open);
 
   const isEmpty = chart?.nodes.length === 0;
   const isCodeOnly = !parsed.ok && parsed.reason === 'notFlowchart';
@@ -66,6 +76,8 @@ export default function DiagramPanel({ code, parsed, svg, isCurrent, error, acti
         onZoomIn={() => zoomAt(ZOOM_STEP)}
         onZoomOut={() => zoomAt(1 / ZOOM_STEP)}
         onFit={fit}
+        groupAreas={chart && groupsOf(chart).length > 0 ? groupAreas : undefined}
+        onGroupAreas={setGroupAreas}
       >
         {actions}
       </DiagramHeader>
@@ -92,7 +104,11 @@ export default function DiagramPanel({ code, parsed, svg, isCurrent, error, acti
           onPointerMove={pointer.onPointerMove}
           onPointerUp={pointer.onPointerUp}
           onPointerCancel={pointer.onPointerCancel}
-          onDoubleClick={(event) => commands.onDoubleClick(event.target as Element)}
+          onDoubleClick={(event) => {
+            // The canvas captures the pointer, so the event's target is not what was clicked.
+            const element = document.elementFromPoint(event.clientX, event.clientY);
+            if (element) commands.onDoubleClick(element);
+          }}
           onDragOver={(event) => {
             if (!chart || !event.dataTransfer.types.includes(SHAPE_DRAG_TYPE)) return;
             event.preventDefault();
@@ -142,7 +158,33 @@ export default function DiagramPanel({ code, parsed, svg, isCurrent, error, acti
               </Button>
             </div>
           )}
-          {chart && selection && !editing.connectingFrom && (
+          {inline.edit && <InlineLabel edit={inline.edit} onClose={inline.close} />}
+          {pointer.marquee && (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute z-10 rounded border border-primary bg-primary/10"
+              style={{
+                left: pointer.marquee.left,
+                top: pointer.marquee.top,
+                width: pointer.marquee.right - pointer.marquee.left,
+                height: pointer.marquee.bottom - pointer.marquee.top,
+              }}
+            />
+          )}
+          {selection?.type === 'many' && (
+            <ManyBar
+              count={selection.ids.length}
+              isClear={!!chart && selection.ids.every((id) => isTransparent(chart, id))}
+              onClear={() => editing.clearMany(selection.ids)}
+              onFrame={() => editing.frameMany(selection.ids)}
+              onGroup={() => editing.groupMany(selection.ids)}
+              onDuplicate={editing.duplicate}
+              onNudge={nudge}
+              onRemove={editing.remove}
+              onClose={() => editing.setSelection(null)}
+            />
+          )}
+          {chart && selection && selection.type !== 'many' && !editing.connectingFrom && (
             <SelectionBar
               chart={chart}
               selection={selection}
@@ -150,6 +192,8 @@ export default function DiagramPanel({ code, parsed, svg, isCurrent, error, acti
               onChange={editing.commit}
               onAdd={commands.addFromSelection}
               onConnect={editing.setConnectingFrom}
+              onDuplicate={editing.duplicate}
+              onNudge={nudge}
               onRemove={editing.remove}
               onClose={() => editing.setSelection(null)}
             />

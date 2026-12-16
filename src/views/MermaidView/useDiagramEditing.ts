@@ -6,22 +6,38 @@ import { useMessages } from 'src/i18n/client';
 import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
 import {
   addNode,
+  anchorOf,
   connect,
   insertOnEdge,
   removeElements,
   removeFrame,
 } from 'src/services/mermaid/flowchart.edit';
+import { reorderNode } from 'src/services/mermaid/flowchart.arrange';
+import { addGroup, groupsOf, joinGroup } from 'src/services/mermaid/flowchart.groups';
+import { duplicateElement, duplicateElements } from 'src/services/mermaid/flowchart.duplicate';
+import {
+  moveManyInto,
+  removeMany,
+  reorderMany,
+  rootsOf,
+  wrapMany,
+} from 'src/services/mermaid/flowchart.selection';
 import { addFrame, canConnect, moveInto, parentOf } from 'src/services/mermaid/flowchart.frames';
+import { isTransparent, setTransparent } from 'src/services/mermaid/flowchart.style';
 import { serializeFlowchart } from 'src/services/mermaid/flowchart.serialize';
 import { useMermaidStore } from 'src/states/mermaid.state';
 import { TFlowchart, TFlowShape } from 'src/types/mermaid.type';
 
 export type TSelection =
-  { type: 'node'; id: string } | { type: 'frame'; id: string } | { type: 'edge'; index: number };
+  | { type: 'node'; id: string }
+  | { type: 'frame'; id: string }
+  | { type: 'edge'; index: number }
+  /** Several nodes and frames at once. */
+  | { type: 'many'; ids: string[] };
 
 /** Selection and the edits made on the drawing. Every edit is written straight into the code. */
 export default function useDiagramEditing(chart: TFlowchart | null) {
-  const { palette, diagram } = useMessages(mermaidMessages);
+  const { palette, diagram, panel } = useMessages(mermaidMessages);
   const setCode = useMermaidStore((state) => state.fn.setCode);
   const [selection, setSelection] = useState<TSelection | null>(null);
   /** Source while "link to…" waits for the target to be clicked. */
@@ -92,17 +108,102 @@ export default function useDiagramEditing(chart: TFlowchart | null) {
     setSelection({ type: 'edge', index: chart.edges.length });
   }
 
+  function join(id: string, group: string) {
+    const next = chart && joinGroup(chart, group, id, panel.member);
+    if (next) setCode(serializeFlowchart(next));
+  }
+
+  /** Selects these nodes and frames: none, one, or several. */
+  function selectIds(ids: string[]) {
+    const roots = chart ? rootsOf(chart, ids) : [];
+    if (roots.length > 1) return setSelection({ type: 'many', ids: roots });
+    const [id] = roots;
+    if (!id) return setSelection(null);
+    const isFrame = chart!.subgraphs.some((frame) => frame.id === id);
+    setSelection({ type: isFrame ? 'frame' : 'node', id });
+  }
+
+  /** Adds a node or a frame to the selection, or takes it out. */
+  function toggle(id: string) {
+    const ids =
+      selection?.type === 'many'
+        ? selection.ids
+        : selection?.type === 'node' || selection?.type === 'frame'
+          ? [selection.id]
+          : [];
+    selectIds(ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]);
+  }
+
+  function moveMany(ids: string[], frame: string | undefined) {
+    const next = chart && moveManyInto(chart, ids, frame);
+    if (next) setCode(serializeFlowchart(next));
+    else refuse();
+  }
+
+  function frameMany(ids: string[]) {
+    if (!chart) return;
+    const wrapped = wrapMany(chart, ids, palette.newFrame);
+    if (!wrapped) return refuse();
+    setCode(serializeFlowchart(wrapped.chart));
+    setSelection({ type: 'frame', id: wrapped.id });
+    focusLabel();
+  }
+
+  function groupMany(ids: string[]) {
+    if (!chart) return;
+    const title = diagram.newGroup(groupsOf(chart).length + 1);
+    const added = addGroup(chart, ids, title, panel.member);
+    if (!added) return refuse();
+    select(added.chart, { type: 'node', id: added.id });
+  }
+
+  /** Makes all of them transparent, or fills them all again when they already are. */
+  function clearMany(ids: string[]) {
+    if (!chart) return;
+    const clear = !ids.every((id) => isTransparent(chart, id));
+    const next = ids.reduce((current, id) => setTransparent(current, id, clear), chart);
+    setCode(serializeFlowchart(next));
+  }
+
+  function reorderAll(ids: string[], sibling: string, after: boolean) {
+    if (chart) setCode(serializeFlowchart(reorderMany(chart, ids, sibling, after)));
+  }
+
   function move(id: string, frame: string | undefined) {
     const next = chart && moveInto(chart, id, frame);
     if (next) setCode(serializeFlowchart(next));
     else refuse();
   }
 
+  function reorder(id: string, sibling: string, after: boolean) {
+    if (chart) setCode(serializeFlowchart(reorderNode(chart, id, sibling, after)));
+  }
+
+  /** The copy is selected without opening its text, so the shortcut can be repeated. */
+  function duplicate() {
+    if (!chart || !selection || selection.type === 'edge') return;
+    if (selection.type === 'many') {
+      const copies = duplicateElements(chart, selection.ids);
+      if (!copies) return;
+      setCode(serializeFlowchart(copies.chart));
+      // The copies are not in `chart` yet, so they cannot go through `selectIds`.
+      return setSelection({ type: 'many', ids: copies.ids });
+    }
+    const copy = duplicateElement(chart, selection.id);
+    if (!copy) return;
+    setCode(serializeFlowchart(copy.chart));
+    setSelection({ type: copy.isFrame ? 'frame' : 'node', id: copy.id });
+  }
+
   function remove() {
     if (!chart || !selection) return;
+    if (selection.type === 'many') return commit(removeMany(chart, selection.ids), null);
     if (selection.type === 'frame') return commit(removeFrame(chart, selection.id), null);
     const nodes = selection.type === 'node' ? [selection.id] : [];
     const edges = selection.type === 'edge' ? [selection.index] : [];
+    // A reversed link takes the hidden link that held it in place with it.
+    const anchor = selection.type === 'edge' ? anchorOf(chart, selection.index) : -1;
+    if (anchor >= 0) edges.push(anchor);
     commit(removeElements(chart, nodes, edges), null);
   }
 
@@ -120,6 +221,16 @@ export default function useDiagramEditing(chart: TFlowchart | null) {
     insert,
     link,
     move,
+    reorder,
+    moveMany,
+    reorderAll,
+    frameMany,
+    join,
+    clearMany,
+    groupMany,
+    toggle,
+    selectIds,
+    duplicate,
     remove,
   };
 }

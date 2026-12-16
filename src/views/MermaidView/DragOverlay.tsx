@@ -28,6 +28,11 @@ export default function DragOverlay({ chart, line, intent }: TProps) {
     if (current.kind === 'move') {
       return current.frame ? diagram.drag.moveIn(nameOf(current.frame)) : diagram.drag.moveOut;
     }
+    if (current.kind === 'join') return diagram.drag.join(nameOf(current.group));
+    if (current.kind === 'reorder') {
+      const name = nameOf(current.sibling);
+      return current.after ? diagram.drag.after(name) : diagram.drag.before(name);
+    }
     return diagram.drag[current.kind];
   }
 

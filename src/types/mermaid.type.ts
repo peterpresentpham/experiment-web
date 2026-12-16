@@ -70,6 +70,6 @@ export type TFlowParseResult =
 export type TMermaidTab = {
   id: string;
   name: string | null;
-  /** `null` is the untouched sample diagram. */
+  /** `null` is a page nobody has touched: a blank flowchart. */
   code: string | null;
 };

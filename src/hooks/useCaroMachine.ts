@@ -10,6 +10,7 @@ import {
   timingOf,
 } from 'src/services/caro-game-report/timing-log';
 import { TGameRecord } from 'src/services/caro-machine/experience';
+import { isHellOnlyGame } from 'src/services/caro-machine/played-levels';
 import {
   machineRecovery,
   readMachineReload,
@@ -61,8 +62,8 @@ export default function useCaroMachine({ isOver, move }: TParams) {
   const workerKind = !isMachineMode ? null : isHell ? 'hell' : 'search';
 
   useCaroLearning({
-    // Easy is meant to stay beatable, and 3x3 has nothing to learn.
-    isFinished: isMachineMode && machineLevel != 'easy' && size != 3 && isOver,
+    // 3x3 has nothing to learn. Which levels played the game is checked by the hook.
+    isFinished: isMachineMode && size != 3 && isOver,
     timingRef,
   });
 
@@ -158,6 +159,11 @@ export default function useCaroMachine({ isOver, move }: TParams) {
         stepsOrder.length >= metadata.size * metadata.size;
       const now = performance.now();
       if (isEnded || slowestWaitMs(timing, now) < SLOW_MOVE_MS) return;
+      const { machineMoveLevels } = state;
+      if (
+        !isHellOnlyGame({ steps, stepsOrder, machineTurn: metadata.machineTurn, machineMoveLevels })
+      )
+        return;
       const position = `${metadata.size}:${metadata.winMode}:${stepsOrder.join(',')}`;
       if (timing.reported == position) return;
       timing.reported = position;

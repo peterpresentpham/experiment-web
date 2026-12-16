@@ -1,6 +1,6 @@
 'use client';
 
-import { Copy, FolderOpen, Plus, Save } from 'lucide-react';
+import { Copy, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from 'src/components/shadcn/button';
 import { useMessages } from 'src/i18n/client';
@@ -9,7 +9,7 @@ import { selectActiveTab, useMermaidStore } from 'src/states/mermaid.state';
 import { TMermaidTab } from 'src/types/mermaid.type';
 import DeleteTabDialog from './DeleteTabDialog';
 import TabItem from './TabItem';
-import useDiagramFile from './useDiagramFile';
+import FileActions from './FileActions';
 
 /** Pages of the document, along the bottom as in diagram editors, with the file actions. */
 export default function TabBar() {
@@ -18,7 +18,6 @@ export default function TabBar() {
   const activeId = useMermaidStore((state) => state.activeId);
   const fn = useMermaidStore((state) => state.fn);
   const [removing, setRemoving] = useState<TMermaidTab | null>(null);
-  const { save, open } = useDiagramFile();
 
   // Only a first page goes unnamed.
   const nameOf = (tab: TMermaidTab) => tab.name ?? text.pages.name(1);
@@ -33,7 +32,7 @@ export default function TabBar() {
 
   function duplicate() {
     const tab = selectActiveTab(useMermaidStore.getState());
-    const code = tab.code ?? text.templates.code.flowchart;
+    const code = tab.code ?? text.templates.code.blank;
     fn.addTabs([{ name: text.pages.copyName(nameOf(tab)), code }], 'next');
   }
 
@@ -84,12 +83,7 @@ export default function TabBar() {
       >
         <Copy />
       </Button>
-      <Button size="sm" variant="outline" className="ml-auto h-7" onClick={open}>
-        <FolderOpen /> {text.pages.openFile}
-      </Button>
-      <Button size="sm" variant="outline" className="h-7" onClick={save}>
-        <Save /> {text.pages.saveFile}
-      </Button>
+      <FileActions />
       <DeleteTabDialog
         name={removing && nameOf(removing)}
         onCancel={() => setRemoving(null)}

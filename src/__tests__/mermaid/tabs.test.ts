@@ -33,6 +33,21 @@ describe('tabs', () => {
     expect(state().codeWidth).toBe(300);
   });
 
+  it('replaces every page when a project is opened', () => {
+    state().fn.setCode('one');
+    state().fn.addTabs([{ name: 'B', code: 'two' }]);
+    state().fn.replaceTabs([
+      { name: 'X', code: 'x' },
+      { name: 'Y', code: 'y' },
+    ]);
+    expect(state().tabs).toEqual([
+      { id: '1', name: 'X', code: 'x' },
+      { id: '2', name: 'Y', code: 'y' },
+    ]);
+    expect(active().name).toBe('X');
+    expect(state().history).toEqual({});
+  });
+
   it('keeps an undo history per tab', () => {
     state().fn.setCode('one');
     state().fn.addTabs([{ name: 'B', code: 'two' }]);

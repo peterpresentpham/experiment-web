@@ -43,6 +43,17 @@ export type TMermaidMessages = {
     fileName: string;
     nothingFound: string;
     opened: (count: number) => string;
+    project: {
+      open: string;
+      saveAs: string;
+      saved: (name: string) => string;
+      saving: string;
+      grant: (name: string) => string;
+      failed: string;
+      replaceWork: string;
+      rewriteNote: string;
+      fileType: string;
+    };
   };
   exportFailed: string;
   editor: {

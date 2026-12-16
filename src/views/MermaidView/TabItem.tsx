@@ -1,6 +1,6 @@
 'use client';
 
-import { X } from 'lucide-react';
+import { Pencil, X } from 'lucide-react';
 import { useState } from 'react';
 import { useMessages } from 'src/i18n/client';
 import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
@@ -73,6 +73,17 @@ export default function TabItem(props: TProps) {
           }}
           className="mx-1 rounded bg-background px-1.5 text-foreground outline-none"
         />
+      )}
+      {isActive && draft === null && (
+        <button
+          type="button"
+          aria-label={pages.rename}
+          title={pages.rename}
+          onClick={() => setDraft(name)}
+          className="mr-0.5 rounded p-0.5 text-muted-foreground hover:bg-background hover:text-foreground"
+        >
+          <Pencil className="size-3" />
+        </button>
       )}
       {isActive && (
         <button

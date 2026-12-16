@@ -28,8 +28,8 @@ function Workspace({ tab, name }: TWorkspaceProps) {
   const text = useMessages(mermaidMessages);
   const codeWidth = useMermaidStore((state) => state.codeWidth);
   const { setCodeWidth } = useMermaidStore((state) => state.fn);
-  // Only the first tab starts on the sample diagram.
-  const code = tab.code ?? text.templates.code.flowchart;
+  // A page nobody has touched yet is a blank flowchart.
+  const code = tab.code ?? text.templates.code.blank;
   const isDark = useTheme().resolvedTheme === 'dark';
   const { svg, code: drawnCode, error } = useMermaidSvg(code, isDark);
   const parsed = useMemo(() => parseFlowchart(code), [code]);

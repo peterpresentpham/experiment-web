@@ -7,6 +7,8 @@ import { fromDocument, toDocument } from 'src/services/mermaid/document';
 import { downloadBlob } from 'src/services/mermaid/export';
 import { isUntouched, useMermaidStore } from 'src/states/mermaid.state';
 
+import { pagesOf } from './pagesOf';
+
 const MAX_FILE_BYTES = 2_000_000;
 
 /** Saving every page to one file on the computer, and opening such a file again. */
@@ -14,10 +16,10 @@ export default function useDiagramFile() {
   const text = useMessages(mermaidMessages);
 
   function save() {
-    const pages = useMermaidStore.getState().tabs.map((tab) => ({
-      name: tab.name ?? text.pages.name(1),
-      code: tab.code ?? text.templates.code.flowchart,
-    }));
+    const pages = pagesOf(useMermaidStore.getState().tabs, {
+      firstName: text.pages.name(1),
+      blank: text.templates.code.blank,
+    });
     const blob = new Blob([toDocument(pages)], { type: 'text/markdown' });
     downloadBlob(blob, `${text.pages.fileName}.md`);
   }

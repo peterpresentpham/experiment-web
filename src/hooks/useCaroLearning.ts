@@ -5,6 +5,7 @@ import { caroDeviceInfo, reportCaroGame } from 'src/services/caro-game-report/re
 import { timingOf, TTimingLog } from 'src/services/caro-game-report/timing-log';
 import { TGameRecord } from 'src/services/caro-machine/experience';
 import { learnBudgetMs } from 'src/services/caro-machine/learn-budget';
+import { isHellOnlyGame, learnableLevel } from 'src/services/caro-machine/played-levels';
 import { createLearnQueue, TLearnQueue } from 'src/services/caro-machine/learn-queue';
 import { useCaroExperienceStore } from 'src/states/caro-experience.state';
 import { useCaroStore } from 'src/states/caro.state';
@@ -62,7 +63,7 @@ function runLearner(job: TLearnJob) {
 /**
  * Every finished game is studied: losses for the losing move, wins and draws for close calls. The
  * analysis runs in its own worker, one game at a time, and survives a new game. A hell-level game
- * is also reported.
+ * played entirely by the hell level is also reported. A game with a move by easy is neither.
  */
 export default function useCaroLearning({ isFinished, timingRef }: TParams) {
   const queueRef = useRef<TLearnQueue<TLearnJob> | null>(null);
@@ -82,8 +83,12 @@ export default function useCaroLearning({ isFinished, timingRef }: TParams) {
 
   useEffect(() => {
     if (!isFinished) return;
-    const { steps, stepsOrder, turn, winState, metadata } = useCaroStore.getState();
-    const { size, winMode, machineTurn, machineLevel } = metadata;
+    const { steps, stepsOrder, turn, winState, metadata, machineMoveLevels } =
+      useCaroStore.getState();
+    const { size, winMode, machineTurn } = metadata;
+    const played = { steps, stepsOrder, machineTurn, machineMoveLevels };
+    const level = learnableLevel(played);
+    if (!level) return;
     const game = `${size}:${winMode}:${machineTurn}:${stepsOrder.join(',')}`;
     // `lastGame` is only saved once the analysis is done, so a reload mid-way analyses it again.
     if (useCaroExperienceStore.getState().lastGame == game || learningGameRef.current == game)
@@ -98,7 +103,7 @@ export default function useCaroLearning({ isFinished, timingRef }: TParams) {
     };
     // On a win the store keeps the winner as `turn`.
     const winner = winState ? turn : -1;
-    if (machineLevel == 'hell') reportCaroGame(record, winner, timingOf(timingRef.current));
-    queueRef.current?.push({ game, record, winner, level: machineLevel });
+    if (isHellOnlyGame(played)) reportCaroGame(record, winner, timingOf(timingRef.current));
+    queueRef.current?.push({ game, record, winner, level });
   }, [isFinished, timingRef]);
 }

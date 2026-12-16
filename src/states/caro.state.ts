@@ -44,6 +44,8 @@ type TCaroStateType = {
   turn: TTurn;
   steps: { [key: number]: TTurn };
   stepsOrder: Array<number>;
+  /** The level that played each machine move, by location: the level can change mid-game. */
+  machineMoveLevels: { [location: number]: TCaroMachineLevel };
   winState?: TWinState;
   fn: {
     move: (location: number) => void;
@@ -67,13 +69,16 @@ export const useCaroStore = create<
         turn: 0,
         steps: {},
         stepsOrder: [],
+        machineMoveLevels: {},
         fn: {
           move: (location) => {
             set((state) => {
               state.steps[location] = state.turn;
               state.stepsOrder.push(location);
 
-              const { size, winMode } = state.metadata;
+              const { size, winMode, playMode, machineTurn, machineLevel } = state.metadata;
+              if (playMode == 'machine' && state.turn == machineTurn)
+                state.machineMoveLevels[location] = machineLevel;
               const _winState = checkWin(
                 { steps: state.steps, currentStep: location, currentPlayer: state.turn, size },
                 winMode
@@ -89,10 +94,12 @@ export const useCaroStore = create<
               if (len > 1) {
                 let currentStep = state.stepsOrder[len - 1];
                 delete state.steps[currentStep];
+                delete state.machineMoveLevels[currentStep];
                 state.stepsOrder.pop();
 
                 currentStep = state.stepsOrder[len - 2];
                 delete state.steps[currentStep];
+                delete state.machineMoveLevels[currentStep];
                 state.stepsOrder.pop();
               }
             });
@@ -104,6 +111,7 @@ export const useCaroStore = create<
               state.metadata.preWinner = state.turn;
               state.steps = {};
               state.stepsOrder = [];
+              state.machineMoveLevels = {};
               state.winState = undefined;
               state.isBlindForceOver = false;
             });
@@ -142,6 +150,7 @@ export const useCaroStore = create<
           turn: 0 as TTurn,
           steps: {},
           stepsOrder: [],
+          machineMoveLevels: {},
           winState: undefined,
         };
       },
@@ -160,6 +169,7 @@ export const useCaroStore = create<
             turn: 0,
             steps: {},
             stepsOrder: [],
+            machineMoveLevels: {},
             winState: undefined,
           };
         } else return rest;

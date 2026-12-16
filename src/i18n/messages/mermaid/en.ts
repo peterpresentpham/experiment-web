@@ -93,7 +93,7 @@ export const mermaidEn: TMermaidMessages = {
     label: 'Pages',
     name: (index) => `Page ${index}`,
     add: 'Add page',
-    rename: 'Rename (double click)',
+    rename: 'Rename page',
     duplicate: 'Duplicate page',
     copyName: (name) => `${name} (copy)`,
     close: (name) => `Delete page ${name}`,
@@ -106,6 +106,18 @@ export const mermaidEn: TMermaidMessages = {
     fileName: 'diagrams',
     nothingFound: 'No Mermaid diagram found in this file',
     opened: (count) => `Opened ${count} pages`,
+    project: {
+      open: 'Open project',
+      saveAs: 'Save as…',
+      saved: (name) => `Saving to ${name}`,
+      saving: 'Saving…',
+      grant: (name) => `Allow saving to ${name}`,
+      failed: 'Could not write to the file',
+      replaceWork: 'Opening a project replaces the pages you have, and cannot be undone. Continue?',
+      rewriteNote:
+        'This file has content besides the Mermaid diagrams. Once it saves itself, only the diagrams stay. Continue?',
+      fileType: 'Markdown file',
+    },
   },
   exportFailed: 'Could not export the diagram',
   editor: {

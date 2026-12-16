@@ -93,7 +93,7 @@ export const mermaidVi: TMermaidMessages = {
     label: 'Các trang',
     name: (index) => `Trang ${index}`,
     add: 'Thêm trang',
-    rename: 'Đổi tên (nhấp đúp)',
+    rename: 'Đổi tên trang',
     duplicate: 'Nhân đôi trang',
     copyName: (name) => `${name} (bản sao)`,
     close: (name) => `Xoá trang ${name}`,
@@ -106,6 +106,18 @@ export const mermaidVi: TMermaidMessages = {
     fileName: 'so-do',
     nothingFound: 'Không tìm thấy biểu đồ Mermaid nào trong file',
     opened: (count) => `Đã mở ${count} trang`,
+    project: {
+      open: 'Mở dự án',
+      saveAs: 'Lưu thành…',
+      saved: (name) => `Tự lưu vào ${name}`,
+      saving: 'Đang lưu…',
+      grant: (name) => `Cho phép lưu vào ${name}`,
+      failed: 'Không ghi được vào file',
+      replaceWork: 'Mở dự án sẽ thay các trang đang có và không hoàn tác được. Tiếp tục?',
+      rewriteNote:
+        'File này có nội dung ngoài các sơ đồ Mermaid. Khi tự lưu, file sẽ chỉ còn các sơ đồ. Tiếp tục?',
+      fileType: 'File Markdown',
+    },
   },
   exportFailed: 'Không xuất được biểu đồ',
   editor: {

@@ -26,6 +26,8 @@ type TMermaidStateType = {
     redo: () => void;
     /** Adds tabs at the end, or next to the open one, and opens the first of them. */
     addTabs: (tabs: TNewTab[], place?: 'end' | 'next') => void;
+    /** Replaces every page, as when a project file is opened. */
+    replaceTabs: (tabs: TNewTab[]) => void;
     selectTab: (id: string) => void;
     renameTab: (id: string, name: string) => void;
     moveTab: (id: string, index: number) => void;
@@ -43,7 +45,7 @@ function nextId(tabs: TMermaidTab[]) {
   return Math.max(0, ...tabs.map((tab) => Number(tab.id))) + 1;
 }
 
-/** The sample diagram is all there is, so opening a file can take its place. */
+/** The untouched blank page is all there is, so opening a file can take its place. */
 export const isUntouched = (tabs: TMermaidTab[]) => tabs.length === 1 && tabs[0].code === null;
 
 export const useMermaidStore = create<
@@ -99,6 +101,15 @@ export const useMermaidStore = create<
             const open = state.tabs.findIndex((tab) => tab.id === state.activeId);
             state.tabs.splice(place === 'next' ? open + 1 : state.tabs.length, 0, ...added);
             state.activeId = added[0].id;
+            state.typedAt = 0;
+          });
+        },
+        replaceTabs: (tabs) => {
+          set((state) => {
+            if (tabs.length === 0) return;
+            state.tabs = tabs.map((tab, index) => ({ ...tab, id: `${index + 1}` }));
+            state.activeId = '1';
+            state.history = {};
             state.typedAt = 0;
           });
         },

@@ -44,6 +44,7 @@ export type TMermaidMessages = {
     name: (index: number) => string;
     add: string;
     rename: string;
+    tabHint: string;
     duplicate: string;
     copyName: (name: string) => string;
     close: (name: string) => string;
@@ -58,12 +59,10 @@ export type TMermaidMessages = {
     project: {
       open: string;
       saveAs: string;
-      saved: (name: string) => string;
-      saving: string;
       grant: (name: string) => string;
+      retry: string;
       reloaded: (name: string) => string;
       failed: string;
-      replaceWork: string;
       rewriteNote: string;
       conflict: {
         status: string;
@@ -74,6 +73,31 @@ export type TMermaidMessages = {
         later: string;
       };
       fileType: string;
+    };
+    /** Whether the pages are in a file on the computer. */
+    save: {
+      unsaved: string;
+      changed: (name: string) => string;
+      opened: (name: string) => string;
+      downloaded: (name: string) => string;
+      saving: string;
+      saved: (name: string) => string;
+      failed: (name: string) => string;
+      detached: (name: string) => string;
+      download: string;
+    };
+    /** Asked before a file takes the place of unsaved pages. */
+    replace: { title: string; text: string; add: string; confirm: string };
+    noAutosave: {
+      label: string;
+      title: string;
+      text: string;
+      other: string;
+      brave: string;
+      braveSteps: string[];
+      copyAddress: string;
+      copied: string;
+      close: string;
     };
   };
   exportFailed: string;
@@ -132,6 +156,14 @@ export type TMermaidMessages = {
     title: string;
     loading: string;
     error: string;
+    search: {
+      open: string;
+      placeholder: string;
+      none: string;
+      next: string;
+      previous: string;
+      close: string;
+    };
     zoom: string;
     zoomIn: string;
     zoomOut: string;

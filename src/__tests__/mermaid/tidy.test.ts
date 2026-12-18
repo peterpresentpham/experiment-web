@@ -18,6 +18,12 @@ const disorder = (chart: TFlowchart) => {
 };
 
 describe('tangleOf', () => {
+  it('counts a crossing right at a measured point, once', () => {
+    const across = [0, 5, 10].map((x) => ({ x, y: 5 }));
+    const down = [0, 5, 10].map((y) => ({ x: 5, y }));
+    expect(tangleOf([across, down], []).count).toBe(1);
+  });
+
   const down = [
     { x: 0, y: 0 },
     { x: 10, y: 10 },

@@ -17,8 +17,10 @@ const INSET = 3;
 const side = (p: TPoint, q: TPoint, r: TPoint) =>
   (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
 
+// A point right on the other line counts to one side. Lines at right angles are measured at whole
+// steps, so this is common, and the crossing would belong to neither of the segments that meet there.
 const segmentsCross = (a: TPoint, b: TPoint, c: TPoint, d: TPoint) =>
-  side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+  side(a, b, c) > 0 != side(a, b, d) > 0 && side(c, d, a) > 0 != side(c, d, b) > 0;
 
 function boundsOf(line: TPoint[]): TBox {
   const xs = line.map(({ x }) => x);

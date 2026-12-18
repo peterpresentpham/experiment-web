@@ -1,3 +1,4 @@
+import { TSavedCopy } from 'src/services/mermaid/save-state';
 import { TMermaidTab } from 'src/types/mermaid.type';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -26,6 +27,8 @@ type TMermaidStateType = {
   revision: number;
   /** Groups are drawn as areas around their members, or else as they are written: nodes. */
   groupAreas: boolean;
+  /** The file these pages were last opened from or downloaded to, when it cannot be written. */
+  savedCopy: TSavedCopy | null;
   fn: {
     /** `setCode`, `undo` and `redo` act on the open tab. */
     setCode: (code: TCode, source?: 'typing' | 'action') => void;
@@ -44,6 +47,7 @@ type TMermaidStateType = {
     setCodeWidth: (width: number | null) => void;
     setSidePanel: (panel: TSidePanel) => void;
     setGroupAreas: (isOn: boolean) => void;
+    setSavedCopy: (copy: TSavedCopy | null) => void;
   };
 };
 
@@ -55,10 +59,6 @@ export const selectActiveTab = (state: TMermaidStateType) =>
 function nextId(tabs: TMermaidTab[]) {
   return Math.max(0, ...tabs.map((tab) => Number(tab.id))) + 1;
 }
-
-/** The untouched blank page is all there is, so opening a file can take its place. */
-export const isUntouched = (tabs: TMermaidTab[]) =>
-  tabs.length === 1 && tabs[0].code === null && !tabs[0].docs;
 
 export const useMermaidStore = create<
   TMermaidStateType,
@@ -74,6 +74,7 @@ export const useMermaidStore = create<
       sidePanel: 'code',
       revision: 0,
       groupAreas: true,
+      savedCopy: null,
       fn: {
         setCode: (code, source = 'action') => {
           set((state) => {
@@ -188,6 +189,11 @@ export const useMermaidStore = create<
             state.groupAreas = isOn;
           });
         },
+        setSavedCopy: (copy) => {
+          set((state) => {
+            state.savedCopy = copy;
+          });
+        },
       },
     })),
     {
@@ -203,12 +209,13 @@ export const useMermaidStore = create<
         return { tabs: [{ ...FIRST_TAB, code }], activeId: FIRST_TAB.id, codeWidth };
       },
       // The undo history is not saved: it starts over on each visit.
-      partialize: ({ tabs, activeId, codeWidth, sidePanel, groupAreas }) => ({
+      partialize: ({ tabs, activeId, codeWidth, sidePanel, groupAreas, savedCopy }) => ({
         tabs,
         activeId,
         codeWidth,
         sidePanel,
         groupAreas,
+        savedCopy,
       }),
     }
   )

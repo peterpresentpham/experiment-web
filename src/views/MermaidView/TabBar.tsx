@@ -8,6 +8,7 @@ import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
 import { selectActiveTab, useMermaidStore } from 'src/states/mermaid.state';
 import { TMermaidTab } from 'src/types/mermaid.type';
 import DeleteTabDialog from './DeleteTabDialog';
+import SortableTabs from './SortableTabs';
 import TabItem from './TabItem';
 import FileActions from './FileActions';
 
@@ -44,12 +45,8 @@ export default function TabBar() {
   }
 
   return (
-    <footer className="flex shrink-0 items-center gap-1">
-      <div
-        role="tablist"
-        aria-label={text.pages.label}
-        className="flex min-w-0 gap-1 overflow-x-auto"
-      >
+    <footer className="flex shrink-0 flex-wrap items-center gap-1 lg:flex-nowrap">
+      <SortableTabs label={text.pages.label} ids={tabs.map((tab) => tab.id)} onMove={fn.moveTab}>
         {tabs.map((tab, index) => (
           <TabItem
             key={tab.id}
@@ -59,10 +56,13 @@ export default function TabBar() {
             onSelect={() => fn.selectTab(tab.id)}
             onRename={(name) => fn.renameTab(tab.id, name)}
             onClose={() => close(tab)}
-            onDropTab={(dragged) => fn.moveTab(dragged, index)}
+            onMove={(step) => {
+              const to = index + step;
+              if (to >= 0 && to < tabs.length) fn.moveTab(tab.id, to);
+            }}
           />
         ))}
-      </div>
+      </SortableTabs>
       <Button
         size="sm"
         variant="ghost"

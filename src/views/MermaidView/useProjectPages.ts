@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useMessages } from 'src/i18n/client';
 import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
-import { fromDocument, toDocument } from 'src/services/mermaid/document';
+import { fromDocument, TDocumentPage, toDocument } from 'src/services/mermaid/document';
 import { selectActiveTab, useMermaidStore } from 'src/states/mermaid.state';
 import { TMermaidTab } from 'src/types/mermaid.type';
 import { pagesOf } from './pagesOf';
@@ -29,7 +29,7 @@ export default function useProjectPages() {
 
   /** An empty file is a blank page. Null when the file has no diagram. */
   const pagesIn = useCallback(
-    (raw: string, fileName: string) => {
+    (raw: string, fileName: string): TDocumentPage[] | null => {
       if (raw.length > MAX_FILE_BYTES) return null;
       if (!raw.trim()) return [{ name: text.pages.name(1), code: text.templates.code.blank }];
       return FENCE.test(raw) ? fromDocument(raw, fileName.replace(/\.[^.]*$/, '')) : null;
@@ -37,20 +37,14 @@ export default function useProjectPages() {
     [text]
   );
 
-  /** Replaces the open pages with the file's, staying on the page of the same name. */
-  const show = useCallback(
-    (raw: string, fileName: string) => {
-      const pages = pagesIn(raw, fileName);
-      if (!pages) return false;
-      const { name } = selectActiveTab(useMermaidStore.getState());
-      const { fn } = useMermaidStore.getState();
-      fn.replaceTabs(pages);
-      const same = useMermaidStore.getState().tabs.find((tab) => tab.name === name);
-      if (same) fn.selectTab(same.id);
-      return true;
-    },
-    [pagesIn]
-  );
+  /** Replaces the open pages, staying on the page of the same name. */
+  const show = useCallback((pages: TDocumentPage[]) => {
+    const { name } = selectActiveTab(useMermaidStore.getState());
+    const { fn } = useMermaidStore.getState();
+    fn.replaceTabs(pages);
+    const same = useMermaidStore.getState().tabs.find((tab) => tab.name === name);
+    if (same) fn.selectTab(same.id);
+  }, []);
 
   return { contentOf, currentContent, pagesIn, show };
 }

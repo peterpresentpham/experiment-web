@@ -7,7 +7,12 @@ const MAX_FIT_SCALE = 1.25;
 const FIT_PADDING = { x: 12, top: 12, bottom: 68 };
 
 export type TView = { x: number; y: number; scale: number };
+/** A part of the drawing, in its own coordinates. */
+export type TBox = { x: number; y: number; width: number; height: number };
 type TSize = { width: number; height: number };
+
+/** The corner at the top right where the search and zoom controls cover the drawing. */
+const CONTROLS = { width: 480, height: 44 };
 
 const clamp = (scale: number) => Math.min(Math.max(scale, MIN_SCALE), MAX_SCALE);
 
@@ -96,6 +101,26 @@ export default function usePanZoom(
     [view.scale, setManual]
   );
 
+  /** Brings a part of the drawing into view, zoomed in to at least `minScale`. */
+  const reveal = useCallback(
+    (box: TBox, minScale = 0) => {
+      const scale = clamp(Math.max(view.scale, minScale));
+      const left = view.x + box.x * scale;
+      const top = view.y + box.y * scale;
+      const right = left + box.width * scale;
+      const isInView =
+        left >= 0 && top >= 0 && right <= frame.width && top + box.height * scale <= frame.height;
+      const isCovered = top < CONTROLS.height && right > frame.width - CONTROLS.width;
+      if (scale === view.scale && isInView && !isCovered) return;
+      setManual({
+        scale,
+        x: frame.width / 2 - (box.x + box.width / 2) * scale,
+        y: frame.height / 2 - (box.y + box.height / 2) * scale,
+      });
+    },
+    [frame, view.scale, view.x, view.y, setManual]
+  );
+
   const fit = useCallback(() => setMoved(null), []);
 
   // The latest handlers, for the wheel listener that stays registered for the whole gesture.
@@ -144,5 +169,5 @@ export default function usePanZoom(
     };
   }, [container]);
 
-  return { view, zoomAt, panTo, fit };
+  return { view, zoomAt, panTo, reveal, fit };
 }

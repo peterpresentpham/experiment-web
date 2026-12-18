@@ -13,6 +13,8 @@ import InlineLabel from './InlineLabel';
 import ManyBar from './ManyBar';
 import SelectionBar from './SelectionBar';
 import ShapePalette, { SHAPE_DRAG_TYPE } from './ShapePalette';
+import SearchMarks from './SearchMarks';
+import useDiagramSearch from './useDiagramSearch';
 import ZoomControls from './ZoomControls';
 import useAnnotatedSvg from './useAnnotatedSvg';
 import useDiagramCommands from './useDiagramCommands';
@@ -44,11 +46,12 @@ export default function DiagramPanel({ code, parsed, svg, isCurrent, error }: TP
   const layoutKey = chart
     ? `${chart.direction}:${chart.nodes.length === 0}`
     : code.trimStart().split('\n')[0];
-  const { view, zoomAt, panTo, fit } = usePanZoom(container, size, layoutKey);
+  const { view, zoomAt, panTo, reveal, fit } = usePanZoom(container, size, layoutKey);
   const pointer = useDiagramPointer({ container, chart, view, panTo, editing });
   const [dropActive, setDropActive] = useState(false);
 
   const drawing = useAnnotatedSvg({ svg, isCurrent, chart, selection });
+  const search = useDiagramSearch({ host: drawing, svg, reveal });
   const nudge = useNudge({ container, chart, isCurrent, editing });
   const inline = useInlineEdit(container, chart, editing);
   const commands = useDiagramCommands(editing, nudge, inline.open);
@@ -110,8 +113,10 @@ export default function DiagramPanel({ code, parsed, svg, isCurrent, error }: TP
               className="absolute top-0 left-0 origin-top-left"
               style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}
             />
+            <SearchMarks view={view} search={search} />
           </div>
           <ZoomControls
+            search={search}
             scale={view.scale}
             onZoomIn={() => zoomAt(ZOOM_STEP)}
             onZoomOut={() => zoomAt(1 / ZOOM_STEP)}

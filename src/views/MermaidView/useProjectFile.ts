@@ -20,6 +20,7 @@ import {
   TFileHandle,
   writeProject,
 } from 'src/services/mermaid/project-file';
+import { TSavePhase } from 'src/services/mermaid/save-state';
 import { useMermaidStore } from 'src/states/mermaid.state';
 import useProjectPages, { MAX_FILE_BYTES } from './useProjectPages';
 
@@ -27,8 +28,6 @@ import useProjectPages, { MAX_FILE_BYTES } from './useProjectPages';
 const SAVE_DELAY_MS = 600;
 
 const noopSubscribe = () => () => {};
-
-export type TProjectStatus = 'saved' | 'saving' | 'needsAccess' | 'conflict';
 
 const normalize = (value: string) => value.replace(/\r\n?/g, '\n').trim();
 
@@ -39,63 +38,92 @@ export default function useProjectFile() {
   // Server and first paint assume no support, so the page hydrates the same everywhere.
   const isSupported = useSyncExternalStore(noopSubscribe, isProjectFileSupported, () => false);
   const [handle, setHandle] = useState<TFileHandle | null>(null);
-  const [status, setStatus] = useState<TProjectStatus>('saved');
+  const [phase, setPhase] = useState<TSavePhase>('idle');
+  /** False until the file of the last visit has been looked up. */
+  const [isReady, setIsReady] = useState(false);
+  /** Counts the times a conflict has to be decided, so that its dialog opens anew. */
+  const [conflicts, setConflicts] = useState(0);
   const { contentOf, currentContent, pagesIn, show } = useProjectPages();
   /** What the file held when the editor last read or wrote it. */
   const written = useRef<string | null>(null);
+  const [writtenContent, setWrittenContent] = useState<string | null>(null);
   const queue = useRef<Promise<void>>(Promise.resolve());
+
+  const setWritten = useCallback((content: string | null) => {
+    written.current = content;
+    setWrittenContent(content);
+    if (content !== null) void rememberWritten(content).catch(() => {});
+  }, []);
+
+  /** One job at a time, so an older write cannot land after a newer one. */
+  const enqueue = useCallback((job: () => Promise<void>) => {
+    queue.current = queue.current.then(job).catch(() => {});
+    return queue.current;
+  }, []);
+
+  const pause = useCallback(() => {
+    setPhase('conflict');
+    setConflicts((count) => count + 1);
+  }, []);
 
   /** Takes over the version in the file. */
   const load = useCallback(
     (raw: string, fileName: string) => {
-      if (!show(raw, fileName)) return false;
-      written.current = raw;
-      void rememberWritten(raw).catch(() => {});
+      const pages = pagesIn(raw, fileName);
+      if (!pages) return false;
+      show(pages);
+      setWritten(raw);
       return true;
     },
-    [show]
+    [pagesIn, show, setWritten]
   );
 
   /** Picks up changes made to the file elsewhere, or asks when there are edits here as well. */
   const sync = useCallback(
-    (target: TFileHandle) => {
-      queue.current = queue.current.then(async () => {
+    (target: TFileHandle) =>
+      enqueue(async () => {
         const onDisk = await readProject(target);
-        if (onDisk === null) return;
-        const step = syncStep(onDisk, written.current, currentContent());
-        if (step == 'none') return;
-        if (step == 'load' && load(onDisk, target.name)) {
+        if (onDisk === null) {
+          if (!(await hasProjectAccess(target))) setPhase('needsAccess');
+          return;
+        }
+        const content = currentContent();
+        const step = syncStep(onDisk, written.current, content);
+        if (step == 'none') {
+          if (onDisk === content) {
+            setWritten(content);
+            setPhase('idle');
+          }
+        } else if (step == 'load' && load(onDisk, target.name)) {
+          setPhase('idle');
           toast.success(text.pages.project.reloaded(target.name));
-        } else setStatus('conflict');
-      });
-      return queue.current;
-    },
-    [currentContent, load, text]
+        } else pause();
+      }),
+    [currentContent, enqueue, load, pause, setWritten, text]
   );
 
   const write = useCallback(
-    (target: TFileHandle, content: string, isForced = false) => {
-      // One write at a time, so an older one cannot land after a newer one.
-      queue.current = queue.current.then(async () => {
-        if (content === written.current && !isForced) return;
+    (target: TFileHandle, content: string, isForced = false) =>
+      enqueue(async () => {
+        if (content === written.current && !isForced) return setPhase('idle');
+        // Browsers take access back while the page is open. Writing would then ask at any moment.
+        if (!(await hasProjectAccess(target))) return setPhase('needsAccess');
         const onDisk = await readProject(target);
         if (!isForced && onDisk !== null && syncStep(onDisk, written.current, content) != 'none') {
-          return setStatus('conflict');
+          return pause();
         }
-        setStatus('saving');
+        setPhase('saving');
         try {
           await writeProject(target, content);
-          written.current = content;
-          setStatus('saved');
-          await rememberWritten(content).catch(() => {});
+          setWritten(content);
+          setPhase('idle');
         } catch {
-          setStatus('saved');
-          toast.error(text.pages.project.failed);
+          setPhase((await hasProjectAccess(target)) ? 'failed' : 'needsAccess');
+          // One notice at a time: each edit tries again.
+          toast.error(text.pages.project.failed, { id: 'project-failed' });
         }
-      });
-      return queue.current;
-    },
-    [text]
+      }),
+    [enqueue, pause, setWritten, text]
   );
 
   // The file of the last visit is open again; writing waits for access if the browser asks anew.
@@ -104,17 +132,20 @@ export default function useProjectFile() {
     void recallProject()
       .then(async (recalled) => {
         if (!recalled) return;
-        written.current = await recallWritten();
+        const content = await recallWritten();
+        written.current = content;
+        setWrittenContent(content);
         // The pages kept by the browser may be older than the file.
         if (await hasProjectAccess(recalled)) await sync(recalled);
-        else setStatus('needsAccess');
+        else setPhase('needsAccess');
         setHandle(recalled);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setIsReady(true));
     // Once per visit: a change of language must not read it again.
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const isPaused = status == 'needsAccess' || status == 'conflict';
+  const isPaused = phase == 'needsAccess' || phase == 'conflict';
 
   // Each edit is written into the file once typing pauses.
   useEffect(() => {
@@ -140,11 +171,14 @@ export default function useProjectFile() {
 
   async function link(next: TFileHandle) {
     setHandle(next);
-    setStatus('saved');
+    setPhase('idle');
+    // From now on this file tells what is saved.
+    useMermaidStore.getState().fn.setSavedCopy(null);
     await rememberProject(next).catch(() => {});
   }
 
-  async function open() {
+  /** `canReplace` is asked once a file with pages is picked. */
+  async function open(canReplace: () => Promise<boolean>) {
     const picked = await pickProjectToOpen(text.pages.project.fileType);
     if (!picked) return;
     const file = await picked.getFile();
@@ -152,11 +186,7 @@ export default function useProjectFile() {
     const pages = raw === null ? null : pagesIn(raw, file.name);
     if (raw === null || !pages) return void toast.error(text.pages.nothingFound);
 
-    const current = useMermaidStore.getState().tabs;
-    const hasWork = current.some(
-      (tab) => !!tab.docs || (tab.code !== null && tab.code !== text.templates.code.blank)
-    );
-    if (hasWork && !handle && !window.confirm(text.pages.project.replaceWork)) return;
+    if (!(await canReplace())) return;
     // Saving writes the file anew, with the docs of each page under its diagram.
     if (raw.trim() && normalize(toDocument(pages)) !== normalize(raw)) {
       if (!window.confirm(text.pages.project.rewriteNote)) return;
@@ -173,20 +203,19 @@ export default function useProjectFile() {
       `${text.pages.fileName}.md`
     );
     if (!picked) return;
-    const content = currentContent();
-    // Picking a file that exists already asked whether to replace it.
-    written.current = content;
+    // Not saved until it is written. Picking an existing file already asked to replace it.
+    setWritten(null);
     await link(picked);
-    await write(picked, content, true);
+    await write(picked, currentContent(), true);
   }
 
   /** Ends a conflict with the version in the file. */
   async function takeFile() {
     const raw = handle && (await readProject(handle));
-    if (!handle || !raw || !load(raw, handle.name)) {
+    if (!handle || raw === null || !load(raw, handle.name)) {
       return void toast.error(text.pages.nothingFound);
     }
-    setStatus('saved');
+    setPhase('idle');
   }
 
   /** Ends a conflict with the version in the editor. */
@@ -196,15 +225,27 @@ export default function useProjectFile() {
 
   async function grant() {
     if (!handle || !(await requestProjectAccess(handle))) return;
-    setStatus('saved');
+    setPhase('idle');
     await sync(handle);
+  }
+
+  /** Saves right away, or brings up what stands in the way. */
+  async function save() {
+    if (!handle) return saveAs();
+    if (phase == 'needsAccess') return grant();
+    if (phase == 'conflict') return setConflicts((count) => count + 1);
+    await write(handle, currentContent());
   }
 
   return {
     isSupported,
     name: handle?.name ?? null,
-    status,
+    phase,
+    written: writtenContent,
+    isReady,
+    conflicts,
     open,
+    save,
     saveAs,
     grant,
     takeFile,

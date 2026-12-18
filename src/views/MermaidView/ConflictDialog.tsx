@@ -19,12 +19,7 @@ export default function ConflictDialog({ fileName, onUseFile, onUseEditor }: TPr
 
   return (
     <>
-      <Button
-        size="sm"
-        variant="destructive"
-        className="ml-auto h-7"
-        onClick={() => setIsOpen(true)}
-      >
+      <Button size="sm" variant="destructive" className="h-7" onClick={() => setIsOpen(true)}>
         {conflict.status}
       </Button>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>

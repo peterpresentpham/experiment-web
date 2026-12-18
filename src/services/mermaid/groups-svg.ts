@@ -9,7 +9,7 @@ import {
   NODE_COLORS,
   TNodeColor,
 } from './flowchart.style';
-import { TGroupLayout } from './groups-layout';
+import { ANCHOR, TGroupLayout } from './groups-layout';
 import { plainLabel } from './label-format';
 
 // Draws the groups of a chart as areas around their members, onto the drawing Mermaid made of the
@@ -171,6 +171,9 @@ export function drawGroups(svg: string, chart: TFlowchart, layout: TGroupLayout)
   document.body.append(host);
   try {
     const root = host.querySelector('svg')!;
+    root
+      .querySelectorAll(`g.node[id*="${ANCHOR}"], [data-id*="${ANCHOR}"]`)
+      .forEach((element) => element.remove());
     const toRoot = root.getScreenCTM()!.inverse();
     const boxes = measure(root, toRoot);
     const hulls = layout.groups.map((group) => hull(group.members.map((id) => boxes.get(id)!)));

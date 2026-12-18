@@ -1,25 +1,48 @@
 'use client';
 
+import { useRef } from 'react';
 import { toast } from 'sonner';
 import { useMessages } from 'src/i18n/client';
 import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
 import { fromDocument, toDocument } from 'src/services/mermaid/document';
 import { downloadBlob } from 'src/services/mermaid/export';
+import { fingerprint } from 'src/services/mermaid/save-state';
 import { tidyCode } from 'src/services/mermaid/tidy-code';
-import { isUntouched, useMermaidStore } from 'src/states/mermaid.state';
-
+import { useMermaidStore } from 'src/states/mermaid.state';
 import { pagesOf } from './pagesOf';
+import useProjectPages, { MAX_FILE_BYTES } from './useProjectPages';
 
-const MAX_FILE_BYTES = 2_000_000;
 /** Longest time spent on reordering the links of all pages before a download. */
 const TIDY_MS = 5000;
 const TIDY_PAGE_MS = 1500;
 
-/** Saving every page to one file on the computer, and opening such a file again. */
+/** What to do with a file just picked while there are unsaved pages; null leaves them alone. */
+export type TOpenChoice = 'replace' | 'add' | null;
+
+/**
+ * Every page as one file, downloaded and opened again as a copy: the way that works in all
+ * browsers. What was downloaded or opened last tells whether there are unsaved changes.
+ */
 export default function useDiagramFile() {
   const text = useMessages(mermaidMessages);
 
+  const { currentContent, show } = useProjectPages();
+  const isSaving = useRef(false);
+
   async function save() {
+    if (isSaving.current) return;
+    isSaving.current = true;
+    try {
+      await download();
+    } finally {
+      isSaving.current = false;
+    }
+  }
+
+  async function download() {
+    const { savedCopy, fn } = useMermaidStore.getState();
+    // Edits made while the code is being tidied are not in the file.
+    const mark = fingerprint(currentContent());
     const pages = pagesOf(useMermaidStore.getState().tabs, {
       firstName: text.pages.name(1),
       blank: text.templates.code.blank,
@@ -33,29 +56,35 @@ export default function useDiagramFile() {
     }
     toast.dismiss(notice);
     const blob = new Blob([toDocument(tidied)], { type: 'text/markdown' });
-    downloadBlob(blob, `${text.pages.fileName}.md`);
+    const name = `${savedCopy?.name.replace(/\.[^.]*$/, '') ?? text.pages.fileName}.md`;
+    downloadBlob(blob, name);
+    fn.setSavedCopy({ name, how: 'downloaded', mark });
   }
 
-  /** The pages of the file are added: nothing that is open gets replaced. */
-  async function read(file: File) {
+  async function read(file: File, choose: () => Promise<TOpenChoice>) {
     const name = file.name.replace(/\.[^.]*$/, '');
     const pages = file.size > MAX_FILE_BYTES ? [] : fromDocument(await file.text(), name);
     if (pages.length === 0) return void toast.error(text.pages.nothingFound);
+    const choice = await choose();
+    if (!choice) return;
 
-    const { tabs, fn } = useMermaidStore.getState();
-    const sample = isUntouched(tabs) ? tabs[0].id : null;
-    fn.addTabs(pages);
-    if (sample) fn.removeTab(sample);
+    const { fn } = useMermaidStore.getState();
+    if (choice == 'add') fn.addTabs(pages);
+    else {
+      show(pages);
+      fn.setSavedCopy({ name: file.name, how: 'opened', mark: fingerprint(currentContent()) });
+    }
     toast.success(text.pages.opened(pages.length));
   }
 
-  function open() {
+  /** `choose` is asked once a file with pages is picked. */
+  function open(choose: () => Promise<TOpenChoice>) {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = '.md,.mmd,.mermaid,.txt,text/markdown,text/plain';
     input.onchange = () => {
       const file = input.files?.[0];
-      if (file) void read(file);
+      if (file) void read(file, choose);
     };
     input.click();
   }

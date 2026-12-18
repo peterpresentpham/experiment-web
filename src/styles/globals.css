@@ -452,6 +452,13 @@ input[type='number'] {
   fill: color-mix(in oklab, var(--primary) 12%, transparent) !important;
 }
 
+/* While searching, what does not match steps back. */
+.mermaid-canvas
+  svg[data-searching]
+  :is(g.node, g.cluster, g.edgeLabel, .edgePaths, text[data-group]):not([data-found]) {
+  opacity: 0.35;
+}
+
 /* Sequence diagrams: invisible hit areas over the steps, notes, blocks and column lines. */
 .mermaid-canvas [data-seq-layer] rect {
   fill: transparent;

@@ -8,6 +8,7 @@ export type TFileHandle = {
   createWritable: () => Promise<{
     write: (data: string) => Promise<void>;
     close: () => Promise<void>;
+    abort: () => Promise<void>;
   }>;
   queryPermission: (options: { mode: 'readwrite' }) => Promise<PermissionState>;
   requestPermission: (options: { mode: 'readwrite' }) => Promise<PermissionState>;
@@ -65,10 +66,30 @@ export function pickProjectToSave(description: string, suggestedName: string) {
   );
 }
 
-export async function writeProject(handle: TFileHandle, content: string) {
-  const writable = await handle.createWritable();
-  await writable.write(content);
-  await writable.close();
+/** A browser that never answers must not hold up every later save. */
+const ANSWER_MS = 10_000;
+
+function withTimeout<T>(work: Promise<T>, onTimeout?: () => void) {
+  let timer: ReturnType<typeof setTimeout>;
+  const limit = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      onTimeout?.();
+      reject(new Error('The browser did not answer'));
+    }, ANSWER_MS);
+  });
+  return Promise.race([work, limit]).finally(() => clearTimeout(timer));
+}
+
+export function writeProject(handle: TFileHandle, content: string) {
+  let isLate = false;
+  async function write() {
+    const writable = await handle.createWritable();
+    // Nothing reaches the file before `close`, so a late write can still be dropped.
+    if (!isLate) await writable.write(content);
+    if (isLate) return writable.abort();
+    await writable.close();
+  }
+  return withTimeout(write(), () => (isLate = true));
 }
 
 /**
@@ -134,7 +155,7 @@ export const recallWritten = async () =>
 /** Content of the file, or null when it cannot be read, such as after it was moved. */
 export async function readProject(handle: TFileHandle) {
   try {
-    return await (await handle.getFile()).text();
+    return await withTimeout(handle.getFile().then((file) => file.text()));
   } catch {
     return null;
   }

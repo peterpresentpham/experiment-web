@@ -1,12 +1,11 @@
 'use client';
 
+import { useSortable } from '@dnd-kit/sortable';
 import { Pencil, X } from 'lucide-react';
-import { useState } from 'react';
+import { KeyboardEvent, useState } from 'react';
 import { useMessages } from 'src/i18n/client';
 import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
 import { cn } from 'src/lib/utils';
-
-const TAB_DRAG_TYPE = 'application/x-mermaid-tab';
 
 type TProps = {
   id: string;
@@ -15,14 +14,30 @@ type TProps = {
   onSelect: () => void;
   onRename: (name: string) => void;
   onClose: () => void;
-  /** Another tab was dragged onto this one. */
-  onDropTab: (id: string) => void;
+  /** Moves the tab one place to the left or the right. */
+  onMove: (step: -1 | 1) => void;
 };
 
 export default function TabItem(props: TProps) {
   const { id, name, isActive, onSelect } = props;
   const { pages } = useMessages(mermaidMessages);
   const [draft, setDraft] = useState<string | null>(null);
+
+  const { setNodeRef, listeners, transform, transition, isDragging } = useSortable({
+    id,
+    disabled: draft !== null,
+  });
+
+  function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.key === 'F2') return setDraft(name);
+    if (!event.altKey || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+    // Browsers on Windows go back a page with it.
+    event.preventDefault();
+    props.onMove(event.key === 'ArrowLeft' ? -1 : 1);
+    // Changing places can take the focus away, and the next press would go nowhere.
+    const button = event.currentTarget;
+    requestAnimationFrame(() => button.focus());
+  }
 
   function finish(keep: boolean) {
     if (keep && draft !== null) props.onRename(draft);
@@ -31,18 +46,14 @@ export default function TabItem(props: TProps) {
 
   return (
     <div
-      draggable={draft === null}
-      onDragStart={(event) => event.dataTransfer.setData(TAB_DRAG_TYPE, id)}
-      onDragOver={(event) => {
-        if (event.dataTransfer.types.includes(TAB_DRAG_TYPE)) event.preventDefault();
-      }}
-      onDrop={(event) => {
-        const dragged = event.dataTransfer.getData(TAB_DRAG_TYPE);
-        if (dragged) props.onDropTab(dragged);
-      }}
+      ref={setNodeRef}
+      {...listeners}
+      // Along the bar only.
+      style={{ transform: transform ? `translateX(${transform.x}px)` : undefined, transition }}
       className={cn(
         'flex h-7 shrink-0 items-center rounded-md border text-xs',
-        isActive ? 'border-primary/50 bg-accent text-accent-foreground' : 'bg-card'
+        isActive ? 'border-primary/50 bg-accent text-accent-foreground' : 'bg-card',
+        isDragging && 'relative z-10 cursor-grabbing shadow-md'
       )}
     >
       {draft === null ? (
@@ -50,11 +61,11 @@ export default function TabItem(props: TProps) {
           type="button"
           role="tab"
           aria-selected={isActive}
-          title={pages.rename}
+          title={pages.tabHint}
           onClick={onSelect}
           onDoubleClick={() => setDraft(name)}
-          onKeyDown={(event) => event.key === 'F2' && setDraft(name)}
-          className="max-w-48 truncate px-2.5 font-medium outline-none focus-visible:underline"
+          onKeyDown={onKeyDown}
+          className="max-w-48 cursor-[inherit] truncate px-2.5 font-medium outline-none focus-visible:underline"
         >
           {name}
         </button>

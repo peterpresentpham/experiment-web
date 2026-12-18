@@ -11,7 +11,13 @@ import {
 } from 'src/services/mermaid/flowchart.groups';
 import { parseFlowchart } from 'src/services/mermaid/flowchart.parse';
 import { serializeFlowchart } from 'src/services/mermaid/flowchart.serialize';
-import { groupLayout, ROW_FRAME } from 'src/services/mermaid/groups-layout';
+import {
+  ANCHOR,
+  clustersOf,
+  groupLayout,
+  ROW_FRAME,
+  withAnchors,
+} from 'src/services/mermaid/groups-layout';
 import { levelsOf } from 'src/services/mermaid/groups-svg';
 import { borderOf, isTransparent } from 'src/services/mermaid/flowchart.style';
 import { pagesOf } from 'src/views/MermaidView/pagesOf';
@@ -236,6 +242,48 @@ describe('the layout behind group areas', () => {
     const asNode = groupLayout(chart, new Set(['g3']))!;
     expect(asNode.groups.map((group) => group.id)).toEqual(['g1']);
     expect(asNode.chart.nodes.some((node) => node.id == 'g3')).toBe(true);
+  });
+
+  it('gives groups without common members rows of their own, so that their areas stay apart', () => {
+    const apart = parse(`flowchart TD
+    front --> back
+    lms
+    applicant
+    sys(["System"]):::group
+    db(["Database"]):::group
+    sys -.- front
+    sys -.- back
+    db -.- lms
+    db -.- applicant
+`);
+    const rowOf = new Map(groupLayout(apart)!.chart.nodes.map((node) => [node.id, node.subgraph]));
+    expect(rowOf.get('front')).toBe(rowOf.get('back'));
+    expect(rowOf.get('lms')).toBe(rowOf.get('applicant'));
+    expect(rowOf.get('front')).not.toBe(rowOf.get('lms'));
+  });
+
+  it('ties members of sharing groups together with unseen links, after the links of the code', () => {
+    const row = layout.rows.map((blocks) => blocks.flat());
+    expect(row).toHaveLength(1);
+    expect(row[0]).toHaveLength(3);
+    const { edges } = withAnchors(layout);
+    expect(edges.slice(0, layout.chart.edges.length)).toEqual(layout.chart.edges);
+    const added = edges.slice(layout.chart.edges.length);
+    expect(added.map((edge) => edge.target)).toEqual(row[0]);
+    expect(added.every((edge) => edge.line == 'invisible')).toBe(true);
+    expect(added.every((edge) => edge.source.startsWith(ANCHOR))).toBe(true);
+  });
+
+  it('keeps groups together that share members only through another group', () => {
+    const group = (id: string, members: string[]) => ({ id, label: id, members });
+    const clusters = clustersOf([
+      group('g1', ['a', 'b']),
+      group('g2', ['c', 'd']),
+      group('g3', ['b', 'c']),
+      group('g4', ['e']),
+    ]);
+    expect(new Set(['a', 'b', 'c', 'd'].map((id) => clusters.get(id))).size).toBe(1);
+    expect(clusters.get('e')).not.toBe(clusters.get('a'));
   });
 
   it('keeps every member in the frame it is in', () => {

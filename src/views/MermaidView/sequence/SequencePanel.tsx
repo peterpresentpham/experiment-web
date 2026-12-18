@@ -18,6 +18,8 @@ import {
 } from 'src/services/mermaid/sequence.edit';
 import { columnSlotAt } from 'src/services/mermaid/sequence-dom';
 import { TSeqKind, TSeqParseResult } from 'src/types/mermaid.type';
+import SearchMarks from '../SearchMarks';
+import useDiagramSearch from '../useDiagramSearch';
 import ZoomControls from '../ZoomControls';
 import SequenceBar from './SequenceBar';
 import SequenceInline, { TSeqInlineEdit } from './SequenceInline';
@@ -47,8 +49,9 @@ export default function SequencePanel({ parsed, svg, isCurrent, error }: TProps)
   const { selection } = editing;
 
   const container = useRef<HTMLDivElement>(null);
-  const { view, zoomAt, panTo, fit } = usePanZoom(container, svgSize(svg), 'sequence');
+  const { view, zoomAt, panTo, reveal, fit } = usePanZoom(container, svgSize(svg), 'sequence');
   const { hostRef, layoutRef } = useSequenceDrawing({ svg, isCurrent, sequence, selection });
+  const search = useDiagramSearch({ host: hostRef, svg, reveal });
   const pointer = useSequencePointer({
     container,
     sequence,
@@ -226,8 +229,10 @@ export default function SequencePanel({ parsed, svg, isCurrent, error }: TProps)
               className="absolute top-0 left-0 origin-top-left"
               style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}
             />
+            <SearchMarks view={view} search={search} />
           </div>
           <ZoomControls
+            search={search}
             scale={view.scale}
             onZoomIn={() => zoomAt(ZOOM_STEP)}
             onZoomOut={() => zoomAt(1 / ZOOM_STEP)}

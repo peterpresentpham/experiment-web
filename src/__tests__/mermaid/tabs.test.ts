@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { fromDocument, toDocument } from 'src/services/mermaid/document';
-import { isUntouched, selectActiveTab, useMermaidStore } from 'src/states/mermaid.state';
+import { selectActiveTab, useMermaidStore } from 'src/states/mermaid.state';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The store takes `localStorage` as it loads, and this environment has none of its own.
@@ -53,7 +53,6 @@ describe('tabs', () => {
     state().fn.setDocs('1', 'ghi chú');
     state().fn.undo();
     expect(active()).toEqual({ id: '1', name: null, code: null, docs: 'ghi chú' });
-    expect(isUntouched(state().tabs)).toBe(false);
     state().fn.setDocs('1', ' \n');
     expect(active()).not.toHaveProperty('docs');
   });

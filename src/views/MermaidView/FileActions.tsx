@@ -1,61 +1,90 @@
 'use client';
 
-import { FolderOpen, Save } from 'lucide-react';
+import { Download, FolderOpen, Save } from 'lucide-react';
 import { Button } from 'src/components/shadcn/button';
 import { useMessages } from 'src/i18n/client';
 import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
 import ConflictDialog from './ConflictDialog';
+import NoAutosaveDialog from './NoAutosaveDialog';
+import ReplaceDialog from './ReplaceDialog';
+import SaveStatus from './SaveStatus';
 import useDiagramFile from './useDiagramFile';
+import useOpenChoice from './useOpenChoice';
 import useProjectFile from './useProjectFile';
+import useSaveShortcut from './useSaveShortcut';
+import useSaveStatus from './useSaveStatus';
 
 /**
- * With file access, a project file stays open and takes each edit. Other browsers can still open
- * a file and download one.
+ * With file access, a project file stays open and takes each edit. Other browsers open a copy and
+ * download it again. Either way the status tells whether the pages are in a file.
  */
 export default function FileActions() {
   const { pages } = useMessages(mermaidMessages);
   const project = useProjectFile();
-  const { open } = useDiagramFile();
+  const copy = useDiagramFile();
+  const { question, ask } = useOpenChoice();
+  const { state, isUnsaved, fileName } = useSaveStatus(project);
+  useSaveShortcut(() => void (project.isSupported ? project.save() : copy.save()));
 
-  if (!project.isSupported) {
-    return (
-      <>
-        <Button size="sm" variant="outline" className="ml-auto h-7" onClick={open}>
-          <FolderOpen /> {pages.openFile}
-        </Button>
-      </>
-    );
-  }
+  /** Saved pages can be opened again, so they give way without a question. */
+  const choose = async (canAdd: boolean) => (isUnsaved ? ask(canAdd) : 'replace');
+  const toSave = state == 'unsaved' ? 'default' : 'outline';
 
   return (
-    <>
-      {project.name &&
-        (project.status == 'needsAccess' ? (
-          <Button size="sm" className="ml-auto h-7" onClick={() => void project.grant()}>
-            {pages.project.grant(project.name)}
+    <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1">
+      {/* Until the last file is looked up, "not saved" could be wrong. */}
+      {(project.isReady || !project.isSupported) && (
+        <SaveStatus state={state} isUnsaved={isUnsaved} fileName={fileName} />
+      )}
+      {project.isSupported ? (
+        <>
+          {state == 'needsAccess' && (
+            <Button size="sm" className="h-7" onClick={() => void project.save()}>
+              {pages.project.grant(fileName ?? '')}
+            </Button>
+          )}
+          {state == 'failed' && (
+            <Button size="sm" className="h-7" onClick={() => void project.save()}>
+              {pages.project.retry}
+            </Button>
+          )}
+          {state == 'conflict' && (
+            <ConflictDialog
+              key={project.conflicts}
+              fileName={fileName ?? ''}
+              onUseFile={() => void project.takeFile()}
+              onUseEditor={() => void project.keepEditor()}
+            />
+          )}
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-7"
+            onClick={() => void project.open(async () => (await choose(false)) == 'replace')}
+          >
+            <FolderOpen /> {pages.project.open}
           </Button>
-        ) : project.status == 'conflict' ? (
-          <ConflictDialog
-            fileName={project.name}
-            onUseFile={() => void project.takeFile()}
-            onUseEditor={() => void project.keepEditor()}
-          />
-        ) : (
-          <span className="ml-auto truncate text-xs text-muted-foreground" role="status">
-            {project.status == 'saving' ? pages.project.saving : pages.project.saved(project.name)}
-          </span>
-        ))}
-      <Button
-        size="sm"
-        variant="outline"
-        className={project.name ? 'h-7' : 'ml-auto h-7'}
-        onClick={() => void project.open()}
-      >
-        <FolderOpen /> {pages.project.open}
-      </Button>
-      <Button size="sm" variant="outline" className="h-7" onClick={() => void project.saveAs()}>
-        <Save /> {pages.project.saveAs}
-      </Button>
-    </>
+          <Button size="sm" variant={toSave} className="h-7" onClick={() => void project.saveAs()}>
+            <Save /> {pages.project.saveAs}
+          </Button>
+        </>
+      ) : (
+        <>
+          <NoAutosaveDialog />
+          <Button size="sm" variant={toSave} className="h-7" onClick={() => void copy.save()}>
+            <Download /> {pages.save.download}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-7"
+            onClick={() => copy.open(() => choose(true))}
+          >
+            <FolderOpen /> {pages.openFile}
+          </Button>
+        </>
+      )}
+      <ReplaceDialog question={question} />
+    </div>
   );
 }

@@ -2,20 +2,26 @@ import { TFlowchart, TFlowEdge, TFlowNode } from 'src/types/mermaid.type';
 import { edgeDomIds } from './diagram-dom';
 import { removeElements } from './flowchart.edit';
 import { groupsOf, isMembership, TGroup } from './flowchart.groups';
+import type { TRow } from './untangle';
 
 // To draw groups as areas, Mermaid lays out a variant of the chart that only this editor sees:
-// the group nodes and their dotted links are left out, the members stand in one row in an order
-// that keeps the members of each group together, and a link to a group goes to one of its members.
+// the group nodes and their dotted links are left out, the members of groups that share any stand in
+// one row, in an order that keeps the members of each group together, and a link to a group goes to one of its members.
 // The code itself is never changed. `groups-svg.ts` then draws the areas and puts the links back.
 
 /** Prefix of the unseen frames that hold the rows of members. */
 export const ROW_FRAME = '__group_row_';
+
+/** Prefix of the unseen shapes that hold a row together, see `withAnchors`. */
+export const ANCHOR = '__group_anchor_';
 
 export type TGroupLayout = {
   /** What Mermaid draws. */
   chart: TFlowchart;
   /** The groups drawn as areas, members in row order. */
   groups: TGroup[];
+  /** Members of groups that share some, in an order that keeps each group together. */
+  rows: TRow[];
   /** For each link of the variant: its index and Mermaid id in the code, and the groups at its ends. */
   edges: { index: number; domId: string; source?: string; target?: string }[];
   /** Mermaid ids of the variant's links, and of the same links in the code. */
@@ -69,6 +75,80 @@ export function orderMembers(nodes: TFlowNode[], groups: TGroup[]) {
   return flatten(best.order);
 }
 
+/** For each member, the number of its cluster: groups that share members, directly or in a chain. */
+export function clustersOf(groups: TGroup[]) {
+  const clusters: Set<string>[] = [];
+  for (const { members } of groups) {
+    const joined = new Set(members);
+    for (let at = clusters.length - 1; at >= 0; at--) {
+      if (!members.some((id) => clusters[at].has(id))) continue;
+      clusters[at].forEach((id) => joined.add(id));
+      clusters.splice(at, 1);
+    }
+    clusters.push(joined);
+  }
+  return new Map(clusters.flatMap((ids, at) => [...ids].map((id) => [id, at] as const)));
+}
+
+/** One row per cluster of groups. Its blocks are members in the same groups. */
+function sharedRows(nodes: TFlowNode[], groups: TGroup[], clusters: Map<string, number>): TRow[] {
+  const sizes = new Map<number, number>();
+  for (const { members } of groups) {
+    const cluster = clusters.get(members[0])!;
+    sizes.set(cluster, (sizes.get(cluster) ?? 0) + 1);
+  }
+  const groupsWith = (id: string) =>
+    groups.flatMap((group) => (group.members.includes(id) ? [group.id] : [])).join('\n');
+  return [...sizes].flatMap(([cluster, size]) => {
+    if (size < 2) return [];
+    const row: TRow = [];
+    for (const { id } of nodes) {
+      if (clusters.get(id) != cluster) continue;
+      const block = row.at(-1);
+      if (block && groupsWith(block[0]) == groupsWith(id)) block.push(id);
+      else row.push([id]);
+    }
+    return [row];
+  });
+}
+
+/**
+ * ELK lays out shapes without a path between them apart, in an order of its own. An unseen shape
+ * linked to every member of a row makes them one piece, which keeps the order it is given.
+ * `groups-svg.ts` takes these shapes out of the drawing again.
+ */
+export function withAnchors({ chart, rows }: TGroupLayout): TFlowchart {
+  const frameOf = new Map(chart.nodes.map((node) => [node.id, node.subgraph]));
+  const anchors = rows.map((row, index) => ({ id: `${ANCHOR}${index + 1}`, row: row.flat() }));
+  return {
+    ...chart,
+    nodes: [
+      ...chart.nodes,
+      ...anchors.map(({ id, row }): TFlowNode => ({
+        id,
+        label: ' ',
+        shape: 'rect',
+        subgraph: frameOf.get(row[0]),
+      })),
+    ],
+    // At the end, so that the links of the code keep their numbers.
+    edges: [
+      ...chart.edges,
+      ...anchors.flatMap(({ id, row }) =>
+        row.map((target): TFlowEdge => ({
+          source: id,
+          target,
+          line: 'invisible',
+          head: 'none',
+          tail: 'none',
+          label: '',
+          length: 1,
+        }))
+      ),
+    ],
+  };
+}
+
 /** The variant of the chart to lay out. Groups in `asNodes` stay drawn as nodes. */
 export function groupLayout(
   chart: TFlowchart,
@@ -109,10 +189,14 @@ export function groupLayout(
   let variant = removeElements({ ...chart, edges }, [], dropped);
   variant = removeElements(variant, [...ids], []);
 
-  // One unseen row per frame, so that no member is pulled out of the frame it is in.
-  const rows = new Map<string | undefined, string>();
+  // Each cluster has its own unseen row, which keeps everything else out of its areas. It has one
+  // per frame, so that no member is pulled out of the frame it is in.
+  const clusters = clustersOf(groups);
+  const rowKey = (node: TFlowNode) => `${clusters.get(node.id)}:${node.subgraph ?? ''}`;
+  const rows = new Map<string, { id: string; parent?: string }>();
   for (const node of nodes) {
-    if (!rows.has(node.subgraph)) rows.set(node.subgraph, `${ROW_FRAME}${rows.size + 1}`);
+    if (rows.has(rowKey(node))) continue;
+    rows.set(rowKey(node), { id: `${ROW_FRAME}${rows.size + 1}`, parent: node.subgraph });
   }
   const order = new Map(nodes.map((node, index) => [node.id, index]));
   const inRow = (node: TFlowNode) => order.has(node.id);
@@ -123,15 +207,15 @@ export function groupLayout(
       ...variant.nodes
         .filter(inRow)
         .sort((a, b) => order.get(a.id)! - order.get(b.id)!)
-        .map((node) => ({ ...node, subgraph: rows.get(node.subgraph) })),
+        .map((node) => ({ ...node, subgraph: rows.get(rowKey(node))!.id })),
     ],
     subgraphs: [
       ...variant.subgraphs,
-      ...[...rows].map(([parent, id]) => ({ id, title: ' ', direction: 'TB', parent })),
+      ...[...rows.values()].map(({ id, parent }) => ({ id, title: ' ', direction: 'TB', parent })),
     ],
     directives: [
       ...variant.directives,
-      ...[...rows.values()].map((id) => `style ${id} fill:transparent,stroke:transparent`),
+      ...[...rows.values()].map(({ id }) => `style ${id} fill:transparent,stroke:transparent`),
     ],
   };
 
@@ -141,6 +225,7 @@ export function groupLayout(
   return {
     chart: variant,
     groups,
+    rows: sharedRows(nodes, groups, clusters),
     edges: remaining.map((index) => ({
       index,
       domId: before[index],

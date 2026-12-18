@@ -4,6 +4,7 @@ import { FolderOpen, Save } from 'lucide-react';
 import { Button } from 'src/components/shadcn/button';
 import { useMessages } from 'src/i18n/client';
 import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
+import ConflictDialog from './ConflictDialog';
 import useDiagramFile from './useDiagramFile';
 import useProjectFile from './useProjectFile';
 
@@ -33,6 +34,12 @@ export default function FileActions() {
           <Button size="sm" className="ml-auto h-7" onClick={() => void project.grant()}>
             {pages.project.grant(project.name)}
           </Button>
+        ) : project.status == 'conflict' ? (
+          <ConflictDialog
+            fileName={project.name}
+            onUseFile={() => void project.takeFile()}
+            onUseEditor={() => void project.keepEditor()}
+          />
         ) : (
           <span className="ml-auto truncate text-xs text-muted-foreground" role="status">
             {project.status == 'saving' ? pages.project.saving : pages.project.saved(project.name)}

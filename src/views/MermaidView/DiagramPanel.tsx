@@ -1,22 +1,19 @@
 'use client';
 
-import { ReactNode, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from 'src/components/shadcn/button';
 import usePanZoom from 'src/hooks/usePanZoom';
 import { useMessages } from 'src/i18n/client';
 import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
 import { svgSize } from 'src/services/mermaid/export';
-import { groupsOf } from 'src/services/mermaid/flowchart.groups';
 import { isTransparent } from 'src/services/mermaid/flowchart.style';
-import { serializeFlowchart } from 'src/services/mermaid/flowchart.serialize';
-import { useMermaidStore } from 'src/states/mermaid.state';
 import { TFlowParseResult } from 'src/types/mermaid.type';
-import DiagramHeader from './DiagramHeader';
 import DragOverlay from './DragOverlay';
 import InlineLabel from './InlineLabel';
 import ManyBar from './ManyBar';
 import SelectionBar from './SelectionBar';
 import ShapePalette, { SHAPE_DRAG_TYPE } from './ShapePalette';
+import ZoomControls from './ZoomControls';
 import useAnnotatedSvg from './useAnnotatedSvg';
 import useDiagramCommands from './useDiagramCommands';
 import useInlineEdit from './useInlineEdit';
@@ -33,14 +30,10 @@ type TProps = {
   /** Whether `svg` draws the current code. Editing waits until it does. */
   isCurrent: boolean;
   error: string | null;
-  actions: ReactNode;
 };
 
-export default function DiagramPanel({ code, parsed, svg, isCurrent, error, actions }: TProps) {
+export default function DiagramPanel({ code, parsed, svg, isCurrent, error }: TProps) {
   const text = useMessages(mermaidMessages);
-  const setCode = useMermaidStore((state) => state.fn.setCode);
-  const groupAreas = useMermaidStore((state) => state.groupAreas);
-  const setGroupAreas = useMermaidStore((state) => state.fn.setGroupAreas);
   const chart = parsed.ok ? parsed.chart : null;
   const editing = useDiagramEditing(chart);
   const { selection } = editing;
@@ -69,19 +62,6 @@ export default function DiagramPanel({ code, parsed, svg, isCurrent, error, acti
       aria-label={text.diagram.title}
       className="flex h-[75dvh] min-h-0 min-w-0 flex-col overflow-hidden rounded-md border bg-card lg:h-auto"
     >
-      <DiagramHeader
-        direction={chart?.direction}
-        scale={view.scale}
-        onDirection={(direction) => chart && setCode(serializeFlowchart({ ...chart, direction }))}
-        onZoomIn={() => zoomAt(ZOOM_STEP)}
-        onZoomOut={() => zoomAt(1 / ZOOM_STEP)}
-        onFit={fit}
-        groupAreas={chart && groupsOf(chart).length > 0 ? groupAreas : undefined}
-        onGroupAreas={setGroupAreas}
-      >
-        {actions}
-      </DiagramHeader>
-
       {error && (
         <div role="alert" className="max-h-32 overflow-auto border-b bg-destructive/10 px-3 py-2">
           <p className="text-sm font-medium text-destructive">{text.diagram.error}</p>
@@ -131,6 +111,12 @@ export default function DiagramPanel({ code, parsed, svg, isCurrent, error, acti
               style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}
             />
           </div>
+          <ZoomControls
+            scale={view.scale}
+            onZoomIn={() => zoomAt(ZOOM_STEP)}
+            onZoomOut={() => zoomAt(1 / ZOOM_STEP)}
+            onFit={fit}
+          />
           {!svg && !error && (
             <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
               {text.diagram.loading}

@@ -71,6 +71,16 @@ export async function writeProject(handle: TFileHandle, content: string) {
   await writable.close();
 }
 
+/**
+ * What to do when the file may have been changed elsewhere, such as by the editor on another site:
+ * each keeps its own copy of the pages. `written` is what this editor last read or wrote, if known.
+ */
+export function syncStep(file: string, written: string | null, editor: string) {
+  if (file === written || file === editor) return 'none';
+  // Nothing was edited here since, so the file is simply newer.
+  return editor === written ? 'load' : 'conflict';
+}
+
 export const hasProjectAccess = async (handle: TFileHandle) =>
   (await handle.queryPermission(READ_WRITE)) == 'granted';
 
@@ -81,6 +91,7 @@ export const requestProjectAccess = async (handle: TFileHandle) =>
 const DB_NAME = 'experiment.mermaid';
 const STORE = 'handles';
 const KEY = 'project';
+const WRITTEN_KEY = 'written';
 
 function database() {
   return new Promise<IDBDatabase>((resolve, reject) => {
@@ -112,3 +123,19 @@ export const rememberProject = (handle: TFileHandle) =>
 
 export const recallProject = async () =>
   ((await withStore('readonly', (store) => store.get(KEY))) as TFileHandle | undefined) ?? null;
+
+// So is what the editor last wrote, which tells its own writing from changes made elsewhere.
+export const rememberWritten = (content: string) =>
+  withStore('readwrite', (store) => store.put(content, WRITTEN_KEY));
+
+export const recallWritten = async () =>
+  ((await withStore('readonly', (store) => store.get(WRITTEN_KEY))) as string | undefined) ?? null;
+
+/** Content of the file, or null when it cannot be read, such as after it was moved. */
+export async function readProject(handle: TFileHandle) {
+  try {
+    return await (await handle.getFile()).text();
+  } catch {
+    return null;
+  }
+}

@@ -13,5 +13,6 @@ export function pagesOf(
   return tabs.map((tab) => ({
     name: tab.name ?? text.firstName,
     code: tab.code === null ? text.blank : withGroups(tab.code, text.member),
+    docs: tab.docs,
   }));
 }

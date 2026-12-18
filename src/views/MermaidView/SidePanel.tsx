@@ -1,0 +1,36 @@
+'use client';
+
+import dynamic from 'next/dynamic';
+import { TabsContent } from 'src/components/shadcn/tabs';
+import { useMermaidStore } from 'src/states/mermaid.state';
+import { TMermaidTab } from 'src/types/mermaid.type';
+import CodePanel from './CodePanel';
+import DocsLoading from './docs/DocsLoading';
+
+// The editor is large and not every visit writes docs: it is downloaded when first shown.
+const DocsPanel = dynamic(() => import('./docs/DocsPanel'), { ssr: false, loading: DocsLoading });
+
+type TProps = {
+  tab: TMermaidTab;
+  code: string;
+  status: 'checking' | 'valid' | 'invalid';
+  errorLine: number | null;
+};
+
+const CONTENT = 'flex min-h-0 flex-col';
+
+/** The panel next to the diagram: its code, or the docs written about it. See `MermaidHeader`. */
+export default function SidePanel({ tab, code, status, errorLine }: TProps) {
+  const setDocs = useMermaidStore((state) => state.fn.setDocs);
+
+  return (
+    <section className="flex h-80 min-h-0 min-w-0 flex-col overflow-hidden rounded-md border bg-card lg:h-auto">
+      <TabsContent value="code" className={CONTENT}>
+        <CodePanel code={code} status={status} errorLine={errorLine} />
+      </TabsContent>
+      <TabsContent value="docs" className={CONTENT}>
+        <DocsPanel docs={tab.docs ?? ''} onChange={(docs) => setDocs(tab.id, docs)} />
+      </TabsContent>
+    </section>
+  );
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import { KeyboardEvent, ReactNode, useRef, useState } from 'react';
+import { KeyboardEvent, useRef, useState } from 'react';
 import { Button } from 'src/components/shadcn/button';
 import usePanZoom from 'src/hooks/usePanZoom';
 import { useMessages } from 'src/i18n/client';
@@ -18,7 +18,7 @@ import {
 } from 'src/services/mermaid/sequence.edit';
 import { columnSlotAt } from 'src/services/mermaid/sequence-dom';
 import { TSeqKind, TSeqParseResult } from 'src/types/mermaid.type';
-import DiagramHeader from '../DiagramHeader';
+import ZoomControls from '../ZoomControls';
 import SequenceBar from './SequenceBar';
 import SequenceInline, { TSeqInlineEdit } from './SequenceInline';
 import SequencePalette, { SEQ_DRAG_TYPE } from './SequencePalette';
@@ -36,11 +36,10 @@ type TProps = {
   /** Whether `svg` draws the current code. Editing waits until it does. */
   isCurrent: boolean;
   error: string | null;
-  actions: ReactNode;
 };
 
 /** The drawing of a sequence diagram, with tools to change it without writing code. */
-export default function SequencePanel({ parsed, svg, isCurrent, error, actions }: TProps) {
+export default function SequencePanel({ parsed, svg, isCurrent, error }: TProps) {
   const text = useMessages(mermaidMessages);
   const { sequence: words } = text;
   const sequence = parsed.ok ? parsed.sequence : null;
@@ -163,17 +162,6 @@ export default function SequencePanel({ parsed, svg, isCurrent, error, actions }
       aria-label={text.diagram.title}
       className="flex h-[75dvh] min-h-0 min-w-0 flex-col overflow-hidden rounded-md border bg-card lg:h-auto"
     >
-      <DiagramHeader
-        scale={view.scale}
-        onDirection={() => {}}
-        onZoomIn={() => zoomAt(ZOOM_STEP)}
-        onZoomOut={() => zoomAt(1 / ZOOM_STEP)}
-        onFit={fit}
-        onGroupAreas={() => {}}
-      >
-        {actions}
-      </DiagramHeader>
-
       {error && (
         <div role="alert" className="max-h-32 overflow-auto border-b bg-destructive/10 px-3 py-2">
           <p className="text-sm font-medium text-destructive">{text.diagram.error}</p>
@@ -239,6 +227,12 @@ export default function SequencePanel({ parsed, svg, isCurrent, error, actions }
               style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}
             />
           </div>
+          <ZoomControls
+            scale={view.scale}
+            onZoomIn={() => zoomAt(ZOOM_STEP)}
+            onZoomOut={() => zoomAt(1 / ZOOM_STEP)}
+            onFit={fit}
+          />
           {!svg && !error && (
             <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
               {text.diagram.loading}

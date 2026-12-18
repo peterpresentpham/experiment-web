@@ -51,3 +51,19 @@ export function renderMermaid(
   queue = task.catch(() => {});
   return task;
 }
+
+/** Draws code the way other viewers do, without this page's look, to measure the result. */
+export function drawPlain(code: string, layout: 'dagre' | 'elk') {
+  const task = queue.then(async () => {
+    const { default: mermaid } = await import('mermaid');
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      suppressErrorRendering: true,
+      layout,
+    });
+    return (await mermaid.render(`mermaid-studio-${++renderCount}`, code)).svg;
+  });
+  queue = task.catch(() => {});
+  return task;
+}

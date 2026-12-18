@@ -9,6 +9,7 @@ const TYPING_PAUSE_MS = 800;
 
 type TCode = TMermaidTab['code'];
 type THistory = { past: TCode[]; future: TCode[] };
+export type TSidePanel = 'code' | 'docs';
 type TNewTab = Omit<TMermaidTab, 'id'>;
 
 type TMermaidStateType = {
@@ -19,11 +20,17 @@ type TMermaidStateType = {
   typedAt: number;
   /** Width of the code panel in pixels, on wide screens; `null` is the default. */
   codeWidth: number | null;
+  /** What the panel next to the diagram shows. */
+  sidePanel: TSidePanel;
+  /** Counts the times all pages were replaced, as their ids then start over. */
+  revision: number;
   /** Groups are drawn as areas around their members, or else as they are written: nodes. */
   groupAreas: boolean;
   fn: {
     /** `setCode`, `undo` and `redo` act on the open tab. */
     setCode: (code: TCode, source?: 'typing' | 'action') => void;
+    /** Docs keep no history here: their editor has its own undo. */
+    setDocs: (id: string, docs: string) => void;
     undo: () => void;
     redo: () => void;
     /** Adds tabs at the end, or next to the open one, and opens the first of them. */
@@ -35,6 +42,7 @@ type TMermaidStateType = {
     moveTab: (id: string, index: number) => void;
     removeTab: (id: string) => void;
     setCodeWidth: (width: number | null) => void;
+    setSidePanel: (panel: TSidePanel) => void;
     setGroupAreas: (isOn: boolean) => void;
   };
 };
@@ -49,7 +57,8 @@ function nextId(tabs: TMermaidTab[]) {
 }
 
 /** The untouched blank page is all there is, so opening a file can take its place. */
-export const isUntouched = (tabs: TMermaidTab[]) => tabs.length === 1 && tabs[0].code === null;
+export const isUntouched = (tabs: TMermaidTab[]) =>
+  tabs.length === 1 && tabs[0].code === null && !tabs[0].docs;
 
 export const useMermaidStore = create<
   TMermaidStateType,
@@ -62,6 +71,8 @@ export const useMermaidStore = create<
       history: {},
       typedAt: 0,
       codeWidth: null,
+      sidePanel: 'code',
+      revision: 0,
       groupAreas: true,
       fn: {
         setCode: (code, source = 'action') => {
@@ -75,6 +86,14 @@ export const useMermaidStore = create<
             history.future = [];
             state.typedAt = source == 'typing' ? now : 0;
             tab.code = code;
+          });
+        },
+        setDocs: (id, docs) => {
+          set((state) => {
+            const tab = state.tabs.find((item) => item.id === id);
+            if (!tab) return;
+            if (docs.trim()) tab.docs = docs;
+            else delete tab.docs;
           });
         },
         undo: () => {
@@ -113,6 +132,7 @@ export const useMermaidStore = create<
             if (tabs.length === 0) return;
             state.tabs = tabs.map((tab, index) => ({ ...tab, id: `${index + 1}` }));
             state.activeId = '1';
+            state.revision++;
             state.history = {};
             state.typedAt = 0;
           });
@@ -158,6 +178,11 @@ export const useMermaidStore = create<
             state.codeWidth = width;
           });
         },
+        setSidePanel: (panel) => {
+          set((state) => {
+            state.sidePanel = panel;
+          });
+        },
         setGroupAreas: (isOn) => {
           set((state) => {
             state.groupAreas = isOn;
@@ -178,10 +203,11 @@ export const useMermaidStore = create<
         return { tabs: [{ ...FIRST_TAB, code }], activeId: FIRST_TAB.id, codeWidth };
       },
       // The undo history is not saved: it starts over on each visit.
-      partialize: ({ tabs, activeId, codeWidth, groupAreas }) => ({
+      partialize: ({ tabs, activeId, codeWidth, sidePanel, groupAreas }) => ({
         tabs,
         activeId,
         codeWidth,
+        sidePanel,
         groupAreas,
       }),
     }

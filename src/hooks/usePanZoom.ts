@@ -11,6 +11,27 @@ type TSize = { width: number; height: number };
 
 const clamp = (scale: number) => Math.min(Math.max(scale, MIN_SCALE), MAX_SCALE);
 
+/** The element under the pointer, inside `root`, that has more to show in the wheel's direction. */
+function scrollerAt({ target, deltaX, deltaY }: WheelEvent, root: HTMLElement) {
+  const isVertical = Math.abs(deltaY) >= Math.abs(deltaX);
+  let next = target as Element | null;
+  while (next && next !== root) {
+    const element: Element = next;
+    next = element.parentElement;
+    const hidden = isVertical
+      ? element.scrollHeight - element.clientHeight
+      : element.scrollWidth - element.clientWidth;
+    if (hidden <= 0) continue;
+    const { overflowX, overflowY } = getComputedStyle(element);
+    if (!/auto|scroll/.test(isVertical ? overflowY : overflowX)) continue;
+    const position = isVertical ? element.scrollTop : element.scrollLeft;
+    // Positions can be fractions of a pixel on zoomed pages.
+    const isAtEnd = (isVertical ? deltaY : deltaX) > 0 ? position >= hidden - 1 : position <= 0;
+    return { isAtEnd };
+  }
+  return null;
+}
+
 /**
  * Pan and zoom of one drawing. It follows the drawing's size ("fit") until the user moves it
  * themselves, so a growing diagram stays in view without jumping around under a zoomed-in user.
@@ -91,11 +112,17 @@ export default function usePanZoom(
     if (!element) return;
     const root = document.documentElement;
     function onWheel(event: WheelEvent) {
+      const isZoom = event.ctrlKey || event.metaKey;
+      // Fields and bars float over the drawing. Those with more content than fits scroll it, and at
+      // its end nothing moves: the drawing must not take over halfway through.
+      const scroller = isZoom ? null : scrollerAt(event, element!);
+      if (scroller && !scroller.isAtEnd) return;
       event.preventDefault();
+      if (scroller) return;
       const { view: current, zoomAt: zoom, panTo: pan } = latest.current;
       const box = element!.getBoundingClientRect();
       // A trackpad pinch arrives as a wheel event with `ctrlKey`; plain scrolling pans.
-      if (event.ctrlKey || event.metaKey) {
+      if (isZoom) {
         const factor = Math.exp(-event.deltaY / 200);
         zoom(factor, event.clientX - box.x, event.clientY - box.y);
       } else {

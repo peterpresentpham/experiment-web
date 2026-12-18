@@ -1,6 +1,6 @@
 'use client';
 
-import { Link2, Redo2, Undo2 } from 'lucide-react';
+import { Link2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from 'src/components/shadcn/button';
 import { useMessages } from 'src/i18n/client';
@@ -18,10 +18,9 @@ type TProps = {
   name: string;
 };
 
-export default function MermaidToolbar({ code, name }: TProps) {
+/** Exporting the page and sharing it as a link. */
+export default function ShareActions({ code, name }: TProps) {
   const text = useMessages(mermaidMessages);
-  const fn = useMermaidStore((state) => state.fn);
-  const history = useMermaidStore((state) => state.history[state.activeId]);
   const { save } = useDiagramFile();
 
   async function copyLink() {
@@ -57,31 +56,12 @@ export default function MermaidToolbar({ code, name }: TProps) {
   }
 
   return (
-    <div className="flex items-center gap-1">
-      <Button
-        size="sm"
-        variant="ghost"
-        aria-label={text.actions.undo}
-        title={text.actions.undo}
-        disabled={!history?.past.length}
-        onClick={fn.undo}
-      >
-        <Undo2 />
-      </Button>
-      <Button
-        size="sm"
-        variant="ghost"
-        aria-label={text.actions.redo}
-        title={text.actions.redo}
-        disabled={!history?.future.length}
-        onClick={fn.redo}
-      >
-        <Redo2 />
-      </Button>
+    <>
       <ExportSelect onExport={(format) => void (format === 'md' ? save() : download(format))} />
-      <Button size="sm" className="h-7" onClick={() => void copyLink()}>
-        <Link2 /> {text.actions.share}
+      <Button size="sm" aria-label={text.actions.share} onClick={() => void copyLink()}>
+        <Link2 />
+        <span className="hidden sm:inline">{text.actions.share}</span>
       </Button>
-    </div>
+    </>
   );
 }

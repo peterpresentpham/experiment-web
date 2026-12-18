@@ -39,6 +39,7 @@ export type TMermaidMessages = {
     groups: { title: string; items: [keys: string, action: string][] }[];
   };
   pages: {
+    tidying: string;
     label: string;
     name: (index: number) => string;
     add: string;
@@ -60,15 +61,54 @@ export type TMermaidMessages = {
       saved: (name: string) => string;
       saving: string;
       grant: (name: string) => string;
+      reloaded: (name: string) => string;
       failed: string;
       replaceWork: string;
       rewriteNote: string;
+      conflict: {
+        status: string;
+        title: (name: string) => string;
+        text: string;
+        useFile: string;
+        useEditor: string;
+        later: string;
+      };
       fileType: string;
     };
   };
   exportFailed: string;
+  sidePanel: { label: string; code: string; docs: string };
+  docs: {
+    editor: string;
+    placeholder: string;
+    loading: string;
+    toolbar: string;
+    style: string;
+    text: string;
+    heading: (level: number) => string;
+    bold: string;
+    italic: string;
+    strike: string;
+    code: string;
+    bullet: string;
+    ordered: string;
+    task: string;
+    quote: string;
+    codeBlock: string;
+    link: string;
+    linkAddress: string;
+    linkApply: string;
+    linkRemove: string;
+    linkOpen: string;
+    table: string;
+    addRow: string;
+    addColumn: string;
+    removeRow: string;
+    removeColumn: string;
+    removeTable: string;
+    raw: string;
+  };
   editor: {
-    title: string;
     label: string;
     copy: string;
     copied: string;
@@ -92,6 +132,7 @@ export type TMermaidMessages = {
     title: string;
     loading: string;
     error: string;
+    zoom: string;
     zoomIn: string;
     zoomOut: string;
     fit: string;

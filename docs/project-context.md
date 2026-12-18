@@ -12,13 +12,14 @@ Routes live in `src/app/[lang]/`; `src/proxy.ts` adds the locale, so `/caro` ser
 
 ## Domains
 
-Independent features, each under `src/app/[lang]/(dashboard)/`:
+Independent features, each under `src/app/[lang]/(dashboard)/`, except mermaid: it has its own layout
+in `src/app/[lang]/(mermaid)/`, without the site navigation:
 
 - **caro**: board game with machine play, online play and the hell-level engine
 - **pikachu**: tile-matching game
 - **snake**: the snake game
 - **blocks**: the falling blocks game
-- **mermaid**: Mermaid diagram editor, flowcharts editable on the rendered diagram, several pages saved to one Markdown file, no account or server
+- **mermaid**: Mermaid diagram editor, flowcharts editable on the rendered diagram, several pages, each with formatted docs (Tiptap), saved to one Markdown file, no account or server
 - **blog**: master thesis web book, `@peter-present/format-number` docs, Rubik guide
 - **process**: process/state machine simulator
 

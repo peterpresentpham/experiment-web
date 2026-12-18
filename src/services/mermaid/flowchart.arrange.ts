@@ -65,7 +65,7 @@ export function arrangeFrame(chart: TFlowchart, frame: string, arrangement: TArr
   return updateFrame(chained, frame, { direction: directionFor(chained, frame, arrangement) });
 }
 
-function reorderLinkStyle(directive: string, position: Map<number, number>) {
+export function reorderLinkStyle(directive: string, position: Map<number, number>) {
   return directive.replace(/^(linkStyle\s+)([\d,\s]+?)(\s+\S.*)$/, (_, keyword, list, rest) => {
     const indexes = (list as string).split(',').map(Number);
     return keyword + indexes.map((index) => position.get(index) ?? index).join(',') + rest;

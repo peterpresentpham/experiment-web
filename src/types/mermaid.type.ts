@@ -72,6 +72,8 @@ export type TMermaidTab = {
   name: string | null;
   /** `null` is a page nobody has touched: a blank flowchart. */
   code: string | null;
+  /** Markdown written about the diagram; missing when there is none. */
+  docs?: string;
 };
 
 export type TSeqKind = 'participant' | 'actor';

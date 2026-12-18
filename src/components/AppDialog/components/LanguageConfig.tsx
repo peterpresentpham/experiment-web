@@ -1,26 +1,15 @@
 'use client';
 
 import { Languages } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useTransition } from 'react';
 import { Button } from 'src/components/shadcn/button';
-import { saveLocale, useLocale, useMessages } from 'src/i18n/client';
-import { LOCALES, TLocale } from 'src/i18n/config';
+import useSwitchLocale from 'src/hooks/useSwitchLocale';
+import { useMessages } from 'src/i18n/client';
+import { LOCALES } from 'src/i18n/config';
 import { commonMessages } from 'src/i18n/messages/common/client';
 
 export default function LanguageConfig() {
-  const locale = useLocale();
-  const router = useRouter();
-  const [isSwitching, startTransition] = useTransition();
+  const { locale, isSwitching, switchTo } = useSwitchLocale();
   const { settings, languageNames } = useMessages(commonMessages);
-
-  function onChange(next: TLocale) {
-    if (next == locale) return;
-    saveLocale(next);
-    // The proxy rewrites the same URL to the other locale once the cookie is set, so a refresh is
-    // enough: the router keeps the page (only the [lang] value changes, not the root layout).
-    startTransition(() => router.refresh());
-  }
 
   return (
     <div className="mt-2 rounded-lg border p-3">
@@ -36,7 +25,7 @@ export default function LanguageConfig() {
             variant={option == locale ? 'default' : 'outline'}
             aria-pressed={option == locale}
             disabled={isSwitching}
-            onClick={() => onChange(option)}
+            onClick={() => switchTo(option)}
           >
             {languageNames[option]}
           </Button>

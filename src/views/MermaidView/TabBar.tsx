@@ -33,12 +33,12 @@ export default function TabBar() {
   function duplicate() {
     const tab = selectActiveTab(useMermaidStore.getState());
     const code = tab.code ?? text.templates.code.blank;
-    fn.addTabs([{ name: text.pages.copyName(nameOf(tab)), code }], 'next');
+    fn.addTabs([{ name: text.pages.copyName(nameOf(tab)), code, docs: tab.docs }], 'next');
   }
 
   function close(tab: TMermaidTab) {
     // Nothing is lost with an untouched or empty page, so it goes without asking.
-    const hasWork = tab.code !== null && tab.code !== text.templates.code.blank;
+    const hasWork = !!tab.docs || (tab.code !== null && tab.code !== text.templates.code.blank);
     if (hasWork) setRemoving(tab);
     else fn.removeTab(tab.id);
   }

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { fromDocument, toDocument } from 'src/services/mermaid/document';
-import { selectActiveTab, useMermaidStore } from 'src/states/mermaid.state';
+import { isUntouched, selectActiveTab, useMermaidStore } from 'src/states/mermaid.state';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The store takes `localStorage` as it loads, and this environment has none of its own.
@@ -48,6 +48,16 @@ describe('tabs', () => {
     expect(state().history).toEqual({});
   });
 
+  it('keeps docs with their page, apart from the undo of the code', () => {
+    state().fn.setCode('one');
+    state().fn.setDocs('1', 'ghi chú');
+    state().fn.undo();
+    expect(active()).toEqual({ id: '1', name: null, code: null, docs: 'ghi chú' });
+    expect(isUntouched(state().tabs)).toBe(false);
+    state().fn.setDocs('1', ' \n');
+    expect(active()).not.toHaveProperty('docs');
+  });
+
   it('keeps an undo history per tab', () => {
     state().fn.setCode('one');
     state().fn.addTabs([{ name: 'B', code: 'two' }]);
@@ -92,7 +102,7 @@ describe('document file', () => {
       { name: 'notes', code: 'flowchart TD\r\n    a\r\n' },
     ]);
     expect(fromDocument('intro\n\n~~~mermaid\ngantt\n~~~\n', 'doc')).toEqual([
-      { name: 'doc 1', code: 'gantt\n' },
+      { name: 'doc 1', code: 'gantt\n', docs: 'intro' },
     ]);
     expect(fromDocument('  \n', 'empty')).toEqual([]);
   });

@@ -32,7 +32,7 @@ export default async function Rubik3x3({
         configs={[{ label: title, link: '/blog' }, { label: rubik.title }]}
         className="mb-4"
       />
-      <GuideView />
+      <GuideView chapterId="path" />
     </div>
   );
 }

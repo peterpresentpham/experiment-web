@@ -91,50 +91,60 @@ describe('RubikToc', () => {
     {
       id: 'cross',
       title: 'Cross',
+      href: '/blog/rubik3x3/cross',
       sections: [
         { id: 'cross-direct', title: 'Straight to the bottom' },
         { id: 'cross-inspection', title: 'Inspection' },
       ],
     },
-    { id: 'f2l', title: 'F2L', sections: [{ id: 'f2l-corners', title: 'Corners' }] },
+    {
+      id: 'f2l',
+      title: 'F2L',
+      href: '/blog/rubik3x3/first-two-layers',
+      sections: [{ id: 'f2l-corners', title: 'Corners' }],
+    },
   ];
 
   function renderToc() {
-    const ids = [chapters[0], ...chapters[0].sections, chapters[1], ...chapters[1].sections].map(
-      (entry) => entry.id
-    );
     // jsdom has no layout: put each heading 1000px below the previous one, the first at the top.
-    ids.forEach((id, index) => {
+    [chapters[0], ...chapters[0].sections].forEach(({ id }, index) => {
       const heading = document.createElement('h2');
       heading.id = id;
       heading.getBoundingClientRect = () => ({ top: index * 1000 }) as DOMRect;
       document.body.append(heading);
     });
-    return render(<RubikToc chapters={chapters} labels={{ contents: 'Contents', open: 'Open' }} />);
+    return render(
+      <RubikToc
+        chapters={chapters}
+        currentId="cross"
+        labels={{ contents: 'Contents', open: 'Open' }}
+        links={[]}
+      />
+    );
   }
 
   afterEach(() => {
+    // Unmount first: the open drawer lives in a portal under <body>.
+    cleanup();
     document.body.innerHTML = '';
   });
 
-  it('links every chapter and opens the sections of the current one only', () => {
+  it('links chapter pages from a drawer and lists the sections of this page only', () => {
     renderToc();
-    // The first chapter is current while nothing has scrolled.
-    expect(screen.getAllByRole('link', { name: 'Cross' }).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole('link', { name: 'Inspection' }).length).toBeGreaterThan(0);
-    expect(screen.queryAllByRole('link', { name: 'Corners' })).toHaveLength(0);
-    const link = screen.getAllByRole('link', { name: 'F2L' })[0];
-    expect(link.getAttribute('href')).toBe('#f2l');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+    const other = screen.getByRole('link', { name: 'F2L' });
+    expect(other.getAttribute('href')).toBe('/blog/rubik3x3/first-two-layers');
+    expect(screen.getByRole('link', { name: 'Inspection' }).getAttribute('href')).toBe(
+      '#cross-inspection'
+    );
+    expect(screen.queryByRole('link', { name: 'Corners' })).toBeNull();
   });
 
-  it('opens the phone list from the bar and closes it after a click', () => {
+  it('closes the drawer after a section is picked', () => {
     renderToc();
-    const bar = screen.getByRole('button', { name: 'Open' });
-    expect(bar.getAttribute('aria-expanded')).toBe('false');
-    fireEvent.click(bar);
-    expect(bar.getAttribute('aria-expanded')).toBe('true');
-    const phoneLinks = screen.getAllByRole('link', { name: 'F2L' });
-    fireEvent.click(phoneLinks[0]);
-    expect(bar.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Inspection' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

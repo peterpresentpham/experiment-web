@@ -7,6 +7,8 @@ export const rubikBookMessages = defineMessages<{
   contents: string;
   contentsOpen: string;
   lookup: string;
+  previous: string;
+  next: string;
   levels: Record<TRubikLevel, { label: string; hint: string }>;
   /** Chapter id -> title. */
   chapters: Record<string, string>;
@@ -18,6 +20,8 @@ export const rubikBookMessages = defineMessages<{
     contents: 'Contents',
     contentsOpen: 'Show the contents',
     lookup: 'Look up an algorithm',
+    previous: 'Previous',
+    next: 'Next',
     levels: {
       beginner: { label: 'Beginner', hint: 'LBL · 7 steps · ~7 algorithms' },
       intermediate: { label: 'Intermediate', hint: 'CFOP 4-look · 17 algorithms' },
@@ -78,6 +82,8 @@ export const rubikBookMessages = defineMessages<{
     contents: 'Mục lục',
     contentsOpen: 'Mở mục lục',
     lookup: 'Tra cứu công thức',
+    previous: 'Trang trước',
+    next: 'Trang sau',
     levels: {
       beginner: { label: 'Người mới', hint: 'LBL · 7 bước · ~7 công thức' },
       intermediate: { label: 'Trung cấp', hint: 'CFOP 4-look · 17 công thức' },

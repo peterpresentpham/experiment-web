@@ -5,7 +5,7 @@ import { RUBIK_GUIDE } from 'src/configs/rubikGuide.config';
 import { rubikBookMessages } from 'src/i18n/messages/rubikBook';
 import { getLocale } from 'src/i18n/server';
 import { buildToc } from 'src/services/rubik/book.utils';
-import { H2, H3 } from '../parts';
+import { H3 } from '../parts';
 
 /** The book with titles in the current language. Cached so every heading shares one build. */
 export const getBookToc = cache(async () => {
@@ -25,7 +25,13 @@ export async function LevelBadge({ level }: { level: TRubikLevel }) {
 /** Chapter title, taken from the same table as the contents list. */
 export async function ChapterHeading({ id }: { id: string }) {
   const chapter = (await getBookToc()).find((entry) => entry.id === id);
-  return <H2 id={id}>{chapter?.title ?? id}</H2>;
+  // The index page already has the book title as its `h1`.
+  const Heading = id === 'path' ? 'h2' : 'h1';
+  return (
+    <Heading id={id} className="scroll-mt-32 border-b pb-2 text-2xl font-bold sm:text-3xl">
+      {chapter?.title ?? id}
+    </Heading>
+  );
 }
 
 /** Section title with its level badge, taken from the same table as the contents list. */

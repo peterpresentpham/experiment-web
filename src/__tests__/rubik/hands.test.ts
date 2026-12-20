@@ -1,55 +1,51 @@
 import { HOME_GRIP, MOVE_TRICKS, TRIGGERS } from 'src/configs/rubikHands.config';
-import { applyAlg, moveVelocity, Vec } from 'src/lib/cube/cube';
-import { fingerMarkGeometry, TFingerMark } from 'src/lib/cube/render';
+import { applyAlg, isMovedBy, movePath, Vec } from 'src/lib/cube/cube';
 import { describe, expect, it } from 'vitest';
 
-/** Where the sticker under a mark ends up after the move, as a sticker centre. */
-function stickerCentreAfter(mark: TFingerMark, move: string): Vec {
-  const [moved] = applyAlg(
-    [{ pos: mark.pos, normal: mark.normal, color: 'U', home: mark.pos }],
-    move
-  );
-  return moved.pos.map((c, i) => c + moved.normal[i] * 0.5) as Vec;
-}
+const trick = (move: string) => MOVE_TRICKS.find((t) => t.move === move)!;
+const pushers = (move: string) => trick(move).panel.fingers.filter((f) => f.push);
 
 describe('finger trick diagrams', () => {
-  it('computes the direction a point moves in', () => {
-    // R lifts the front of the right face; U sends the front-right corner to the left.
-    expect(moveVelocity('R', [1.5, 0, 1])[1]).toBeGreaterThan(0);
-    expect(moveVelocity('U', [1, 1.5, 1])[0]).toBeLessThan(0);
-    expect(moveVelocity("U'", [1, 1.5, 1])[0]).toBeGreaterThan(0);
+  it('draws turn arrows that end where the move takes the spot', () => {
+    for (const move of ['R', "R'", 'U', "U'", 'F', "F'", 'D', "D'", 'L', "L'"]) {
+      const point: Vec = [1, 1, 1];
+      const [sticker] = applyAlg(
+        [{ pos: point, normal: [0, 1, 0], color: 'U', home: point }],
+        move
+      );
+      if (!isMovedBy(move, point)) continue;
+      movePath(move, point, 90)
+        .at(-1)!
+        .forEach((c, i) => expect(c, move).toBeCloseTo(sticker.pos[i]));
+    }
   });
 
-  it('draws every arrow the way the sticker really moves', () => {
-    for (const trick of MOVE_TRICKS) {
-      for (const mark of trick.marks) {
-        const { center, tip } = fingerMarkGeometry(mark);
-        expect(tip, trick.move).toBeDefined();
-        const after = stickerCentreAfter(mark, mark.move!);
-        const arrow = tip!.map((c, i) => c - center[i]);
-        const travel = after.map((c, i) => c - center[i]);
-        const agreement = arrow.reduce((sum, c, i) => sum + c * travel[i], 0);
-        expect(agreement, `${trick.move} at ${mark.pos}`).toBeGreaterThan(0);
+  it('only pushes pieces of the layer being turned', () => {
+    for (const { move, panel } of MOVE_TRICKS) {
+      for (const finger of panel.fingers.filter((f) => f.push)) {
+        const piece = finger.at.map((c) => Math.max(-1, Math.min(1, Math.round(c)))) as Vec;
+        expect(isMovedBy(move.replace('2', ''), piece), `${move} ${finger.finger}`).toBe(true);
       }
     }
   });
 
-  it('puts every mark on a face the camera can see', () => {
-    const all = [
-      ...MOVE_TRICKS.map((trick) => ({ view: trick.view, marks: trick.marks })),
-      ...HOME_GRIP,
-    ];
-    for (const { view, marks } of all) {
-      for (const mark of marks) {
-        expect(fingerMarkGeometry(mark, view).visible, `${mark.pos} / ${view}`).toBe(true);
+  it('uses the left ring finger for D and the right one for D’', () => {
+    expect(pushers('D')).toMatchObject([{ hand: 'left', finger: 'ring' }]);
+    expect(pushers("D'")).toMatchObject([{ hand: 'right', finger: 'ring' }]);
+  });
+
+  it('keeps both thumbs in front and the other fingers behind in the home grip', () => {
+    for (const { fingers } of Object.values(HOME_GRIP)) {
+      for (const { finger, at } of fingers) {
+        expect(at[2]).toBe(finger === 'thumb' ? 1.5 : -1.5);
       }
     }
   });
 
   it('has a card for every move used in a trigger', () => {
-    const moves = new Set(MOVE_TRICKS.map((trick) => trick.move));
-    for (const trigger of TRIGGERS) {
-      for (const move of trigger.moves) expect(moves.has(move), move).toBe(true);
+    const moves = new Set(MOVE_TRICKS.map((t) => t.move));
+    for (const { moves: used } of TRIGGERS) {
+      for (const move of used) expect(moves.has(move), move).toBe(true);
     }
   });
 });

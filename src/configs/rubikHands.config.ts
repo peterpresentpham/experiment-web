@@ -1,8 +1,16 @@
+import type { TFingerPose, TViewFace } from 'src/components/rubik/HandView';
 import type { TLocalized } from 'src/i18n/define';
-import type { TFingerMark } from 'src/lib/cube/render';
 
 /** Pages the finger-trick chapter is based on. */
 export const HAND_SOURCES = {
+  cubelelo: {
+    name: 'Cubelelo',
+    url: 'https://www.cubelelo.com/blogs/cubing/finger-tricks-for-faster-solves-pro-techniques-to-learn',
+  },
+  speedcubeshop: {
+    name: 'SpeedCubeShop',
+    url: 'https://speedcubeshop.com/a/blog/sub-1-minute-on-3x3',
+  },
   ruwix: { name: 'Ruwix', url: 'https://ruwix.com/the-rubiks-cube/fingertricks/' },
   zeroplay: { name: 'zeroplay', url: 'https://zeroplay.io/docs/rubik/tutorials/finger-tricks' },
   learnCube: {
@@ -17,245 +25,221 @@ export const HAND_SOURCES = {
 
 export type THandSource = keyof typeof HAND_SOURCES;
 
-/** One way a source says to do a move. */
-export type TTechnique = { sources: Array<THandSource>; text: TLocalized<string> };
+export type TPanel = { view: TViewFace; fingers: Array<TFingerPose> };
 
-/**
- * How to do one move. `marks` say where the finger rests (as the first technique describes it);
- * the arrow drawn from each mark is computed from the move itself, so it always shows the real
- * direction, even where a source's wording disagrees. `view` turns the camera for left-hand
- * moves so the left face is visible.
- */
+/** How to do one move: the main way (drawn) and what the sources say. */
 export type TMoveTrick = {
   move: string;
-  view?: string;
-  marks: Array<TFingerMark>;
-  techniques: Array<TTechnique>;
+  panel: TPanel;
+  how: TLocalized<string>;
+  other?: TLocalized<string>;
+  sources: Array<THandSource>;
 };
 
-const LEFT_VIEW = "y'";
+// Fingers that hold the cube still while another one works (side views).
+const RIGHT_THUMB: TFingerPose = { hand: 'right', finger: 'thumb', at: [1, 0, 1.5], from: 'left' };
+const LEFT_THUMB: TFingerPose = { hand: 'left', finger: 'thumb', at: [-1, 0, 1.5], from: 'left' };
+
+/** The wrist turns: the thumb and the three back fingers of that hand move together. */
+function wristPanel(hand: 'right' | 'left'): TPanel {
+  const x = hand === 'right' ? 1 : -1;
+  const [frontSide, backSide] =
+    hand === 'right' ? (['left', 'right'] as const) : (['right', 'left'] as const);
+  return {
+    view: hand,
+    fingers: [
+      { hand, finger: 'thumb', at: [x, 0, 1.5], from: frontSide, push: true },
+      { hand, finger: 'index', at: [x, 1, -1.5], from: backSide, moves: true },
+      { hand, finger: 'middle', at: [x, 0, -1.5], from: backSide, push: true },
+      { hand, finger: 'ring', at: [x, -1, -1.5], from: backSide, moves: true },
+    ],
+  };
+}
+
+const topThumbs: Array<TFingerPose> = [
+  { hand: 'left', finger: 'thumb', at: [-0.9, 1, 1.5], from: 'bottom' },
+  { hand: 'right', finger: 'thumb', at: [0.9, 1, 1.5], from: 'bottom' },
+];
 
 export const MOVE_TRICKS: Array<TMoveTrick> = [
   {
     move: 'R',
-    marks: [{ pos: [1, 0, 1], normal: [1, 0, 0], hand: 'right', finger: 'wrist', move: 'R' }],
-    techniques: [
-      {
-        sources: ['ruwix', 'learnCube'],
-        text: {
-          en: 'Turn the right wrist. Ruwix: thumb on the bottom edge of the right face, the first three fingers on its three top pieces; the left hand holds the rest.',
-          vi: 'Xoay cổ tay phải. Ruwix: ngón cái ở mép dưới mặt phải, 3 ngón đầu đặt lên 3 mảnh trên cùng của mặt đó; tay trái giữ phần còn lại.',
-        },
-      },
-      {
-        sources: ['cubeskills'],
-        text: {
-          en: 'Only a subtle tilt of the right hand, no big arm movement.',
-          vi: 'Chỉ nghiêng nhẹ tay phải, không vung cả cánh tay.',
-        },
-      },
-      {
-        sources: ['zeroplay'],
-        text: {
-          en: 'Flick with the right index finger, starting on the back-right edge of the right face.',
-          vi: 'Búng bằng ngón trỏ phải, bắt đầu từ mép sau-phải của mặt phải.',
-        },
-      },
-    ],
+    panel: wristPanel('right'),
+    how: {
+      en: 'Turn your right wrist so the thumb goes from the front face up to the top. The left hand holds the other two layers still.',
+      vi: 'Xoay cổ tay phải để ngón cái đi từ mặt trước lên mặt trên. Tay trái giữ yên hai lớp còn lại.',
+    },
+    sources: ['speedcubeshop', 'cubelelo', 'learnCube'],
   },
   {
     move: "R'",
-    marks: [{ pos: [1, 0, 1], normal: [1, 0, 0], hand: 'right', finger: 'wrist', move: "R'" }],
-    techniques: [
-      {
-        sources: ['ruwix', 'learnCube'],
-        text: {
-          en: 'Turn the right wrist down. Ruwix: thumb on the front face, the three fingers on the back.',
-          vi: 'Xoay cổ tay phải xuống. Ruwix: ngón cái ở mặt trước, 3 ngón ở mặt sau.',
-        },
-      },
-      {
-        sources: ['zeroplay'],
-        text: {
-          en: 'Right thumb pushes the front-right edge down; or the right ring finger hooks the right edge.',
-          vi: 'Ngón cái phải đẩy mép trước-phải xuống; hoặc ngón áp út phải móc mép phải.',
-        },
-      },
-    ],
-  },
-  {
-    move: 'U',
-    marks: [{ pos: [1, 1, -1], normal: [0, 1, 0], hand: 'right', finger: 'index', move: 'U' }],
-    techniques: [
-      {
-        sources: ['ruwix'],
-        text: {
-          en: 'Push the top layer with the right index finger. Keep the other fingers off the top layer.',
-          vi: 'Đẩy tầng trên bằng ngón trỏ phải. Các ngón khác không chạm tầng trên.',
-        },
-      },
-      {
-        sources: ['zeroplay', 'learnCube'],
-        text: {
-          en: 'The right index finger starts at the back-right of the top layer.',
-          vi: 'Ngón trỏ phải bắt đầu ở góc sau-phải của tầng trên.',
-        },
-      },
-    ],
-  },
-  {
-    move: "U'",
-    marks: [{ pos: [-1, 1, -1], normal: [0, 1, 0], hand: 'left', finger: 'index', move: "U'" }],
-    techniques: [
-      {
-        sources: ['ruwix', 'zeroplay', 'learnCube'],
-        text: {
-          en: 'Mirror of U: the left index finger, from the back-left of the top layer.',
-          vi: 'Đối xứng của U: ngón trỏ trái, từ góc sau-trái của tầng trên.',
-        },
-      },
-    ],
-  },
-  {
-    move: 'U2',
-    marks: [
-      { pos: [1, 1, -1], normal: [0, 1, 0], hand: 'right', finger: 'index', move: 'U' },
-      { pos: [1, 1, -1], normal: [1, 0, 0], hand: 'right', finger: 'middle', move: 'U' },
-    ],
-    techniques: [
-      {
-        sources: ['learnCube'],
-        text: {
-          en: 'Double flick: right index, then right middle finger, in one quick 1-2.',
-          vi: 'Double flick: trỏ phải rồi giữa phải, liền một nhịp 1-2.',
-        },
-      },
-      {
-        sources: ['zeroplay'],
-        text: {
-          en: 'Two flicks with the right index, or right index then left index.',
-          vi: 'Búng 2 lần bằng trỏ phải, hoặc trỏ phải rồi trỏ trái.',
-        },
-      },
-      {
-        sources: ['cubeskills'],
-        text: {
-          en: "Learn the left-hand version too (U2' double flick with the left hand) so either hand can do it.",
-          vi: "Tập cả bản tay trái (U2' double flick bằng tay trái) để tay nào cũng làm được.",
-        },
-      },
-    ],
-  },
-  {
-    move: 'F',
-    marks: [{ pos: [-1, 1, 1], normal: [0, 0, 1], hand: 'left', finger: 'index', move: 'F' }],
-    techniques: [
-      {
-        sources: ['zeroplay'],
-        text: {
-          en: 'Left index finger from the top-left of the front face; preferred when the right hand is busy. Or the right index from the top-right.',
-          vi: 'Ngón trỏ trái từ góc trên-trái mặt trước; nên dùng khi tay phải đang bận. Hoặc trỏ phải từ góc trên-phải.',
-        },
-      },
-    ],
-  },
-  {
-    move: "F'",
-    marks: [{ pos: [1, -1, 1], normal: [0, 0, 1], hand: 'right', finger: 'thumb', move: "F'" }],
-    techniques: [
-      {
-        sources: ['zeroplay'],
-        text: {
-          en: 'Right thumb pushes the front layer up.',
-          vi: 'Ngón cái phải đẩy mặt trước lên.',
-        },
-      },
-    ],
-  },
-  {
-    move: 'D',
-    marks: [{ pos: [1, -1, -1], normal: [1, 0, 0], hand: 'right', finger: 'ring', move: 'D' }],
-    techniques: [
-      {
-        sources: ['ruwix'],
-        text: {
-          en: 'Hold the top two layers with the thumb and first two fingers, keep the ring and little fingers behind, and push the bottom layer with a ring finger (either hand).',
-          vi: 'Giữ 2 tầng trên bằng ngón cái và 2 ngón đầu, để ngón áp út và út phía sau, rồi đẩy tầng dưới bằng ngón áp út (tay nào cũng được).',
-        },
-      },
-      {
-        sources: ['zeroplay'],
-        text: {
-          en: 'Right ring finger hooks the back-bottom edge.',
-          vi: 'Ngón áp út phải móc mép sau-dưới.',
-        },
-      },
-      {
-        sources: ['learnCube'],
-        text: {
-          en: 'Ring finger pushes the bottom layer; it feels weird at first.',
-          vi: 'Ngón áp út đẩy tầng dưới; lúc đầu sẽ thấy lạ.',
-        },
-      },
-    ],
-  },
-  {
-    move: "D'",
-    view: LEFT_VIEW,
-    marks: [{ pos: [-1, -1, -1], normal: [-1, 0, 0], hand: 'left', finger: 'ring', move: "D'" }],
-    techniques: [
-      {
-        sources: ['zeroplay'],
-        text: { en: 'Mirror of D: the left ring finger.', vi: 'Đối xứng của D: ngón áp út trái.' },
-      },
-    ],
+    panel: wristPanel('right'),
+    how: {
+      en: 'The reverse: turn the right wrist so the thumb goes from the front face down to the bottom. After R then R’ the hand is back in the home grip.',
+      vi: 'Ngược lại: xoay cổ tay phải để ngón cái đi từ mặt trước xuống mặt dưới. Làm R rồi R’ thì tay trở về đúng cách cầm gốc.',
+    },
+    sources: ['speedcubeshop', 'ruwix', 'learnCube'],
   },
   {
     move: 'L',
-    view: LEFT_VIEW,
-    marks: [{ pos: [-1, 0, 1], normal: [-1, 0, 0], hand: 'left', finger: 'wrist', move: 'L' }],
-    techniques: [
-      {
-        sources: ['ruwix'],
-        text: { en: 'Mirror of R with the left wrist.', vi: 'Đối xứng của R bằng cổ tay trái.' },
-      },
-    ],
+    panel: wristPanel('left'),
+    how: {
+      en: 'Left wrist, thumb goes from the front face down to the bottom. Note it is the opposite way to R.',
+      vi: 'Cổ tay trái, ngón cái đi từ mặt trước xuống mặt dưới. Lưu ý chiều ngược với R.',
+    },
+    sources: ['ruwix'],
   },
   {
     move: "L'",
-    view: LEFT_VIEW,
-    marks: [{ pos: [-1, 0, 1], normal: [-1, 0, 0], hand: 'left', finger: 'wrist', move: "L'" }],
-    techniques: [
-      {
-        sources: ['ruwix'],
-        text: { en: "Mirror of R' with the left wrist.", vi: "Đối xứng của R' bằng cổ tay trái." },
-      },
-    ],
+    panel: wristPanel('left'),
+    how: {
+      en: 'Left wrist, thumb goes from the front face up to the top.',
+      vi: 'Cổ tay trái, ngón cái đi từ mặt trước lên mặt trên.',
+    },
+    sources: ['ruwix'],
+  },
+  {
+    move: 'U',
+    panel: {
+      view: 'top',
+      fingers: [
+        ...topThumbs,
+        { hand: 'right', finger: 'index', at: [0.6, 1, -1.5], from: 'right', push: true },
+      ],
+    },
+    how: {
+      en: 'Reach the right index along the back of the top layer and flick it towards your right hand. Only that finger moves.',
+      vi: 'Vươn ngón trỏ phải ra mép sau của lớp trên rồi búng về phía tay phải. Chỉ ngón đó cử động.',
+    },
+    sources: ['speedcubeshop', 'cubelelo', 'ruwix'],
+  },
+  {
+    move: "U'",
+    panel: {
+      view: 'top',
+      fingers: [
+        ...topThumbs,
+        { hand: 'left', finger: 'index', at: [-0.6, 1, -1.5], from: 'left', push: true },
+      ],
+    },
+    how: {
+      en: 'The mirror of U: the left index flicks the back of the top layer towards your left hand.',
+      vi: 'Đối xứng của U: ngón trỏ trái búng mép sau lớp trên về phía tay trái.',
+    },
+    sources: ['speedcubeshop', 'cubelelo', 'ruwix'],
+  },
+  {
+    move: 'U2',
+    panel: {
+      view: 'top',
+      fingers: [
+        ...topThumbs,
+        { hand: 'right', finger: 'index', at: [0.8, 1, -1.5], from: 'right', push: true },
+        { hand: 'right', finger: 'middle', at: [0.1, 1, -2.3], from: 'right', push: true },
+      ],
+    },
+    how: {
+      en: 'Two flicks in one beat: the right index first, then the right middle finger straight after it.',
+      vi: 'Búng hai cái liền một nhịp: ngón trỏ phải trước, ngón giữa phải theo ngay sau.',
+    },
+    other: {
+      en: 'Learn U2’ with the left index and middle fingers too.',
+      vi: 'Tập thêm U2’ bằng ngón trỏ và ngón giữa trái.',
+    },
+    sources: ['speedcubeshop', 'cubelelo', 'learnCube', 'cubeskills'],
+  },
+  {
+    move: 'F',
+    panel: {
+      view: 'front',
+      fingers: [
+        LEFT_THUMB,
+        { hand: 'right', finger: 'index', at: [0.9, 1.5, 1.5], from: 'right', push: true },
+      ],
+    },
+    how: {
+      en: 'Move the right index onto the top of the top-right corner and push down.',
+      vi: 'Đưa ngón trỏ phải lên trên góc trên-phải của mặt trước rồi đẩy xuống.',
+    },
+    other: {
+      en: 'Right after R’ the index is already there, so F costs nothing.',
+      vi: 'Ngay sau R’ ngón trỏ đã nằm sẵn ở đó, nên làm F rất tiện.',
+    },
+    sources: ['speedcubeshop', 'cubelelo', 'zeroplay'],
+  },
+  {
+    move: "F'",
+    panel: {
+      view: 'front',
+      fingers: [
+        LEFT_THUMB,
+        { hand: 'right', finger: 'thumb', at: [0.9, -1.5, 1.5], from: 'right', push: true },
+      ],
+    },
+    how: {
+      en: 'Slide the right thumb down to the bottom-right corner of the front face and push up.',
+      vi: 'Trượt ngón cái phải xuống góc dưới-phải của mặt trước rồi đẩy lên.',
+    },
+    sources: ['speedcubeshop', 'cubelelo', 'zeroplay'],
+  },
+  {
+    move: 'D',
+    panel: {
+      view: 'back',
+      fingers: [
+        { hand: 'right', finger: 'middle', at: [1, 0, -1.5], from: 'left' },
+        { hand: 'left', finger: 'ring', at: [-0.5, -1, -1.5], from: 'right', push: true },
+      ],
+    },
+    how: {
+      en: 'The LEFT ring finger, on the back of the bottom layer, flicks it towards your left hand.',
+      vi: 'Ngón áp út TRÁI đặt ở mặt sau lớp dưới, gạt lớp đó về phía tay trái.',
+    },
+    sources: ['speedcubeshop', 'cubelelo'],
+  },
+  {
+    move: "D'",
+    panel: {
+      view: 'back',
+      fingers: [
+        { hand: 'left', finger: 'middle', at: [-1, 0, -1.5], from: 'right' },
+        { hand: 'right', finger: 'ring', at: [0.5, -1, -1.5], from: 'left', push: true },
+      ],
+    },
+    how: {
+      en: 'The mirror of D: the RIGHT ring finger flicks the bottom layer towards your right hand.',
+      vi: 'Đối xứng của D: ngón áp út PHẢI gạt lớp dưới về phía tay phải.',
+    },
+    sources: ['speedcubeshop', 'cubelelo'],
   },
 ];
 
-/** Home grip: where each finger rests before any move (two views: right side, left side). */
-export const HOME_GRIP: Array<{ view?: string; marks: Array<TFingerMark> }> = [
-  {
-    marks: [
-      { pos: [1, 0, 1], normal: [0, 0, 1], hand: 'right', finger: 'thumb' },
-      { pos: [1, 1, -1], normal: [0, 1, 0], hand: 'right', finger: 'index' },
-      { pos: [1, 0, -1], normal: [1, 0, 0], hand: 'right', finger: 'middle' },
-      { pos: [1, -1, -1], normal: [1, 0, 0], hand: 'right', finger: 'ring' },
-      { pos: [-1, 0, 1], normal: [0, 0, 1], hand: 'left', finger: 'thumb' },
-      { pos: [-1, 1, -1], normal: [0, 1, 0], hand: 'left', finger: 'index' },
+/** The home grip, seen from three sides. */
+export const HOME_GRIP: Record<'front' | 'back' | 'top', TPanel> = {
+  front: {
+    view: 'front',
+    fingers: [
+      { ...LEFT_THUMB, from: 'left' },
+      { ...RIGHT_THUMB, from: 'right' },
     ],
   },
-  {
-    view: LEFT_VIEW,
-    marks: [
-      { pos: [-1, 0, 1], normal: [0, 0, 1], hand: 'left', finger: 'thumb' },
-      { pos: [-1, 1, -1], normal: [0, 1, 0], hand: 'left', finger: 'index' },
-      { pos: [-1, 0, -1], normal: [-1, 0, 0], hand: 'left', finger: 'middle' },
-      { pos: [-1, -1, -1], normal: [-1, 0, 0], hand: 'left', finger: 'ring' },
+  back: {
+    view: 'back',
+    fingers: (['index', 'middle', 'ring'] as const).flatMap((finger, row): Array<TFingerPose> => [
+      // Seen from behind, the right hand is on the left of the picture.
+      { hand: 'right', finger, at: [0.8, 1 - row, -1.5], from: 'left' },
+      { hand: 'left', finger, at: [-0.8, 1 - row, -1.5], from: 'right' },
+    ]),
+  },
+  top: {
+    view: 'top',
+    fingers: [
+      ...topThumbs,
+      { hand: 'left', finger: 'index', at: [-0.9, 1, -1.5], from: 'left' },
+      { hand: 'right', finger: 'index', at: [0.9, 1, -1.5], from: 'right' },
     ],
   },
-];
+};
 
 /** Short sequences that appear in many algorithms; each move uses its card above. */
 export const TRIGGERS: Array<{ id: string; name: string; moves: Array<string> }> = [

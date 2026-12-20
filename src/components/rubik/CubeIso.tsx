@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { CubeState, Vec } from 'src/lib/cube/cube';
+import { CubeState, Sticker, Vec } from 'src/lib/cube/cube';
 import { BODY_COLOR, MaskName, stickerFill } from 'src/lib/cube/render';
 import { cn } from 'src/lib/utils';
 
@@ -11,6 +11,8 @@ type Props = {
   title?: string;
   /** Extra SVG drawn on top, in the same coordinates (see `projectPoint`). */
   overlay?: ReactNode;
+  /** Stickers to fade out, to draw the eye to the others. */
+  dim?: (sticker: Sticker) => boolean;
 };
 
 const COS30 = Math.cos(Math.PI / 6);
@@ -52,6 +54,7 @@ export default function CubeIso({
   className,
   title,
   overlay,
+  dim,
 }: Props) {
   const visible = state.filter((s) => s.normal[0] === 1 || s.normal[1] === 1 || s.normal[2] === 1);
   return (
@@ -73,6 +76,7 @@ export default function CubeIso({
             stroke={BODY_COLOR}
             strokeWidth={0.02}
             strokeLinejoin="round"
+            opacity={dim?.(s) ? 0.3 : 1}
           />
         </g>
       ))}

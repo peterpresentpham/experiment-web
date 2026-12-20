@@ -1,4 +1,4 @@
-import { CubeState, Face, moveVelocity, rotateByAlg, Sticker, Vec } from './cube';
+import { CubeState, Face, Sticker, Vec } from './cube';
 
 export const STICKER_COLORS: Record<Face, string> = {
   U: '#FFD500',
@@ -65,42 +65,4 @@ export function llArrows(state: CubeState): Array<Arrow> {
     arrows.push({ ...m, both });
   }
   return arrows;
-}
-
-export type TFinger = 'thumb' | 'index' | 'middle' | 'ring' | 'wrist';
-
-/** A finger resting on one sticker; with `move`, an arrow shows which way that spot moves. */
-export type TFingerMark = {
-  pos: Vec;
-  normal: Vec;
-  hand: 'left' | 'right';
-  finger: TFinger;
-  move?: string;
-};
-
-const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-
-/**
- * Where to draw a finger mark after turning the cube by `view` (whole-cube rotations only):
- * the sticker centre, the arrow tip along the face, and whether the sticker faces the camera.
- */
-export function fingerMarkGeometry(mark: TFingerMark, view = '', arrowLength = 0.85) {
-  const center = mark.pos.map((c, i) => c + mark.normal[i] * 0.5) as Vec;
-  let tip: Vec | undefined;
-  if (mark.move) {
-    const v = moveVelocity(mark.move, center);
-    const along = dot(v, mark.normal);
-    const tangent = v.map((c, i) => c - along * mark.normal[i]) as Vec;
-    const length = Math.hypot(...tangent);
-    if (length > 1e-9) {
-      tip = center.map((c, i) => c + (tangent[i] / length) * arrowLength) as Vec;
-    }
-  }
-  const normal = rotateByAlg(mark.normal, view);
-  return {
-    center: rotateByAlg(center, view),
-    tip: tip && rotateByAlg(tip, view),
-    // The isometric view shows the U, F and R faces.
-    visible: normal[0] === 1 || normal[1] === 1 || normal[2] === 1,
-  };
 }

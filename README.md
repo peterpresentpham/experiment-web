@@ -57,3 +57,8 @@ docker compose up --build   # web: http://localhost:4004, signal: http://localho
 | `pnpm test`                 | Run tests (Vitest)       |
 | `pnpm eslint`               | Lint                     |
 | `pnpm format`               | Format with Prettier     |
+
+## License
+
+[MIT](LICENSE), except the third-party engines in `public/engines/` (Rapfi and Tengen), which stay
+under GPL-3.0: see the `LICENSE` and `NOTICE.md` in each folder.

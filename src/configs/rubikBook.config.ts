@@ -1,7 +1,7 @@
 /**
- * Structure of the Rubik guide: chapters in reading order, each with its sections. The titles
- * live in `rubikBookMessages` and the same ids are used as HTML anchors, so the contents list and
- * the headings can never drift apart.
+ * Structure of the Rubik guide: chapters in reading order, each on its own page with its
+ * sections. The titles live in `rubikBookMessages` and the same ids are used as HTML anchors, so
+ * the contents list and the headings can never drift apart.
  */
 export type TRubikLevel = 'beginner' | 'intermediate' | 'advanced';
 
@@ -11,7 +11,12 @@ export type TBookSection = {
   level?: TRubikLevel;
 };
 
-export type TBookChapter = { id: string; sections: Array<TBookSection> };
+export type TBookChapter = {
+  id: string;
+  /** URL segment of the chapter page when it differs from the id; empty for the guide's index. */
+  slug?: string;
+  sections: Array<TBookSection>;
+};
 
 export const RUBIK_LEVELS: Array<TRubikLevel> = ['beginner', 'intermediate', 'advanced'];
 
@@ -26,6 +31,7 @@ const LBL_STEPS: Array<TBookSection> = Array.from({ length: LBL_STEP_COUNT }, (_
 export const RUBIK_BOOK: Array<TBookChapter> = [
   {
     id: 'path',
+    slug: '',
     sections: [
       { id: 'path-beginner' },
       { id: 'path-intermediate' },
@@ -64,6 +70,8 @@ export const RUBIK_BOOK: Array<TBookChapter> = [
   },
   {
     id: 'f2l',
+    // `/f2l` is taken by an old permanent redirect to the algorithm lookup.
+    slug: 'first-two-layers',
     sections: [
       { id: 'f2l-corners', level: 'intermediate' },
       { id: 'f2l-pairs', level: 'intermediate' },

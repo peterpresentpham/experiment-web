@@ -7,7 +7,13 @@ import {
 import { RUBIK_GUIDE } from 'src/configs/rubikGuide.config';
 import { LOCALES } from 'src/i18n/config';
 import { rubikBookMessages } from 'src/i18n/messages/rubikBook';
-import { bookIds, buildToc, pathLinks, sectionTitle } from 'src/services/rubik/book.utils';
+import {
+  bookIds,
+  buildToc,
+  chapterSlug,
+  pathLinks,
+  sectionTitle,
+} from 'src/services/rubik/book.utils';
 import { describe, expect, it } from 'vitest';
 
 function titlesOf(locale: (typeof LOCALES)[number]) {
@@ -50,6 +56,12 @@ describe('rubik book structure', () => {
     }
   });
 
+  it('gives every chapter its own page, clear of the other rubik routes', () => {
+    const slugs = RUBIK_BOOK.map(chapterSlug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    for (const taken of ['algorithms', 'solver', 'f2l']) expect(slugs).not.toContain(taken);
+  });
+
   it('only points the reading paths at ids that exist', () => {
     const known = new Set(ids);
     for (const level of RUBIK_LEVELS) {
@@ -76,5 +88,9 @@ describe('buildToc', () => {
     const links = pathLinks(['basics', 'cross-direct', 'nope'], toc);
     expect(links.map((link) => link.id)).toEqual(['basics', 'cross-direct']);
     expect(links[1].title).toBe(rubikBookMessages.en.sections['cross-direct']);
+    expect(links.map((link) => link.href)).toEqual([
+      '/blog/rubik3x3/basics',
+      '/blog/rubik3x3/cross#cross-direct',
+    ]);
   });
 });

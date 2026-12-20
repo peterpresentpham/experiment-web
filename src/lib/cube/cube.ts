@@ -164,6 +164,29 @@ export function moveVelocity(move: string, point: Vec): Vec {
   return [b * z - c * y, c * x - a * z, a * y - b * x];
 }
 
+/** Whether a piece at `pos` turns when `move` is done. */
+export function isMovedBy(move: string, pos: Vec): boolean {
+  const def = MOVES[parseAlg(move)[0].base];
+  return def.layers.includes(Math.round(pos[def.axis]));
+}
+
+/** Points a spot travels through during the first `degrees` of `move`, to draw turn arrows. */
+export function movePath(move: string, point: Vec, degrees: number, steps = 12): Array<Vec> {
+  const [parsed] = parseAlg(move);
+  const def = MOVES[parsed.base];
+  const sign = Math.sign(def.dir * parsed.turns);
+  // The two axes that change, in the order a positive turn carries one into the other.
+  const a = (def.axis + 1) % 3;
+  const b = (def.axis + 2) % 3;
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const angle = (sign * degrees * Math.PI * i) / (180 * steps);
+    const next: Vec = [...point];
+    next[a] = point[a] * Math.cos(angle) - point[b] * Math.sin(angle);
+    next[b] = point[a] * Math.sin(angle) + point[b] * Math.cos(angle);
+    return next;
+  });
+}
+
 export function applyAlg(state: CubeState, alg: string): CubeState {
   return parseAlg(alg).reduce(applyMove, state);
 }

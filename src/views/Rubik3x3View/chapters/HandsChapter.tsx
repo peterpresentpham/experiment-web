@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
-import FingerDiagram, { HAND_COLOR } from 'src/components/rubik/FingerDiagram';
+import HandView, { HAND_COLOR, TFinger, TViewFace } from 'src/components/rubik/HandView';
+import TurnCube from 'src/components/rubik/TurnCube';
 import {
   HAND_SOURCES,
   HOME_GRIP,
@@ -9,7 +10,7 @@ import {
 } from 'src/configs/rubikHands.config';
 import { defineMessages } from 'src/i18n/define';
 import { getLocale } from 'src/i18n/server';
-import { AlgText, Bullets, CardGrid, P } from '../parts';
+import { AlgText, Bullets, Callout, P } from '../parts';
 import { ChapterHeading, SectionHeading } from './headings';
 
 type TTip = { text: string; sources?: Array<THandSource> };
@@ -19,11 +20,18 @@ const TEXT = defineMessages<{
   legend: (right: ReactNode, left: ReactNode) => ReactNode;
   rightHand: string;
   leftHand: string;
-  gripCaptions: [string, string];
+  fingerNames: Record<TFinger, string>;
+  gripSteps: Array<{ title: string; text: string }>;
+  gripViews: Record<'front' | 'back' | 'top', string>;
+  gripCheckTitle: string;
+  gripChecks: Array<string>;
   gripTips: Array<TTip>;
   movesIntro: string;
+  viewNames: Record<TViewFace, string>;
+  result: string;
   otherMoves: Array<TTip>;
   triggersIntro: string;
+  triggerFingers: Record<string, string>;
   triggerNote: string;
   trainingIntro: string;
   stages: Array<{ title: string; tips: Array<TTip> }>;
@@ -34,52 +42,95 @@ const TEXT = defineMessages<{
 }>({
   en: {
     intro:
-      'Fast solvers do not move their hands faster so much as move them less: each move is one finger, the grip barely changes, and the cube never stops. This chapter shows where each finger goes, then how to train speed step by step. Sources disagree on some details, so every tip links to where it comes from: try the options and keep what feels natural.',
+      'Fast solvers do not move their hands much faster, they move them less: most moves are one finger or a small wrist turn, and the cube never leaves the home grip. Learn the grip first, then one move at a time. This chapter assumes a right-handed, two-handed solver; where sources differ, one common way is shown.',
     legend: (right, left) => (
       <>
-        Numbers are fingers: 1 thumb, 2 index, 3 middle, 4 ring, W the wrist (the whole hand turns).{' '}
-        {right} is the right hand, {left} the left hand. An arrow shows which way that spot of the
-        cube moves during the move: it is computed from the move itself, so trust it even where a
-        written description says otherwise.
+        In the pictures {right} is the right hand and {left} the left hand. The white dot is where
+        the fingertip touches, the curved arrow is the way it pushes (computed from the move
+        itself). Pale fingers only hold.
       </>
     ),
-    rightHand: 'Blue',
+    rightHand: 'blue',
     leftHand: 'purple',
-    gripCaptions: ['Seen from the front-right', 'Seen from the front-left'],
-    gripTips: [
+    fingerNames: { thumb: 'thumb', index: 'index', middle: 'mid', ring: 'ring' },
+    gripSteps: [
       {
-        text: 'Thumbs on the front face, near the middle row. Index fingers on the back, just above the top layer so they can flick it. Middle and ring fingers wrap around the back and sides.',
-        sources: ['zeroplay', 'learnCube'],
+        title: 'Face the cube',
+        text: 'Keep one colour on top and one facing you, at chest height, elbows relaxed, not resting on the table.',
       },
+      {
+        title: 'Hands on the two sides',
+        text: 'Left palm against the left face, right palm against the right face. The palms stay loose.',
+      },
+      {
+        title: 'Thumbs in front',
+        text: 'Each thumb on the front face, on its own side column, about the middle row. They carry the cube.',
+      },
+      {
+        title: 'Three fingers behind',
+        text: 'On the back face: index at the top row, middle finger at the middle row, ring finger at the bottom row. Each hand stays in its own side column.',
+      },
+      {
+        title: 'Little fingers rest underneath',
+        text: 'They only support the bottom and do not turn anything in the basic grip.',
+      },
+    ],
+    gripViews: {
+      front: 'What you see: only the two thumbs',
+      back: 'From behind (so your right hand is on the left of the picture)',
+      top: 'From above: index fingers at the back edge, ready to flick',
+    },
+    gripCheckTitle: 'Check yourself before going on',
+    gripChecks: [
+      'Lift one index finger: the cube must not wobble or fall.',
+      'Do R then R’: the right thumb goes up to the top and comes back to the front, without letting go.',
+      'Do U then U’: only an index finger moves.',
+    ],
+    gripTips: [
       {
         text: 'Hold loosely. A "death grip" slows every move and tires your hands.',
         sources: ['zeroplay', 'learnCube'],
       },
       {
-        text: 'This home grip reaches R, U, F and their inverses without moving your hands. Come back to it after every algorithm.',
-        sources: ['zeroplay'],
+        text: 'Some put the left thumb in the middle of the front face instead of the side column. Both are fine.',
+        sources: ['cubelelo'],
       },
       {
-        text: 'Keep your hands quiet and the cube steady in the air. Turning too hard causes lockups (the cube catches mid-turn).',
+        text: 'Keep your hands quiet and the cube steady in the air. Turning too hard makes the cube catch mid-turn (lockup).',
         sources: ['cubeskills'],
       },
     ],
     movesIntro:
-      'Learn the moves one at a time, slowly, with the finger shown. The pictures for left-hand moves are turned so you can see the left face. Each card lists every way the sources describe.',
+      'A letter alone is a quarter turn clockwise as if you look straight at that face; with ’ it is the other way. Each card shows the turn (left) and what your fingers do (right). Do it slowly 10 times before the next one.',
+    viewNames: {
+      front: 'Seen from the front',
+      back: 'Seen from behind',
+      right: 'Seen from the right side (front is on the left)',
+      left: 'Seen from the left side (front is on the right)',
+      top: 'Seen from above (front is at the bottom)',
+    },
+    result: 'The turn',
     otherMoves: [
       {
-        text: 'B: no finger trick is given; Ruwix suggests turning the cube so B is on top and doing it like U. Good algorithms avoid B.',
+        text: 'B: rarely needed. The simplest way is to rotate the whole cube so B is on top and do it like U.',
         sources: ['ruwix'],
       },
       {
-        text: 'M: a reader on Ruwix uses the left ring finger from the back. Not confirmed by any article we could read.',
-        sources: ['ruwix'],
+        text: 'M’ (middle slice, seen from the front it goes up): flick it from the bottom-back with a ring finger. Checked in simulation; the sources say little about it.',
       },
     ],
     triggersIntro:
-      'A trigger is a short group of moves that appears in many algorithms. Each picture is the cube just before that move, with the finger to use. Practise each trigger until it is one smooth motion, then speed it up.',
+      'A trigger is a short group of moves that appears in many algorithms. Read each row left to right: the cube just before the move, then the finger to use. Practise until the four moves feel like one motion.',
+    triggerFingers: {
+      R: 'right wrist, up',
+      "R'": 'right wrist, down',
+      U: 'right index',
+      "U'": 'left index',
+      F: 'right index',
+      "F'": 'right thumb',
+    },
     triggerNote:
-      "zeroplay fingers R with the right index (flick) and R' with the right ring finger instead of the wrist; try both.",
+      'You may read guides that do R and R’ with an index or ring finger flick. Those are extra techniques for later; start with the wrist.',
     trainingIntro:
       'Go through the stages in order. Move on when the current one feels easy, not when you are tired of it.',
     stages: [
@@ -100,7 +151,7 @@ const TEXT = defineMessages<{
         title: '2. Smooth triggers',
         tips: [
           {
-            text: 'Repeat the sexy move and Sune 6 times each, then T-perm, without stopping between moves. zeroplay sets a target of under 4 seconds per cycle.',
+            text: 'Repeat the sexy move and Sune 6 times each, then T-perm, without stopping between moves. zeroplay targets under 4 seconds for the 6 sexy moves.',
             sources: ['zeroplay'],
           },
           {
@@ -170,30 +221,57 @@ const TEXT = defineMessages<{
   },
   vi: {
     intro:
-      'Người giải nhanh không hẳn là di chuyển tay nhanh hơn, mà là di chuyển ít hơn: mỗi nước chỉ một ngón, gần như không đổi cách cầm, và khối không bao giờ dừng. Chương này chỉ vị trí từng ngón, rồi cách tập để nhanh dần theo từng giai đoạn. Các nguồn có chỗ không thống nhất, nên mỗi mẹo đều có link tới nguồn: thử các cách và giữ cách bạn thấy tự nhiên.',
+      'Người giải nhanh không hẳn là tay nhanh hơn, mà là tay cử động ít hơn: phần lớn nước xoay chỉ cần một ngón hoặc xoay nhẹ cổ tay, và khối luôn ở cách cầm gốc. Hãy học cách cầm trước, rồi tập từng nước. Chương này viết cho người thuận tay phải, cầm hai tay; chỗ nào các nguồn khác nhau thì chỉ vẽ một cách phổ biến.',
     legend: (right, left) => (
       <>
-        Số là ngón tay: 1 ngón cái, 2 ngón trỏ, 3 ngón giữa, 4 ngón áp út, W là cổ tay (cả bàn tay
-        xoay). {right} là tay phải, {left} là tay trái. Mũi tên cho biết chỗ đó của khối đi về hướng
-        nào khi làm nước xoay: nó được tính từ chính nước xoay, nên hãy tin mũi tên kể cả khi lời mô
-        tả nói khác.
+        Trong hình, {right} là tay phải, {left} là tay trái. Chấm trắng là chỗ đầu ngón chạm vào,
+        mũi tên cong là hướng ngón đẩy (tính từ chính nước xoay). Ngón mờ chỉ giữ khối, không đẩy.
       </>
     ),
-    rightHand: 'Màu xanh',
+    rightHand: 'màu xanh',
     leftHand: 'màu tím',
-    gripCaptions: ['Nhìn từ trước-phải', 'Nhìn từ trước-trái'],
-    gripTips: [
+    fingerNames: { thumb: 'cái', index: 'trỏ', middle: 'giữa', ring: 'áp út' },
+    gripSteps: [
       {
-        text: 'Ngón cái ở mặt trước, gần hàng giữa. Ngón trỏ ở mặt sau, ngay trên tầng trên để búng được. Ngón giữa và áp út ôm phía sau và hai bên.',
-        sources: ['zeroplay', 'learnCube'],
+        title: 'Đặt khối trước mặt',
+        text: 'Một màu ở trên, một màu hướng về bạn, ngang ngực, khuỷu tay thả lỏng, không tì khối xuống bàn.',
       },
+      {
+        title: 'Hai tay ở hai bên',
+        text: 'Lòng bàn tay trái áp mặt trái, lòng bàn tay phải áp mặt phải. Lòng bàn tay để lỏng.',
+      },
+      {
+        title: 'Ngón cái ở mặt trước',
+        text: 'Mỗi ngón cái đặt ở mặt trước, trên cột phía tay đó, khoảng hàng giữa. Hai ngón cái là chỗ đỡ khối.',
+      },
+      {
+        title: 'Ba ngón ở mặt sau',
+        text: 'Trên mặt sau: ngón trỏ ở hàng trên, ngón giữa ở hàng giữa, ngón áp út ở hàng dưới. Tay nào nằm ở cột phía tay đó.',
+      },
+      {
+        title: 'Ngón út đỡ phía dưới',
+        text: 'Ngón út chỉ tựa nhẹ dưới đáy, ở cách cầm cơ bản không dùng để xoay.',
+      },
+    ],
+    gripViews: {
+      front: 'Cái bạn nhìn thấy: chỉ có hai ngón cái',
+      back: 'Nhìn từ phía sau (nên tay phải nằm bên trái hình)',
+      top: 'Nhìn từ trên: ngón trỏ ở mép sau, sẵn sàng búng',
+    },
+    gripCheckTitle: 'Tự kiểm tra trước khi học tiếp',
+    gripChecks: [
+      'Nhấc một ngón trỏ lên: khối không được lắc hay rơi.',
+      'Làm R rồi R’: ngón cái phải đi lên mặt trên rồi về lại mặt trước, không buông khối.',
+      'Làm U rồi U’: chỉ ngón trỏ cử động.',
+    ],
+    gripTips: [
       {
         text: 'Cầm lỏng tay. Bóp chặt ("death grip") làm mọi nước chậm và mỏi tay.',
         sources: ['zeroplay', 'learnCube'],
       },
       {
-        text: 'Cách cầm gốc này làm được R, U, F và chiều ngược của chúng mà không phải dời tay. Sau mỗi công thức, quay về cách cầm này.',
-        sources: ['zeroplay'],
+        text: 'Có người đặt ngón cái trái ở ô giữa mặt trước thay vì cột bên. Cách nào cũng được.',
+        sources: ['cubelelo'],
       },
       {
         text: 'Giữ tay yên và khối ổn định trên không. Xoay quá mạnh dễ bị vấp (lockup: khối kẹt giữa chừng).',
@@ -201,21 +279,36 @@ const TEXT = defineMessages<{
       },
     ],
     movesIntro:
-      'Tập từng nước một, chậm, bằng đúng ngón trong hình. Hình của các nước tay trái được xoay để bạn thấy mặt trái. Mỗi thẻ liệt kê mọi cách mà các nguồn mô tả.',
+      'Chữ đứng một mình là xoay 1/4 vòng theo chiều kim đồng hồ khi nhìn thẳng vào mặt đó; có dấu ’ là chiều ngược lại. Mỗi thẻ gồm nước xoay (bên trái) và việc của ngón tay (bên phải). Làm chậm 10 lần rồi mới sang nước sau.',
+    viewNames: {
+      front: 'Nhìn từ phía trước',
+      back: 'Nhìn từ phía sau',
+      right: 'Nhìn từ bên phải (mặt trước ở bên trái hình)',
+      left: 'Nhìn từ bên trái (mặt trước ở bên phải hình)',
+      top: 'Nhìn từ trên xuống (mặt trước ở phía dưới hình)',
+    },
+    result: 'Nước xoay',
     otherMoves: [
       {
-        text: 'B: không có finger trick; Ruwix gợi ý xoay khối để B lên trên rồi làm như U. Công thức tốt thường tránh B.',
+        text: 'B: ít khi cần. Cách đơn giản nhất là xoay cả khối cho mặt B lên trên rồi làm như U.',
         sources: ['ruwix'],
       },
       {
-        text: 'M: một người đọc trên Ruwix dùng ngón áp út trái từ phía sau. Chưa có bài viết nào đọc được xác nhận.',
-        sources: ['ruwix'],
+        text: 'M’ (lát giữa, nhìn từ trước thì đi lên): dùng ngón áp út gạt từ phía dưới-sau. Đã kiểm bằng mô phỏng; các nguồn nói rất ít về nước này.',
       },
     ],
     triggersIntro:
-      'Trigger là nhóm nước ngắn xuất hiện trong rất nhiều công thức. Mỗi hình là khối ngay trước nước đó, kèm ngón cần dùng. Tập từng trigger đến khi nó thành một động tác liền, rồi mới tăng tốc.',
+      'Trigger là nhóm nước ngắn xuất hiện trong rất nhiều công thức. Đọc mỗi hàng từ trái sang phải: hình khối ngay trước nước đó, rồi ngón cần dùng. Tập đến khi bốn nước liền thành một động tác.',
+    triggerFingers: {
+      R: 'cổ tay phải, lên',
+      "R'": 'cổ tay phải, xuống',
+      U: 'trỏ phải',
+      "U'": 'trỏ trái',
+      F: 'trỏ phải',
+      "F'": 'cái phải',
+    },
     triggerNote:
-      "zeroplay làm R bằng ngón trỏ phải (búng) và R' bằng ngón áp út phải thay vì cổ tay; hãy thử cả hai.",
+      'Bạn có thể gặp hướng dẫn làm R, R’ bằng cách búng ngón trỏ hoặc áp út. Đó là kỹ thuật thêm về sau; lúc đầu hãy dùng cổ tay.',
     trainingIntro:
       'Đi qua các giai đoạn theo thứ tự. Chuyển sang giai đoạn sau khi giai đoạn hiện tại đã thấy dễ, không phải khi đã chán.',
     stages: [
@@ -236,7 +329,7 @@ const TEXT = defineMessages<{
         title: '2. Trigger mượt',
         tips: [
           {
-            text: 'Lặp sexy move và Sune mỗi cái 6 lần, rồi T-perm, không dừng giữa các nước. zeroplay đặt mục tiêu dưới 4 giây mỗi vòng.',
+            text: 'Lặp sexy move và Sune mỗi cái 6 lần, rồi T-perm, không dừng giữa các nước. zeroplay đặt mục tiêu 6 lần sexy move dưới 4 giây.',
             sources: ['zeroplay'],
           },
           {
@@ -336,8 +429,6 @@ function tipItems(tips: Array<TTip>, noSource: string): Array<ReactNode> {
   ));
 }
 
-const TRICKS_BY_MOVE = new Map(MOVE_TRICKS.map((trick) => [trick.move, trick]));
-
 /** Grip, finger tricks for every move, triggers and a staged plan to turn faster. */
 export default async function HandsChapter() {
   const locale = await getLocale();
@@ -351,37 +442,64 @@ export default async function HandsChapter() {
       <P>{t.legend(swatch(HAND_COLOR.right, t.rightHand), swatch(HAND_COLOR.left, t.leftHand))}</P>
 
       <SectionHeading id="hands-grip" />
-      <div className="mt-3 flex flex-wrap gap-6">
-        {HOME_GRIP.map((grip, i) => (
-          <figure key={i} className="flex flex-col items-center gap-1">
-            <FingerDiagram marks={grip.marks} view={grip.view} title={t.gripCaptions[i]} />
-            <figcaption className="text-xs text-muted-foreground">{t.gripCaptions[i]}</figcaption>
+      <ol className="mt-3 list-decimal space-y-2 pl-6 leading-relaxed">
+        {t.gripSteps.map((step) => (
+          <li key={step.title}>
+            <strong>{step.title}.</strong> {step.text}
+          </li>
+        ))}
+      </ol>
+      <div className="mt-4 flex flex-wrap items-start gap-6">
+        {(['front', 'back', 'top'] as const).map((side) => (
+          <figure key={side} className="flex flex-col items-center gap-1">
+            <HandView
+              {...HOME_GRIP[side]}
+              fingerNames={t.fingerNames}
+              title={t.gripViews[side]}
+              width={260}
+            />
+            <figcaption className="max-w-64 text-center text-xs text-muted-foreground">
+              {t.gripViews[side]}
+            </figcaption>
           </figure>
         ))}
       </div>
+      <Callout title={t.gripCheckTitle}>
+        <Bullets items={t.gripChecks} />
+      </Callout>
       <Bullets items={tipItems(t.gripTips, t.noSource)} />
 
       <SectionHeading id="hands-moves" />
       <P>{t.movesIntro}</P>
-      <CardGrid>
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         {MOVE_TRICKS.map((trick) => (
-          <div
-            key={trick.move}
-            className="flex flex-col items-center gap-2 rounded-md border border-border p-3"
-          >
+          <div key={trick.move} className="flex flex-col gap-2 rounded-md border border-border p-3">
             <p className="font-mono text-2xl font-bold">{trick.move}</p>
-            <FingerDiagram marks={trick.marks} view={trick.view} title={trick.move} />
-            <ul className="w-full list-disc space-y-1 pl-5 text-sm">
-              {trick.techniques.map((technique, i) => (
-                <li key={i}>
-                  {technique.text[locale]}
-                  <SourceLinks sources={technique.sources} />
-                </li>
-              ))}
-            </ul>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <figure className="flex flex-col items-center gap-1">
+                <TurnCube move={trick.move} title={`${t.result} ${trick.move}`} />
+                <figcaption className="text-xs text-muted-foreground">{t.result}</figcaption>
+              </figure>
+              <figure className="flex min-w-0 flex-col items-center gap-1">
+                <HandView
+                  {...trick.panel}
+                  move={trick.move.replace('2', '')}
+                  fingerNames={t.fingerNames}
+                  title={t.viewNames[trick.panel.view]}
+                />
+                <figcaption className="max-w-56 text-center text-xs text-muted-foreground">
+                  {t.viewNames[trick.panel.view]}
+                </figcaption>
+              </figure>
+            </div>
+            <p className="text-sm leading-relaxed">
+              {trick.how[locale]}
+              {trick.other && ` ${trick.other[locale]}`}
+              <SourceLinks sources={trick.sources} />
+            </p>
           </div>
         ))}
-      </CardGrid>
+      </div>
       <Bullets items={tipItems(t.otherMoves, t.noSource)} />
 
       <SectionHeading id="hands-triggers" />
@@ -393,30 +511,26 @@ export default async function HandsChapter() {
             <AlgText alg={trigger.moves.join(' ')} />
           </div>
           <div className="mt-2 flex flex-wrap gap-4">
-            {trigger.moves.map((move, i) => {
-              const trick = TRICKS_BY_MOVE.get(move)!;
-              return (
-                <figure key={i} className="flex flex-col items-center gap-1">
-                  <FingerDiagram
-                    marks={trick.marks}
-                    view={trick.view}
-                    setup={trigger.moves.slice(0, i).join(' ')}
-                    size={100}
-                    title={move}
-                  />
-                  <figcaption className="font-mono text-sm font-semibold">
+            {trigger.moves.map((move, i) => (
+              <figure key={i} className="flex w-28 flex-col items-center gap-1 text-center">
+                <TurnCube
+                  move={move}
+                  setup={trigger.moves.slice(0, i).join(' ')}
+                  size={100}
+                  title={move}
+                />
+                <figcaption className="text-xs text-muted-foreground">
+                  <span className="block font-mono text-sm font-semibold text-foreground">
                     {i + 1}. {move}
-                  </figcaption>
-                </figure>
-              );
-            })}
+                  </span>
+                  {t.triggerFingers[move]}
+                </figcaption>
+              </figure>
+            ))}
           </div>
         </div>
       ))}
-      <P>
-        {t.triggerNote}
-        <SourceLinks sources={['zeroplay']} />
-      </P>
+      <P>{t.triggerNote}</P>
 
       <SectionHeading id="hands-training" />
       <P>{t.trainingIntro}</P>

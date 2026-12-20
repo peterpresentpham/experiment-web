@@ -16,7 +16,7 @@ const TEXT = defineMessages<{
 }>({
   en: {
     intro:
-      'Knowing every algorithm is not what separates a 30-second solver from a 10-second one: smooth hands and eyes that read ahead are. These sections apply to every step above. Read the first one when you start CFOP and the rest below 20 seconds. Finger tricks have their own chapter, "Holding and turning".',
+      'Knowing every algorithm is not what separates a 30-second solver from a 10-second one: smooth hands and eyes that read ahead are. These sections apply to every step of the solve. Read the first one when you start CFOP and the rest below 20 seconds. Finger tricks have their own chapter, "Holding and turning".',
     saveTimeTips: [
       'Avoid whole-cube rotations (y, x). Each one costs about 0.3 to 0.5 seconds and makes you lose track of the pieces you are following.',
       'Use the 15-second inspection: find the whole cross and, if you can, the first F2L pair too.',
@@ -64,7 +64,7 @@ const TEXT = defineMessages<{
   },
   vi: {
     intro:
-      'Thuộc hết công thức không phải điều phân biệt người 30 giây với người 10 giây: tay mượt và mắt nhìn trước mới là điều đó. Các mục này áp dụng cho mọi bước ở trên. Đọc mục đầu khi bắt đầu CFOP, phần còn lại khi đã dưới 20 giây. Finger tricks có chương riêng "Cầm và xoay".',
+      'Thuộc hết công thức không phải điều phân biệt người 30 giây với người 10 giây: tay mượt và mắt nhìn trước mới là điều đó. Các mục này áp dụng cho mọi bước giải. Đọc mục đầu khi bắt đầu CFOP, phần còn lại khi đã dưới 20 giây. Finger tricks có chương riêng "Cầm và xoay".',
     saveTimeTips: [
       'Hạn chế xoay cả khối (y, x). Mỗi lần xoay mất khoảng 0,3 đến 0,5 giây và làm mất dấu mảnh đang theo.',
       'Dùng 15 giây quan sát: tìm đủ cross, và nếu được, tìm luôn cặp F2L đầu tiên.',

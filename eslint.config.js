@@ -79,7 +79,19 @@ export default [
       'import/no-unresolved': 'warn',
       'react/prop-types': 'off',
       'react/jsx-pascal-case': 'warn',
+      'no-restricted-imports': [
+        'error',
+        {
+          name: 'next/link',
+          message:
+            'Use src/components/AppLink: it does not download pages that are only on screen.',
+        },
+      ],
     },
+  },
+  {
+    files: ['src/components/AppLink.tsx'],
+    rules: { 'no-restricted-imports': 'off' },
   },
   {
     // react-three-fiber elements take three.js props (`position`, `rotation`, `args`, ...).

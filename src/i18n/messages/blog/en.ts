@@ -2,9 +2,9 @@ import type { TBlogMessages } from './type';
 
 export const blogEn: TBlogMessages = {
   meta: {
-    title: 'Blog',
+    title: 'Blog: Rubik, chess, caro and programming',
     description:
-      'Notes on zero-knowledge proofs, account abstraction, a number formatting library and solving the Rubik cube.',
+      'Leveled guides to the Rubik 3x3, chess and caro, docs for a number formatting library, and a thesis on account abstraction wallets with zero-knowledge proofs.',
   },
   title: 'Blog',
   intro: 'Long-form writing and library documentation moved over from my old blog.',
@@ -54,9 +54,25 @@ export const blogEn: TBlogMessages = {
       format: 'Format',
       types: 'Types',
     },
+    descriptions: {
+      'getting-started':
+        'Install @peter-present/format-number, a zero-dependency JavaScript and TypeScript library that formats numbers of any size with string-based arithmetic.',
+      round:
+        "round() in @peter-present/format-number: round a number, string or bigint to a set precision, with half, up, down, truncate or banker's rounding.",
+      compact:
+        'compact() in @peter-present/format-number: turn large numbers into short readable strings such as 1.2K, 3.4M or 5B, with rounding.',
+      io: 'parseNum() and the zero helpers of @peter-present/format-number: read currencies, commas, underscores and scientific notation into a plain decimal string.',
+      notation:
+        'Scientific (1.23e+5) and subscript (0.0₄123) notation in @peter-present/format-number, for very large and very small numbers.',
+      format:
+        'FN(), the chainable API of @peter-present/format-number: round, compact, add a prefix or suffix and pick a notation in one readable chain.',
+      types:
+        'The TypeScript types of @peter-present/format-number: NumberType, RoundingMode, the rounding and formatting configs and the FN interface.',
+    },
   },
   chess: {
     title: 'Chess',
+    metaTitle: 'Learn chess: rules, openings and tactics',
     description:
       'A leveled guide to chess: the rules, how every piece moves, then openings, tactics and endgames, with 3D boards.',
   },
@@ -67,6 +83,7 @@ export const blogEn: TBlogMessages = {
   },
   rubik: {
     title: 'Rubik 3x3',
+    metaTitle: 'How to solve the Rubik cube 3x3',
     description:
       'A leveled guide to solving the 3x3 cube: beginner, intermediate and advanced. Full OLL, PLL and F2L, with diagrams.',
     algorithmsTitle: 'Rubik 3x3 | Algorithm lookup',

@@ -2,6 +2,7 @@ import type { TRubikSolverMessages } from './type';
 
 export const rubikSolverEn: TRubikSolverMessages = {
   title: 'Rubik solver',
+  metaTitle: 'Online Rubik cube 3x3 solver',
   description:
     'Paint your scrambled 3x3 cube, or scan it with the camera, and watch a solution of about 20 moves in 3D.',
   breadcrumb: 'solver',

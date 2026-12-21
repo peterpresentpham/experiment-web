@@ -2,8 +2,9 @@ import type { TCommonMessages } from './type';
 
 export const commonVi: TCommonMessages = {
   site: {
+    title: 'Experiment Web: trò chơi, công cụ và hướng dẫn miễn phí',
     description:
-      'Sân chơi gồm những thử nghiệm web nhỏ: trò chơi trên bàn cờ, mô phỏng bộ lập lịch tiến trình của hệ điều hành và ứng dụng trò chuyện.',
+      'Chơi caro với máy, Sudoku, Pikachu, rắn săn mồi, xếp gạch; vẽ biểu đồ Mermaid; mô phỏng lập lịch CPU; học giải Rubik, cờ vua, caro. Miễn phí.',
   },
   nav: {
     caro: {
@@ -61,7 +62,7 @@ export const commonVi: TCommonMessages = {
   },
   home: {
     intro:
-      'Sân chơi gồm những thử nghiệm web nhỏ: trò chơi trên bàn cờ để chơi cùng bạn bè, bộ lập lịch của hệ điều hành để quan sát, và một ứng dụng trò chuyện.',
+      'Sân chơi gồm những thử nghiệm web nhỏ: trò chơi để chơi với máy hoặc bạn bè, công cụ vẽ biểu đồ Mermaid, bộ lập lịch của hệ điều hành để quan sát, và các bài hướng dẫn.',
     source: 'Mã nguồn trên GitHub',
     portfolio: 'Portfolio',
     experiments: 'Các thử nghiệm',

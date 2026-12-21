@@ -2,9 +2,9 @@ import type { TSnakeMessages } from './type';
 
 export const snakeEn: TSnakeMessages = {
   meta: {
-    title: 'Snake',
+    title: 'Snake game: play online free',
     description:
-      'The classic snake game with three speeds, solid or wrap-around walls and best scores.',
+      'Play the classic snake game free in your browser: three speeds, solid or wrap-around walls and best scores.',
   },
   title: 'Snake',
   settings: { speed: 'Speed', walls: 'Walls' },

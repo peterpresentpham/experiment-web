@@ -2,9 +2,9 @@ import type { TSudokuMessages } from './type';
 
 export const sudokuVi: TSudokuMessages = {
   meta: {
-    title: 'Sudoku',
+    title: 'Chơi Sudoku online miễn phí',
     description:
-      'Sudoku bốn mức độ khó, ghi chú bút chì, đi lại, bàn hằng ngày và gợi ý giải thích kỹ thuật.',
+      'Chơi Sudoku miễn phí trên trình duyệt: bốn mức độ khó, bàn hằng ngày, ghi chú bút chì, đi lại và gợi ý có giải thích kỹ thuật giải.',
   },
   title: 'Sudoku',
   difficulty: { easy: 'Dễ', medium: 'Vừa', hard: 'Khó', expert: 'Rất khó' },

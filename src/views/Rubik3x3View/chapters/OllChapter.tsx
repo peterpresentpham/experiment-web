@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from 'src/components/AppLink';
 import { ReactNode } from 'react';
 import { RUBIK_BASE } from 'src/configs/blog.config';
 import { OLL_EDGE_EXTRA_OPTIONS, OLL_EDGE_SOURCES } from 'src/configs/rubikAlgOptions.config';

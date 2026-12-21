@@ -1,12 +1,12 @@
 import { Metadata } from 'next';
 import { processMessages } from 'src/i18n/messages/process';
-import { getMessages } from 'src/i18n/server';
-import { generateAppMetadata } from 'src/services';
+import { getLocale, getMessages } from 'src/i18n/server';
 import ProcessView from 'src/views/ProcessView';
+import { pageMetadata } from 'src/services/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { meta } = await getMessages(processMessages);
-  return generateAppMetadata(meta.title, meta.description);
+  const [locale, { meta }] = await Promise.all([getLocale(), getMessages(processMessages)]);
+  return pageMetadata({ locale, path: '/process', ...meta });
 }
 
 export default function Process() {

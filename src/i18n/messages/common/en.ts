@@ -2,8 +2,9 @@ import type { TCommonMessages } from './type';
 
 export const commonEn: TCommonMessages = {
   site: {
+    title: 'Experiment Web: free games, tools and guides',
     description:
-      'A playground of small web experiments: board games, an OS process scheduler visualizer and a chat app.',
+      'Play caro against the computer, Sudoku, Pikachu, Snake and falling blocks; draw Mermaid diagrams; watch a CPU scheduler; learn Rubik, chess and caro. Free.',
   },
   nav: {
     caro: {
@@ -59,7 +60,7 @@ export const commonEn: TCommonMessages = {
   },
   home: {
     intro:
-      'A playground of small web experiments: board games you can play with a friend, an operating-system scheduler you can watch, and a chat app.',
+      'A playground of small web experiments: games to play against the computer or a friend, a Mermaid diagram editor, an operating-system scheduler you can watch, and guides.',
     source: 'Source on GitHub',
     portfolio: 'Portfolio',
     experiments: 'Experiments',

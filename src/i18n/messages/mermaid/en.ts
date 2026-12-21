@@ -2,9 +2,9 @@ import type { TMermaidMessages } from './type';
 
 export const mermaidEn: TMermaidMessages = {
   meta: {
-    title: 'Mermaid editor',
+    title: 'Free online Mermaid diagram editor',
     description:
-      'Draw Mermaid diagrams online by dragging shapes or writing code. Free, no account needed.',
+      'Draw Mermaid diagrams by dragging on the drawing or writing code, with pages, docs per diagram and export to SVG, PNG, Markdown and Word. Free, no account.',
   },
   title: 'Mermaid editor',
   templates: {
@@ -79,7 +79,12 @@ export const mermaidEn: TMermaidMessages = {
   },
   actions: {
     export: 'Export',
-    formats: { svg: 'SVG (this page)', png: 'PNG (this page)', md: 'MD (all pages)' },
+    formats: {
+      svg: 'SVG (this page)',
+      png: 'PNG (this page)',
+      md: 'MD (all pages)',
+      docx: 'DOCX (all pages, diagrams as images)',
+    },
     undo: 'Undo',
     redo: 'Redo',
     share: 'Copy link',
@@ -158,6 +163,7 @@ export const mermaidEn: TMermaidMessages = {
   },
   pages: {
     tidying: 'Tidying the code…',
+    drawing: (done, total) => `Drawing diagram ${done} of ${total}…`,
     label: 'Pages',
     name: (index) => `Page ${index}`,
     add: 'Add page',

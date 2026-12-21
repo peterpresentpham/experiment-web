@@ -2,9 +2,9 @@ import type { TBlocksMessages } from './type';
 
 export const blocksVi: TBlocksMessages = {
   meta: {
-    title: 'Xếp gạch',
+    title: 'Xếp gạch: chơi online miễn phí',
     description:
-      'Xếp các khối gạch đang rơi để xoá hàng, có ô giữ khối, bóng báo điểm rơi và tốc độ tăng dần.',
+      'Chơi xếp gạch miễn phí trên trình duyệt: xếp các khối đang rơi để xoá hàng, có ô giữ khối, bóng báo điểm rơi và tốc độ tăng dần.',
   },
   title: 'Xếp gạch',
   status: {

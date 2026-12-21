@@ -1,7 +1,7 @@
 import { MessageCircle, Send } from 'lucide-react';
 import IconDialogTrigger from 'src/components/AppDialog/components/IconDialogTrigger';
 import { KeyboardEvent, MouseEvent, useEffect, useRef, useState } from 'react';
-import { beVietnamPro } from 'src/configs/constance';
+import { beVietnamPro } from 'src/configs/caro-messenger-font';
 import { useCaroConnectionContext } from 'src/context/caro-connection.context';
 import { useMessages } from 'src/i18n/client';
 import { caroMessages } from 'src/i18n/messages/caro/client';

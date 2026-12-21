@@ -1,12 +1,12 @@
 import { Metadata } from 'next';
 import { pikachuMessages } from 'src/i18n/messages/pikachu';
-import { getMessages } from 'src/i18n/server';
-import { generateAppMetadata } from 'src/services';
+import { getLocale, getMessages } from 'src/i18n/server';
 import PikachuView from 'src/views/PikachuView';
+import { pageMetadata } from 'src/services/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { meta } = await getMessages(pikachuMessages);
-  return generateAppMetadata(meta.title, meta.description);
+  const [locale, { meta }] = await Promise.all([getLocale(), getMessages(pikachuMessages)]);
+  return pageMetadata({ locale, path: '/pikachu', ...meta });
 }
 
 export default function Pikachu() {

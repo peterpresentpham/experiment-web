@@ -2,9 +2,9 @@ import type { TBlocksMessages } from './type';
 
 export const blocksEn: TBlocksMessages = {
   meta: {
-    title: 'Falling Blocks',
+    title: 'Falling blocks: play online free',
     description:
-      'Stack falling blocks and clear lines, with a hold slot, a landing preview and rising speed.',
+      'Play a falling blocks game free in your browser: stack the pieces to clear lines, with a hold slot, a landing preview and rising speed.',
   },
   title: 'Falling Blocks',
   status: {

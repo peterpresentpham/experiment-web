@@ -6,9 +6,9 @@ import { RUBIK_BOOK } from 'src/configs/rubikBook.config';
 import { blogMessages } from 'src/i18n/messages/blog';
 import { rubikBookMessages } from 'src/i18n/messages/rubikBook';
 import { getLocale, getMessages } from 'src/i18n/server';
-import { generateAppMetadata } from 'src/services';
 import { chapterSlug } from 'src/services/rubik/book.utils';
 import GuideView from 'src/views/Rubik3x3View/GuideView';
+import { pageMetadata } from 'src/services/seo';
 
 type TProps = { params: Promise<{ chapter: string }> };
 
@@ -26,12 +26,18 @@ async function findChapter(params: TProps['params']) {
 }
 
 export async function generateMetadata({ params }: TProps): Promise<Metadata> {
-  const [{ id }, locale, { rubik }] = await Promise.all([
+  const [chapter, locale, { rubik }] = await Promise.all([
     findChapter(params),
     getLocale(),
     getMessages(blogMessages),
   ]);
-  return generateAppMetadata(rubikBookMessages[locale].chapters[id], rubik.description);
+  const book = rubikBookMessages[locale];
+  return pageMetadata({
+    locale,
+    path: `${RUBIK_BASE}/${chapterSlug(chapter)}`,
+    title: `${book.chapters[chapter.id]} | ${rubik.title}`,
+    description: book.chapterDescriptions[chapter.id],
+  });
 }
 
 export default async function RubikChapter({ params }: TProps) {

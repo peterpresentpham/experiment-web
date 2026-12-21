@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import Link from 'next/link';
+import Link from 'src/components/AppLink';
 import { RUBIK_BASE } from 'src/configs/blog.config';
 import { F2L_BASIC_SOURCES } from 'src/configs/rubikAlgOptions.config';
 import { CORNER_CASES, LEFT_CORNER_CASES } from 'src/configs/rubikFirstLayer.config';

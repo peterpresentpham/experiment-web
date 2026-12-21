@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from 'src/components/AppLink';
 import { THESIS_CLASS } from 'src/configs/thesis.constance';
 import { TThesisObjectModeType } from 'src/types/thesis.type';
 import { cn } from 'src/lib/utils';

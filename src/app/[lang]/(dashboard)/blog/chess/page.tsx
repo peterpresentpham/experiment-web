@@ -1,13 +1,18 @@
 import { Metadata } from 'next';
 import CssBreadcrumbs from 'src/components/CssBreadcrumbs';
 import { blogMessages } from 'src/i18n/messages/blog';
-import { getMessages } from 'src/i18n/server';
-import { generateAppMetadata } from 'src/services';
+import { getLocale, getMessages } from 'src/i18n/server';
 import GuideView from 'src/views/ChessView/GuideView';
+import { pageMetadata } from 'src/services/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { chess } = await getMessages(blogMessages);
-  return generateAppMetadata(chess.title, chess.description);
+  const [locale, { chess }] = await Promise.all([getLocale(), getMessages(blogMessages)]);
+  return pageMetadata({
+    locale,
+    path: '/blog/chess',
+    title: chess.metaTitle,
+    description: chess.description,
+  });
 }
 
 export default async function Chess({

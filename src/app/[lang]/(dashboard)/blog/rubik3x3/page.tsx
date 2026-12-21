@@ -4,13 +4,18 @@ import CssBreadcrumbs from 'src/components/CssBreadcrumbs';
 import { RUBIK_BASE } from 'src/configs/blog.config';
 import { RUBIK_LEVELS } from 'src/configs/rubikBook.config';
 import { blogMessages } from 'src/i18n/messages/blog';
-import { getMessages } from 'src/i18n/server';
-import { generateAppMetadata } from 'src/services';
+import { getLocale, getMessages } from 'src/i18n/server';
 import GuideView from 'src/views/Rubik3x3View/GuideView';
+import { pageMetadata } from 'src/services/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { rubik } = await getMessages(blogMessages);
-  return generateAppMetadata(rubik.title, rubik.description);
+  const [locale, { rubik }] = await Promise.all([getLocale(), getMessages(blogMessages)]);
+  return pageMetadata({
+    locale,
+    path: RUBIK_BASE,
+    title: rubik.metaTitle,
+    description: rubik.description,
+  });
 }
 
 export default async function Rubik3x3({

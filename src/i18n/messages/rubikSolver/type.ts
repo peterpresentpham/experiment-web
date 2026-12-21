@@ -2,6 +2,7 @@ import type { Face } from 'src/lib/cube/cube';
 
 export type TRubikSolverMessages = {
   title: string;
+  metaTitle: string;
   description: string;
   breadcrumb: string;
   intro: string;

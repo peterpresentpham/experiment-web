@@ -6,7 +6,6 @@ import { toast } from 'sonner';
 import { Button } from 'src/components/shadcn/button';
 import { useMessages } from 'src/i18n/client';
 import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
-import { toFencedCode } from 'src/services/mermaid/document';
 import { tidyCode } from 'src/services/mermaid/tidy-code';
 
 type TProps = { code: string };
@@ -19,12 +18,12 @@ export default function CopyCodeButton({ code }: TProps) {
   async function copy() {
     setIsCopying(true);
     try {
-      const fenced = tidyCode(code).then(toFencedCode);
+      const tidied = tidyCode(code);
       if (typeof ClipboardItem === 'undefined') {
-        await navigator.clipboard.writeText(await fenced);
+        await navigator.clipboard.writeText(await tidied);
       } else {
         // Handed over at once: Safari refuses a copy that starts long after the click.
-        const blob = fenced.then((content) => new Blob([content], { type: 'text/plain' }));
+        const blob = tidied.then((content) => new Blob([content], { type: 'text/plain' }));
         await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
       }
       toast.success(text.editor.copied);

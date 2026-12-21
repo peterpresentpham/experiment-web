@@ -1,13 +1,13 @@
 import { Metadata } from 'next';
 import CssBreadcrumbs from 'src/components/CssBreadcrumbs';
 import { blogMessages } from 'src/i18n/messages/blog';
-import { getMessages } from 'src/i18n/server';
-import { generateAppMetadata } from 'src/services';
+import { getLocale, getMessages } from 'src/i18n/server';
 import GuideView from 'src/views/CaroGuideView/GuideView';
+import { pageMetadata } from 'src/services/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { caro } = await getMessages(blogMessages);
-  return generateAppMetadata(caro.title, caro.description);
+  const [locale, { caro }] = await Promise.all([getLocale(), getMessages(blogMessages)]);
+  return pageMetadata({ locale, path: '/blog/caro', ...caro });
 }
 
 export default async function CaroGuide({

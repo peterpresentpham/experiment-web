@@ -9,6 +9,8 @@ import {
 import { NAV_ITEMS } from 'src/configs/navigation';
 import { RUBIK_BOOK } from 'src/configs/rubikBook.config';
 import { chapterSlug } from 'src/services/rubik/book.utils';
+import { languageAlternates, localizedPath } from 'src/services/seo';
+import { LOCALES } from 'src/i18n/config';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const hrefs = [
@@ -24,5 +26,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     `${RUBIK_BASE}/solver`,
     ...FORMAT_NUMBER_PAGES.map((page) => `${FORMAT_NUMBER_BASE}/${page.slug}`),
   ];
-  return [{ url: SITE_URL }, ...hrefs.map((href) => ({ url: `${SITE_URL}${href}` }))];
+  // Each page in every language, each naming the others, as search engines expect.
+  return ['/', ...hrefs].flatMap((path) => {
+    const languages = Object.fromEntries(
+      Object.entries(languageAlternates(path)).map(([language, href]) => [
+        language,
+        SITE_URL + href,
+      ])
+    );
+    return LOCALES.map((locale) => ({
+      url: SITE_URL + localizedPath(locale, path),
+      alternates: { languages },
+    }));
+  });
 }

@@ -12,6 +12,8 @@ export const rubikBookMessages = defineMessages<{
   levels: Record<TRubikLevel, { label: string; hint: string }>;
   /** Chapter id -> title. */
   chapters: Record<string, string>;
+  /** Chapter id -> what it teaches, for search results. */
+  chapterDescriptions: Record<string, string>;
   /** Section id -> title. The layer-by-layer steps take theirs from the beginner guide. */
   sections: Record<string, string>;
 }>({
@@ -38,6 +40,21 @@ export const rubikBookMessages = defineMessages<{
       hands: 'Holding and turning: finger tricks',
       skills: 'Skills: speed and lookahead',
       plan: 'Roadmap, goals and other methods',
+    },
+    chapterDescriptions: {
+      basics:
+        'How a 3x3 cube is built, how to read move notation (R, U, F...) and how to hold it, before your first solve.',
+      lbl: 'Solve the Rubik 3x3 for the first time with the layer-by-layer method: seven steps and about seven algorithms, with diagrams.',
+      cross:
+        'Solve the cross straight onto the bottom, plan it as a whole during the 15-second inspection, then move on to XCross and colour neutrality.',
+      f2l: 'F2L, the first two layers: from white corners with short inserts to intuitive pairs and the F2L algorithms, with tips.',
+      oll: 'OLL, orienting the last layer: 2-look OLL with 10 algorithms, then all 57 OLL cases with pictures.',
+      pll: 'PLL, permuting the last layer: 2-look PLL with 7 algorithms, then all 21 PLL cases with pictures.',
+      hands:
+        'Finger tricks for every move, the home grip, triggers, fewer regrips and a training plan to turn the cube faster.',
+      skills:
+        'Get faster at the Rubik 3x3: save time, look ahead, finish the last layer with AUF, COLL and ZBLL, and practise the right way.',
+      plan: 'A suggested learning order, goals for each stage and methods other than CFOP, with references.',
     },
     sections: {
       'path-beginner': '1. Beginner path',
@@ -100,6 +117,21 @@ export const rubikBookMessages = defineMessages<{
       hands: 'Cầm và xoay: finger tricks',
       skills: 'Kỹ năng: tốc độ và lookahead',
       plan: 'Lộ trình, mục tiêu và phương pháp khác',
+    },
+    chapterDescriptions: {
+      basics:
+        'Cấu tạo khối Rubik 3x3, cách đọc ký hiệu nước xoay (R, U, F...) và cách cầm khối, trước lần giải đầu tiên.',
+      lbl: 'Giải Rubik 3x3 lần đầu theo phương pháp từng tầng: bảy bước, khoảng bảy công thức, có hình minh hoạ.',
+      cross:
+        'Làm cross (dấu cộng) thẳng xuống mặt dưới, tính trước cả cross trong 15 giây quan sát, rồi tới XCross và giải với mọi màu.',
+      f2l: 'F2L, hai tầng đầu: từ góc trắng với các nước chèn ngắn tới ghép cặp trực giác và các công thức F2L, kèm mẹo.',
+      oll: 'OLL, xoay tầng cuối: OLL 2 bước với 10 công thức, rồi đủ 57 ca OLL có hình.',
+      pll: 'PLL, hoán vị tầng cuối: PLL 2 bước với 7 công thức, rồi đủ 21 ca PLL có hình.',
+      hands:
+        'Finger tricks cho từng nước, cách cầm khối, các trigger, bớt đổi tay và lộ trình luyện để xoay nhanh hơn.',
+      skills:
+        'Giải Rubik 3x3 nhanh hơn: tiết kiệm thời gian, lookahead, tầng cuối với AUF, COLL, ZBLL và cách luyện đúng.',
+      plan: 'Thứ tự học gợi ý, mục tiêu cho từng giai đoạn và các phương pháp khác ngoài CFOP, kèm nguồn tham khảo.',
     },
     sections: {
       'path-beginner': '1. Lộ trình người mới',

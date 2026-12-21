@@ -1,10 +1,17 @@
+import { Metadata } from 'next';
 import { ArrowUpRight, ExternalLink } from 'lucide-react';
-import Link from 'next/link';
+import Link from 'src/components/AppLink';
 import { GithubIcon } from 'src/components/icons';
 import { Badge } from 'src/components/shadcn/badge';
 import { PORTFOLIO_URL, REPO_URL, VISIBLE_NAV_ITEMS } from 'src/configs/navigation';
 import { commonMessages } from 'src/i18n/messages/common';
-import { getMessages } from 'src/i18n/server';
+import { getLocale, getMessages } from 'src/i18n/server';
+import { pageMetadata } from 'src/services/seo';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const [locale, { site }] = await Promise.all([getLocale(), getMessages(commonMessages)]);
+  return pageMetadata({ locale, path: '/', ...site, isFullTitle: true });
+}
 
 export default async function Home() {
   const { home, nav } = await getMessages(commonMessages);

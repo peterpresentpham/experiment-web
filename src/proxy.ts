@@ -28,6 +28,6 @@ export const config = {
   matcher: [
     // Pages only: skip Next internals, API routes, the signaling socket, metadata routes and
     // any path with a file extension (images, sounds, robots.txt, sitemap.xml...).
-    '/((?!_next|api|socket\\.io|opengraph-image|icon|favicon|.*\\..*).*)',
+    '/((?!_next|api|socket\\.io|opengraph-image|apple-icon|icon|favicon|.*\\..*).*)',
   ],
 };

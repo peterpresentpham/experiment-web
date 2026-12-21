@@ -2,9 +2,9 @@ import type { TSudokuMessages } from './type';
 
 export const sudokuEn: TSudokuMessages = {
   meta: {
-    title: 'Sudoku',
+    title: 'Play Sudoku online free',
     description:
-      'Sudoku with four difficulty levels, pencil notes, undo, a daily puzzle and hints that explain the technique.',
+      'Play Sudoku free in your browser: four difficulty levels, a daily puzzle, pencil notes, undo and hints that explain the solving technique.',
   },
   title: 'Sudoku',
   difficulty: { easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert' },

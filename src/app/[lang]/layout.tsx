@@ -10,11 +10,13 @@ import { LOCALES } from 'src/i18n/config';
 import { commonMessages } from 'src/i18n/messages/common';
 import { getLocale, getMessages } from 'src/i18n/server';
 import { THEME_INIT_SCRIPT } from 'src/lib/theme';
+import { TWITTER_CREATOR } from 'src/services/seo';
 import { cn } from 'src/lib/utils';
 import 'src/styles/globals.css';
 
 const inter = Inter({ subsets: ['latin', 'vietnamese'], variable: '--font-inter' });
-const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' });
+// Only code is set in it, which most pages do not show: downloaded when used, not with every page.
+const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', preload: false });
 
 // Only English and Vietnamese exist; any other first segment is a 404.
 export const dynamicParams = false;
@@ -31,15 +33,16 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: APP_NAME, template: `%s | ${APP_NAME}` },
     description: site.description,
     applicationName: APP_NAME,
+    // For pages without metadata of their own, such as a missing page. No address: it would point
+    // them all at the home page.
     openGraph: {
       type: 'website',
       siteName: APP_NAME,
       title: APP_NAME,
       description: site.description,
-      url: '/',
       locale: locale == 'vi' ? 'vi_VN' : 'en_US',
     },
-    twitter: { card: 'summary_large_image', creator: '@PhamHon08928762' },
+    twitter: { card: 'summary_large_image', creator: TWITTER_CREATOR },
   };
 }
 

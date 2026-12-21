@@ -1,5 +1,5 @@
 import { Gamepad2 } from 'lucide-react';
-import Link from 'next/link';
+import Link from 'src/components/AppLink';
 import { CARO_LEVELS } from 'src/configs/caroGuide.config';
 import { caroGuideMessages } from 'src/i18n/messages/caroGuide';
 import { getMessages } from 'src/i18n/server';

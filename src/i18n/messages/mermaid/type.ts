@@ -22,7 +22,7 @@ export type TMermaidMessages = {
   };
   actions: {
     export: string;
-    formats: { svg: string; png: string; md: string };
+    formats: { svg: string; png: string; md: string; docx: string };
     undo: string;
     redo: string;
     share: string;
@@ -40,6 +40,7 @@ export type TMermaidMessages = {
   };
   pages: {
     tidying: string;
+    drawing: (done: number, total: number) => string;
     label: string;
     name: (index: number) => string;
     add: string;

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from 'src/components/AppLink';
 import { Fragment } from 'react';
 import { THESIS_CLASS } from 'src/configs/thesis.constance';
 import { TDivProps } from 'src/types/global';

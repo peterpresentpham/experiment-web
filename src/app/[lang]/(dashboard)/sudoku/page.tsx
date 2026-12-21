@@ -1,12 +1,12 @@
 import { Metadata } from 'next';
 import { sudokuMessages } from 'src/i18n/messages/sudoku';
-import { getMessages } from 'src/i18n/server';
-import { generateAppMetadata } from 'src/services';
+import { getLocale, getMessages } from 'src/i18n/server';
 import SudokuView from 'src/views/SudokuView';
+import { pageMetadata } from 'src/services/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { meta } = await getMessages(sudokuMessages);
-  return generateAppMetadata(meta.title, meta.description);
+  const [locale, { meta }] = await Promise.all([getLocale(), getMessages(sudokuMessages)]);
+  return pageMetadata({ locale, path: '/sudoku', ...meta });
 }
 
 export default function Sudoku() {

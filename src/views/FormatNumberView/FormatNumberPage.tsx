@@ -4,16 +4,21 @@ import CssBreadcrumbs from 'src/components/CssBreadcrumbs';
 import { Separator } from 'src/components/shadcn/separator';
 import { FORMAT_NUMBER_BASE, FORMAT_NUMBER_PAGES } from 'src/configs/blog.config';
 import { blogMessages } from 'src/i18n/messages/blog';
-import { getMessages } from 'src/i18n/server';
-import { generateAppMetadata } from 'src/services';
+import { getLocale, getMessages } from 'src/i18n/server';
+import { pageMetadata } from 'src/services/seo';
 
 type TSlug = (typeof FORMAT_NUMBER_PAGES)[number]['slug'];
 
 const findPage = (slug: TSlug) => FORMAT_NUMBER_PAGES.find((item) => item.slug === slug)!;
 
 export async function formatNumberMetadata(slug: TSlug): Promise<Metadata> {
-  const { formatNumber } = await getMessages(blogMessages);
-  return generateAppMetadata(`${formatNumber.title} | ${formatNumber.pages[findPage(slug).slug]}`);
+  const [locale, { formatNumber }] = await Promise.all([getLocale(), getMessages(blogMessages)]);
+  return pageMetadata({
+    locale,
+    path: `${FORMAT_NUMBER_BASE}/${slug}`,
+    title: `${formatNumber.pages[findPage(slug).slug]} | ${formatNumber.title}`,
+    description: formatNumber.descriptions[slug],
+  });
 }
 
 type TProps = { slug: TSlug; children: ReactNode };

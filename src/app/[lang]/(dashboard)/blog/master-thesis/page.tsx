@@ -1,14 +1,22 @@
 import { Metadata } from 'next';
 import dynamic from 'next/dynamic';
 import CssBreadcrumbs from 'src/components/CssBreadcrumbs';
+import MathJaxProvider from 'src/components/MathJaxProvider';
 import ThesisLoading from 'src/components/Thesis/ThesisLoading';
 import { blogMessages } from 'src/i18n/messages/blog';
-import { getMessages } from 'src/i18n/server';
-import { generateAppMetadata } from 'src/services';
+import { getLocale, getMessages } from 'src/i18n/server';
+import { pageMetadata } from 'src/services/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { thesis } = await getMessages(blogMessages);
-  return generateAppMetadata(thesis.metaTitle, thesis.metaDescription);
+  const [locale, { thesis }] = await Promise.all([getLocale(), getMessages(blogMessages)]);
+  return pageMetadata({
+    locale,
+    path: '/blog/master-thesis',
+    title: thesis.metaTitle,
+    description: thesis.metaDescription,
+    // The thesis's own title, already long.
+    isFullTitle: true,
+  });
 }
 
 const MasterThesisView = dynamic(() => import('src/views/MasterThesisView'), {
@@ -29,8 +37,11 @@ export default async function MasterThesis() {
         ]}
       />
       {/* The thesis itself is only written in English. */}
+      {/* Only the thesis has formulas: MathJax is downloaded here and nowhere else. */}
       <div lang="en">
-        <MasterThesisView />
+        <MathJaxProvider>
+          <MasterThesisView />
+        </MathJaxProvider>
       </div>
     </div>
   );

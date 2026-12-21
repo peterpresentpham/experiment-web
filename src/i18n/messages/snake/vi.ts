@@ -2,9 +2,9 @@ import type { TSnakeMessages } from './type';
 
 export const snakeVi: TSnakeMessages = {
   meta: {
-    title: 'Rắn săn mồi',
+    title: 'Rắn săn mồi: chơi online miễn phí',
     description:
-      'Trò rắn săn mồi kinh điển với ba tốc độ, tường chặn hoặc đi xuyên tường và bảng kỷ lục.',
+      'Chơi rắn săn mồi kinh điển miễn phí trên trình duyệt: ba tốc độ, tường chặn hoặc đi xuyên tường, bảng kỷ lục, chơi được bằng bàn phím và cảm ứng.',
   },
   title: 'Rắn săn mồi',
   settings: { speed: 'Tốc độ', walls: 'Tường' },

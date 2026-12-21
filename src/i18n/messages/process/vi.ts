@@ -3,8 +3,9 @@ import type { TProcessMessages } from './type';
 
 export const processVi: TProcessMessages = {
   meta: {
-    title: 'Bộ lập lịch tiến trình',
-    description: 'Mô phỏng cách hệ điều hành lập lịch các tiến trình trên nhiều nhân CPU.',
+    title: 'Mô phỏng lập lịch tiến trình CPU',
+    description:
+      'Xem trực quan cách hệ điều hành lập lịch các tiến trình trên nhiều nhân CPU, với thuật toán FIFO và Round Robin, chạy từng bước.',
   },
   schedulers: {
     [SchedulerModeType.FIFO]: 'Vào trước, ra trước (FIFO)',

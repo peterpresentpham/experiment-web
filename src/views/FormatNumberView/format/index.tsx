@@ -1,7 +1,7 @@
 'use client';
 
 import { FN, RoundingMode } from '@peter-present/format-number';
-import Link from 'next/link';
+import Link from 'src/components/AppLink';
 import { useMemo, useState } from 'react';
 import { ArticleLI, ArticleUL } from 'src/components/box/ArticleBox';
 import TitleBox from 'src/components/box/TitleBox';

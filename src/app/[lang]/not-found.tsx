@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from 'src/components/AppLink';
 import { Button } from 'src/components/shadcn/button';
 import { commonMessages } from 'src/i18n/messages/common';
 import { getMessages } from 'src/i18n/server';

@@ -3,7 +3,8 @@ import { TSound } from 'src/types/global';
 type TNavText = { title: string; description: string; tag: string };
 
 export type TCommonMessages = {
-  site: { description: string };
+  /** The home page's title, shown as it is, and the site's description. */
+  site: { title: string; description: string };
   nav: {
     caro: TNavText;
     pikachu: TNavText;

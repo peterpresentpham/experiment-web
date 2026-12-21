@@ -2,8 +2,9 @@ import type { TPikachuMessages } from './type';
 
 export const pikachuVi: TPikachuMessages = {
   meta: {
-    title: 'Pikachu',
-    description: 'Game nối thú Pikachu (Onet), bàn cờ biến đổi sau mỗi màn.',
+    title: 'Game Pikachu nối thú online',
+    description:
+      'Chơi Pikachu nối thú (Onet) miễn phí trên trình duyệt: nối các cặp hình giống nhau, bàn dồn theo luật riêng mỗi màn, nhiều bộ hình như phép thuật, món ăn Việt.',
   },
   title: 'Pikachu',
   transforms: {

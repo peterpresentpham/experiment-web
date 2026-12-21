@@ -53,6 +53,8 @@ export default function useCaroMachine({ isOver, move }: TParams) {
   // Bumped to replace a worker that could not move; failures count since the machine last moved.
   const [generation, setGeneration] = useState(0);
   const failuresRef = useRef(0);
+  /** The worker that was last asked to load the hell engines, and for which rule. */
+  const warmedRef = useRef<{ worker: Worker; winMode: string } | null>(null);
 
   const isMachineMode = playMode == 'machine';
   const isMachineTurn = isMachineMode && turn == machineTurn && !isOver;
@@ -60,6 +62,9 @@ export default function useCaroMachine({ isOver, move }: TParams) {
   // The hell level's engines take hundreds of MB: leaving the level replaces the worker, which
   // frees them, rather than keeping them for a level that does not use them.
   const workerKind = !isMachineMode ? null : isHell ? 'hell' : 'search';
+  // The engines download only once a game is under way: the hell level's are about 10 MB, too
+  // much for a visit that only looks at the page. A game saved in progress counts as under way.
+  const isStarted = stepCount > 0 || isMachineTurn;
 
   useCaroLearning({
     // 3x3 has nothing to learn. Which levels played the game is checked by the hook.
@@ -120,21 +125,26 @@ export default function useCaroMachine({ isOver, move }: TParams) {
     };
   }, [workerKind, generation]);
 
-  // Loads the hell level's engines for this rule as soon as the level is picked.
+  // Loads the hell level's engines for this rule when the first game starts. The first move asks
+  // for them anyway; this also reports their progress.
   useEffect(() => {
     const worker = workerRef.current;
-    if (!isHell || !worker) return;
-    // Load times count from the first time the level is picked.
+    if (!isHell || !worker || !isStarted) return;
+    // Once per worker and rule: a new game must not show the engines loading again.
+    const warmed = warmedRef.current;
+    if (warmed?.worker == worker && warmed.winMode == winMode) return;
+    warmedRef.current = { worker, winMode };
+    // Load times count from the start of the first game.
     timingRef.current.loadSince ??= performance.now();
     post(worker, { type: 'warm-up', winMode });
-  }, [isHell, winMode, generation]);
+  }, [isHell, isStarted, winMode, generation]);
 
-  // Easy to hard play Tengen on boards above 3x3: its download starts when the level is picked.
+  // Easy to hard play Tengen on boards above 3x3: its download starts with the first game.
   useEffect(() => {
     const worker = workerRef.current;
-    if (workerKind != 'search' || size == 3 || !worker) return;
+    if (workerKind != 'search' || size == 3 || !worker || !isStarted) return;
     post(worker, { type: 'preload-levels' });
-  }, [workerKind, size, generation]);
+  }, [workerKind, size, isStarted, generation]);
 
   // A new position (a move, undo or new game) ends the wait of the one before; a new game (or
   // taking every move back) starts a new timing log. Runs before the move request below.

@@ -2,8 +2,9 @@ import type { TPikachuMessages } from './type';
 
 export const pikachuEn: TPikachuMessages = {
   meta: {
-    title: 'Pikachu',
-    description: 'Pikachu (Onet) tile matching with board transforms between rounds.',
+    title: 'Pikachu tile matching game (Onet) online',
+    description:
+      'Play Pikachu (Onet) tile matching free in your browser: link pairs of matching tiles, the board shifts by a new rule each round, with several tile sets.',
   },
   title: 'Pikachu',
   transforms: {

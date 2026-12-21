@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import Link from 'next/link';
+import Link from 'src/components/AppLink';
 import type { TTocChapter } from 'src/services/rubik/book.utils';
 import { cn } from 'src/lib/utils';
 

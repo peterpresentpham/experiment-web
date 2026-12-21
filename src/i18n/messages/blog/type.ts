@@ -19,11 +19,14 @@ export type TBlogMessages = {
     title: string;
     docs: string;
     pages: Record<TFormatNumberSlug, string>;
+    /** What each page is about, for search results. */
+    descriptions: Record<TFormatNumberSlug, string>;
   };
-  chess: { title: string; description: string };
+  chess: { title: string; metaTitle: string; description: string };
   caro: { title: string; description: string };
   rubik: {
     title: string;
+    metaTitle: string;
     description: string;
     algorithmsTitle: string;
     algorithmsDescription: string;

@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from 'src/components/AppLink';
 import { Fragment, ReactNode, useEffect, useState } from 'react';
 import { TTableOfContentType } from 'src/types/thesis.type';
 import { buildTableOfContent } from 'src/services/thesis/table-of-content';

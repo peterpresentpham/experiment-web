@@ -1,7 +1,7 @@
 'use client';
 
 import { Menu } from 'lucide-react';
-import Link from 'next/link';
+import Link from 'src/components/AppLink';
 import { useEffect, useState } from 'react';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from 'src/components/shadcn/sheet';
 import { cn } from 'src/lib/utils';

@@ -11,9 +11,9 @@ import {
 import { useMessages } from 'src/i18n/client';
 import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
 
-export type TExportFormat = 'svg' | 'png' | 'md';
+export type TExportFormat = 'svg' | 'png' | 'md' | 'docx';
 
-const FORMATS: TExportFormat[] = ['svg', 'png', 'md'];
+const FORMATS: TExportFormat[] = ['svg', 'png', 'md', 'docx'];
 
 /** A select that acts as a menu: picking a format exports it and the label comes back. */
 export default function ExportSelect({ onExport }: { onExport: (format: TExportFormat) => void }) {

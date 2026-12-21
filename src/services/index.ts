@@ -1,5 +1,3 @@
-import { Metadata } from 'next';
-import { APP_NAME } from 'src/configs/constance';
 import { TPosition } from 'src/types/global';
 
 /**
@@ -24,23 +22,6 @@ export function randomSubGroup(range: number): number[] {
  */
 export function formatText(s: string, frac = 3): string {
   return s.length > frac * 2 + 5 ? `${s.substring(0, frac)}...${s.slice(-frac)}` : s;
-}
-
-export function generateAppMetadata(title: string, description?: string): Metadata {
-  // Page-level openGraph/twitter replace the layout's objects, so repeat the shared fields.
-  const images = ['/opengraph-image'];
-  return {
-    title,
-    description,
-    openGraph: {
-      type: 'website',
-      siteName: APP_NAME,
-      title: `${title} | ${APP_NAME}`,
-      description,
-      images,
-    },
-    twitter: { card: 'summary_large_image', title: `${title} | ${APP_NAME}`, description, images },
-  };
 }
 
 /**

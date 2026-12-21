@@ -1,7 +1,7 @@
 'use client';
 
 import { Menu } from 'lucide-react';
-import Link from 'next/link';
+import Link from 'src/components/AppLink';
 import { usePathname } from 'next/navigation';
 import { ReactNode } from 'react';
 import { VISIBLE_NAV_ITEMS } from 'src/configs/navigation';

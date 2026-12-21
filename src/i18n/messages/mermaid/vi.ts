@@ -2,9 +2,9 @@ import type { TMermaidMessages } from './type';
 
 export const mermaidVi: TMermaidMessages = {
   meta: {
-    title: 'Vẽ biểu đồ Mermaid',
+    title: 'Vẽ biểu đồ Mermaid online miễn phí',
     description:
-      'Vẽ biểu đồ Mermaid online bằng cách kéo thả hoặc viết code. Miễn phí, không cần tài khoản.',
+      'Vẽ biểu đồ Mermaid online: kéo thả trên hình hoặc viết code, nhiều trang, docs kèm sơ đồ, xuất SVG, PNG, Markdown và Word. Miễn phí, không cần tài khoản.',
   },
   title: 'Vẽ Mermaid',
   templates: {
@@ -79,7 +79,12 @@ export const mermaidVi: TMermaidMessages = {
   },
   actions: {
     export: 'Xuất',
-    formats: { svg: 'SVG (trang này)', png: 'PNG (trang này)', md: 'MD (tất cả các trang)' },
+    formats: {
+      svg: 'SVG (trang này)',
+      png: 'PNG (trang này)',
+      md: 'MD (tất cả các trang)',
+      docx: 'DOCX (tất cả các trang, sơ đồ là ảnh)',
+    },
     undo: 'Hoàn tác',
     redo: 'Làm lại',
     share: 'Chép link',
@@ -161,6 +166,7 @@ export const mermaidVi: TMermaidMessages = {
   },
   pages: {
     tidying: 'Đang sắp gọn code…',
+    drawing: (done, total) => `Đang vẽ sơ đồ ${done}/${total}…`,
     label: 'Các trang',
     name: (index) => `Trang ${index}`,
     add: 'Thêm trang',

@@ -114,6 +114,8 @@ Report failures as they are; do not claim a check you did not run.
 - When work is done, summarise what changed and how it was checked, then ask whether to commit.
 - When asked to commit, put all current changes in a single commit; do not split them into several
   unless the user asks for that.
+- Keep commit messages short: at most 3 sentences in all, the `type(scope): ...` subject line
+  included. The `Co-Authored-By` line does not count.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

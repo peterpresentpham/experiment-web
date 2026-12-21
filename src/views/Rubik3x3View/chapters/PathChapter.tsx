@@ -1,5 +1,5 @@
 import { Search, Sparkles } from 'lucide-react';
-import Link from 'next/link';
+import Link from 'src/components/AppLink';
 import { RUBIK_BASE } from 'src/configs/blog.config';
 import { RUBIK_LEVELS, RUBIK_PATHS } from 'src/configs/rubikBook.config';
 import { defineMessages } from 'src/i18n/define';

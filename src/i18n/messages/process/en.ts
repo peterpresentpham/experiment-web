@@ -3,8 +3,9 @@ import type { TProcessMessages } from './type';
 
 export const processEn: TProcessMessages = {
   meta: {
-    title: 'Process Scheduler',
-    description: 'Visualize how an operating system schedules processes across CPU cores.',
+    title: 'CPU process scheduling simulator',
+    description:
+      'See how an operating system schedules processes across several CPU cores, with FIFO and Round Robin, step by step.',
   },
   schedulers: {
     [SchedulerModeType.FIFO]: 'First In, First Out',

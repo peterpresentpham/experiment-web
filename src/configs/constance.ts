@@ -1,7 +1,7 @@
-import { Be_Vietnam_Pro } from 'next/font/google';
 import { SchedulerModeType } from 'src/types/process.type';
 
-export const APP_NAME = 'Experiment App';
+// The name shown in the header and on the home page.
+export const APP_NAME = 'Experiment Web';
 export const MAX_CARO_BOARD_SIZE = 50;
 // Smallest caro cell (px) that is still easy to tap; a board that would need smaller cells scrolls.
 export const MIN_CARO_CELL_SIZE = 28;
@@ -36,9 +36,3 @@ export const ProcessSchedulerConfigs: Record<
 
 export const SITE_URL = 'https://experiment.peter-present.xyz';
 export const GTM_ID = 'GTM-W3M57J7H';
-
-export const beVietnamPro = Be_Vietnam_Pro({
-  subsets: ['vietnamese'],
-  weight: ['400', '700'],
-  variable: '--font-be-vietnam-pro',
-});

@@ -1,13 +1,13 @@
 import { Metadata } from 'next';
-import Link from 'next/link';
+import Link from 'src/components/AppLink';
 import { BLOG_TOPICS } from 'src/configs/blog.config';
 import { blogMessages } from 'src/i18n/messages/blog';
-import { getMessages } from 'src/i18n/server';
-import { generateAppMetadata } from 'src/services';
+import { getLocale, getMessages } from 'src/i18n/server';
+import { pageMetadata } from 'src/services/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { meta } = await getMessages(blogMessages);
-  return generateAppMetadata(meta.title, meta.description);
+  const [locale, { meta }] = await Promise.all([getLocale(), getMessages(blogMessages)]);
+  return pageMetadata({ locale, path: '/blog', ...meta });
 }
 
 export default async function Blog() {

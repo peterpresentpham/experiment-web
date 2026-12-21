@@ -2,6 +2,7 @@ import type { TRubikSolverMessages } from './type';
 
 export const rubikSolverVi: TRubikSolverMessages = {
   title: 'Giải Rubik',
+  metaTitle: 'Giải Rubik 3x3 online theo màu khối của bạn',
   description:
     'Tô màu khối Rubik 3x3 đang xáo của bạn, hoặc quét bằng camera, rồi xem lời giải khoảng 20 nước trên khối 3D.',
   breadcrumb: 'giải khối',

@@ -1,7 +1,8 @@
 export const caroEn = {
   meta: {
-    title: 'Caro',
-    description: 'Caro (five-in-a-row) with offline, online peer-to-peer and blind modes.',
+    title: 'Play Caro (Gomoku) online vs computer or friends',
+    description:
+      'Play caro (Gomoku, five in a row) free in your browser: against the computer from Easy to Hell or online with a friend, with blocked ends and a blind mode.',
   },
   title: 'Caro',
   status: {

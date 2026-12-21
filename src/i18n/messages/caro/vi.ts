@@ -2,8 +2,9 @@ import type { TCaroMessages } from './en';
 
 export const caroVi: TCaroMessages = {
   meta: {
-    title: 'Caro',
-    description: 'Cờ caro năm quân liên tiếp: chơi offline, online ngang hàng và chế độ bịt mắt.',
+    title: 'Chơi cờ caro online với máy và bạn bè',
+    description:
+      'Chơi caro (năm quân liên tiếp) miễn phí trên trình duyệt: đấu với máy từ Dễ đến Địa ngục, chơi online với bạn bè, luật chặn hai đầu và chế độ bịt mắt.',
   },
   title: 'Caro',
   status: {

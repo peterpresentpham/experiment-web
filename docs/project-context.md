@@ -36,6 +36,7 @@ in `src/app/[lang]/(mermaid)/`, without the site navigation:
 | `src/states/`, `src/context/`, `src/hooks/` | Zustand stores, providers, hooks.                               |
 | `src/workers/`                              | Web Workers (e.g. the caro machine search, Tengen helpers).     |
 | `src/i18n/`                                 | Locale config and all UI text (`messages/`).                    |
+| `src/assets/`                               | Files the server reads, such as the fonts of preview images.    |
 | `src/types/`                                | Shared types.                                                   |
 | `src/configs/`, `src/lib/`                  | Static configuration and small shared utilities.                |
 | `src/server/`                               | The WebRTC signaling server.                                    |

@@ -5,11 +5,13 @@ import { toast } from 'sonner';
 import { Button } from 'src/components/shadcn/button';
 import { useMessages } from 'src/i18n/client';
 import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
-import { downloadBlob, svgToPng, withFixedSize } from 'src/services/mermaid/export';
+import { downloadBlob, withFixedSize } from 'src/services/mermaid/export';
+import { diagramPng } from 'src/services/mermaid/export-image';
 import { renderMermaid } from 'src/services/mermaid/render';
 import { encodeDiagram, SHARE_PARAM } from 'src/services/mermaid/share';
 import { useMermaidStore } from 'src/states/mermaid.state';
-import ExportSelect from './ExportSelect';
+import ExportSelect, { TExportFormat } from './ExportSelect';
+import useDocxExport from './useDocxExport';
 import useDiagramFile from './useDiagramFile';
 
 type TProps = {
@@ -22,6 +24,7 @@ type TProps = {
 export default function ShareActions({ code, name }: TProps) {
   const text = useMessages(mermaidMessages);
   const { save } = useDiagramFile();
+  const exportDocx = useDocxExport();
 
   async function copyLink() {
     try {
@@ -38,26 +41,27 @@ export default function ShareActions({ code, name }: TProps) {
   async function download(format: 'svg' | 'png') {
     try {
       const { groupAreas } = useMermaidStore.getState();
-      const svg = await renderMermaid(code, false, { groupAreas });
       const blob =
         format === 'svg'
-          ? new Blob([withFixedSize(svg)], { type: 'image/svg+xml' })
-          : await svgToPng(svg, '#ffffff').catch(async () =>
-              // The browser refused HTML labels in an image: SVG text, without font sizes.
-              svgToPng(
-                await renderMermaid(code, false, { groupAreas, htmlLabels: false }),
-                '#ffffff'
-              )
-            );
+          ? new Blob([withFixedSize(await renderMermaid(code, false, { groupAreas }))], {
+              type: 'image/svg+xml',
+            })
+          : (await diagramPng(code, groupAreas)).blob;
       downloadBlob(blob, `${name}.${format}`);
     } catch {
       toast.error(text.exportFailed);
     }
   }
 
+  function exportAs(format: TExportFormat) {
+    if (format === 'md') return save();
+    if (format === 'docx') return exportDocx();
+    return download(format);
+  }
+
   return (
     <>
-      <ExportSelect onExport={(format) => void (format === 'md' ? save() : download(format))} />
+      <ExportSelect onExport={(format) => void exportAs(format)} />
       <Button size="sm" aria-label={text.actions.share} onClick={() => void copyLink()}>
         <Link2 />
         <span className="hidden sm:inline">{text.actions.share}</span>

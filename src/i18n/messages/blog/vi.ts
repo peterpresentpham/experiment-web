@@ -2,9 +2,9 @@ import type { TBlogMessages } from './type';
 
 export const blogVi: TBlogMessages = {
   meta: {
-    title: 'Blog',
+    title: 'Blog: Rubik, cờ vua, caro và lập trình',
     description:
-      'Ghi chép về chứng minh không tiết lộ tri thức, account abstraction, thư viện định dạng số và cách giải Rubik.',
+      'Hướng dẫn Rubik 3x3, cờ vua và caro theo cấp độ, tài liệu thư viện định dạng số và luận văn về ví account abstraction dùng chứng minh không tiết lộ tri thức.',
   },
   title: 'Blog',
   intro: 'Các bài viết dài và tài liệu thư viện, chuyển về từ blog cũ của tôi.',
@@ -54,9 +54,25 @@ export const blogVi: TBlogMessages = {
       format: 'Format',
       types: 'Kiểu dữ liệu',
     },
+    descriptions: {
+      'getting-started':
+        'Cài đặt @peter-present/format-number, thư viện JavaScript và TypeScript không phụ thuộc gói nào, định dạng số ở mọi độ lớn bằng phép tính trên chuỗi.',
+      round:
+        'round() trong @peter-present/format-number: làm tròn số, chuỗi hoặc bigint tới số chữ số thập phân mong muốn, theo kiểu half, up, down, truncate hoặc banker.',
+      compact:
+        'compact() trong @peter-present/format-number: rút gọn số lớn thành chuỗi dễ đọc như 1.2K, 3.4M hay 5B, có làm tròn.',
+      io: 'parseNum() và các hàm bỏ số 0 của @peter-present/format-number: đọc tiền tệ, dấu phẩy, dấu gạch dưới và ký hiệu khoa học thành chuỗi số thập phân.',
+      notation:
+        'Ký hiệu khoa học (1.23e+5) và chỉ số dưới (0.0₄123) trong @peter-present/format-number, cho số rất lớn và rất nhỏ.',
+      format:
+        'FN(), API nối chuỗi của @peter-present/format-number: làm tròn, rút gọn, thêm tiền tố, hậu tố và chọn ký hiệu trong một chuỗi lệnh dễ đọc.',
+      types:
+        'Các kiểu TypeScript của @peter-present/format-number: NumberType, RoundingMode, cấu hình làm tròn, cấu hình định dạng và giao diện FN.',
+    },
   },
   chess: {
     title: 'Cờ vua',
+    metaTitle: 'Học cờ vua: luật, khai cuộc, chiến thuật',
     description:
       'Hướng dẫn học cờ vua theo cấp độ: luật chơi, cách đi từng quân, rồi khai cuộc, chiến thuật và tàn cuộc, với bàn cờ 3D.',
   },
@@ -67,6 +83,7 @@ export const blogVi: TBlogMessages = {
   },
   rubik: {
     title: 'Rubik 3x3',
+    metaTitle: 'Cách giải Rubik 3x3 từ cơ bản đến nâng cao',
     description:
       'Hướng dẫn giải Rubik 3x3 theo cấp độ: người mới, trung cấp, chuyên nghiệp. Đủ OLL, PLL, F2L, có hình minh hoạ.',
     algorithmsTitle: 'Rubik 3x3 | Tra cứu công thức',

@@ -10,8 +10,8 @@ import { LOCALES } from 'src/i18n/config';
 import { commonMessages } from 'src/i18n/messages/common';
 import { getLocale, getMessages } from 'src/i18n/server';
 import { THEME_INIT_SCRIPT } from 'src/lib/theme';
-import { TWITTER_CREATOR } from 'src/services/seo';
 import { cn } from 'src/lib/utils';
+import { TWITTER_CREATOR } from 'src/services/seo';
 import 'src/styles/globals.css';
 
 const inter = Inter({ subsets: ['latin', 'vietnamese'], variable: '--font-inter' });

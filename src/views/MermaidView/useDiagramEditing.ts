@@ -25,6 +25,7 @@ import {
 import { addFrame, canConnect, moveInto, parentOf } from 'src/services/mermaid/flowchart.frames';
 import { isTransparent, setTransparent } from 'src/services/mermaid/flowchart.style';
 import { serializeFlowchart } from 'src/services/mermaid/flowchart.serialize';
+import { addComponent, TComponent } from 'src/services/mermaid/shared-nodes';
 import { useMermaidStore } from 'src/states/mermaid.state';
 import { TFlowchart, TFlowShape } from 'src/types/mermaid.type';
 
@@ -75,6 +76,17 @@ export default function useDiagramEditing(chart: TFlowchart | null) {
     let next = from ? connect(added.chart, from, added.id) : added.chart;
     if (frame) next = moveInto(next, added.id, frame) ?? next;
     select(next, { type: 'node', id: added.id });
+  }
+
+  /** A component of the project, placed and linked as `create` does; selected if already here. */
+  function reuse(component: TComponent, { from, frame }: { from?: string; frame?: string } = {}) {
+    if (!chart) return;
+    const added = addComponent(chart, component, from);
+    if (!added.isNew) return setSelection({ type: 'node', id: added.id });
+    let next = from ? connect(added.chart, from, added.id) : added.chart;
+    if (frame) next = moveInto(next, added.id, frame) ?? next;
+    setCode(serializeFlowchart(next));
+    setSelection({ type: 'node', id: added.id });
   }
 
   /**
@@ -219,6 +231,7 @@ export default function useDiagramEditing(chart: TFlowchart | null) {
     refuse,
     commit,
     create,
+    reuse,
     createFrame,
     insert,
     link,

@@ -17,6 +17,7 @@ import {
   TextRun,
   WidthType,
 } from 'docx';
+import { TPageLevel } from 'src/types/mermaid.type';
 import { parseDocs } from './docs-markdown';
 
 /** A diagram as a picture, sized in CSS pixels. */
@@ -28,7 +29,11 @@ export type TDocxPage = {
   image?: TDocxImage;
   code: string;
   docs?: string;
+  /** Pages under another are titled one heading level lower. */
+  level?: TPageLevel;
 };
+
+const TITLES = [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3];
 
 /** The writing area of an A4 page with Word's default margins, in pixels at 96 to the inch. */
 const MAX_WIDTH = 600;
@@ -225,7 +230,7 @@ export function toDocx(pages: TDocxPage[]) {
   const children = pages.flatMap((page, index) => [
     new Paragraph({
       text: page.name,
-      heading: HeadingLevel.HEADING_1,
+      heading: TITLES[page.level ?? 0],
       // Each page of the editor starts a page of its own.
       pageBreakBefore: index > 0,
     }),

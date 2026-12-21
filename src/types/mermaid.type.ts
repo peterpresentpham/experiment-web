@@ -74,7 +74,12 @@ export type TMermaidTab = {
   code: string | null;
   /** Markdown written about the diagram; missing when there is none. */
   docs?: string;
+  /** Depth under the pages before it, as in an outline; missing for a page of its own. */
+  level?: TPageLevel;
 };
+
+/** 0 for a page of its own, 1 for a page under it, 2 for a page under that one. */
+export type TPageLevel = 0 | 1 | 2;
 
 export type TSeqKind = 'participant' | 'actor';
 

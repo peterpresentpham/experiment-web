@@ -5,6 +5,7 @@ import { SHAPE_DRAG_TYPE, TPaletteItem } from './ShapePalette';
 import { TTarget } from 'src/services/mermaid/drag';
 import { TNudge } from 'src/services/mermaid/neighbor';
 import { targetAt } from './targetAt';
+import { TComponent } from 'src/services/mermaid/shared-nodes';
 import useDiagramEditing from './useDiagramEditing';
 
 const NUDGE_KEYS: Partial<Record<string, TNudge>> = {
@@ -41,6 +42,12 @@ export default function useDiagramCommands(
     const frame = selection?.type === 'frame' ? selection.id : undefined;
     if (item === 'frame') editing.createFrame({ wrap: node, parent: frame });
     else editing.create(item, { from: node, frame });
+  }
+
+  function onReuse(component: TComponent) {
+    const node = selection?.type === 'node' ? selection.id : undefined;
+    const frame = selection?.type === 'frame' ? selection.id : undefined;
+    editing.reuse(component, { from: node, frame });
   }
 
   /** The "add" button of the selection bar. */
@@ -94,5 +101,5 @@ export default function useDiagramCommands(
     } else editText(target);
   }
 
-  return { onDrop, onPaletteClick, addFromSelection, onKeyDown, onDoubleClick };
+  return { onDrop, onPaletteClick, onReuse, addFromSelection, onKeyDown, onDoubleClick };
 }

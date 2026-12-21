@@ -1,11 +1,15 @@
 'use client';
 
 import { Editor, EditorContent, useEditor, useEditorState } from '@tiptap/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMessages } from 'src/i18n/client';
 import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
 import { DOCS_EXTENSIONS, parseDocs, serializeDocs } from 'src/services/mermaid/docs-markdown';
+import { useMermaidStore } from 'src/states/mermaid.state';
 import DocsToolbar from './DocsToolbar';
+
+/** Text with its spaces evened out, to compare what the docs show with what a note quotes. */
+const squash = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 type TProps = {
   /** Read once: from then on the editor holds the docs. */
@@ -56,6 +60,32 @@ export default function DocsEditor({ initialDocs, onChange }: TProps) {
       onChange(written === opened.written ? opened.docs : written);
     },
   });
+  const target = useMermaidStore((state) => state.docsTarget);
+
+  // Shows the paragraph a shape's mention came from, selected.
+  useEffect(() => {
+    if (!target) return;
+    const wanted = squash(target).slice(0, 60);
+    let range: { from: number; to: number } | null = null;
+    editor.state.doc.descendants((node, position) => {
+      if (range) return false;
+      if (!node.isTextblock) return true;
+      if (squash(node.textContent).includes(wanted))
+        range = { from: position + 1, to: position + node.nodeSize - 1 };
+      return false;
+    });
+    // After the editor is on the page: a panel just opened shows it a moment later.
+    const frame = requestAnimationFrame(() => {
+      useMermaidStore.getState().fn.clearDocsTarget();
+      if (!range || editor.isDestroyed) return;
+      editor.chain().focus().setTextSelection(range).run();
+      const { node } = editor.view.domAtPos(range.from);
+      const element = node instanceof Element ? node : node.parentElement;
+      element?.scrollIntoView({ block: 'center' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [editor, target]);
+
   const isEmpty = useEditorState({ editor, selector: (state) => state.editor.isEmpty });
 
   return (

@@ -46,6 +46,21 @@ export type TMermaidMessages = {
     add: string;
     rename: string;
     tabHint: string;
+    indent: string;
+    outdent: string;
+    subpages: (name: string, count: number) => string;
+    menuHint: string;
+    all: string;
+    allCount: (count: number) => string;
+    actions: (name: string) => string;
+    addSub: string;
+    addSubTo: (name: string) => string;
+    moveInto: string;
+    moveIntoTitle: (name: string) => string;
+    toTop: string;
+    back: string;
+    noParent: string;
+    toggle: (name: string) => string;
     duplicate: string;
     copyName: (name: string) => string;
     close: (name: string) => string;
@@ -103,6 +118,36 @@ export type TMermaidMessages = {
   };
   exportFailed: string;
   sidePanel: { label: string; code: string; docs: string };
+  notes: {
+    label: (name: string) => string;
+    placeholder: string;
+    /** The heading of the notes section the docs get. */
+    heading: string;
+    mentions: string;
+    show: string;
+    sharedWith: (names: string) => string;
+    savedOn: (page: string) => string;
+    pageId: string;
+    sharedId: string;
+    share: string;
+    shareHint: string;
+    link: string;
+    unshare: string;
+    useExisting: string;
+    alsoOn: string;
+    onPage: (page: string) => string;
+    openPage: (page: string) => string;
+  };
+  library: {
+    open: string;
+    title: string;
+    hint: string;
+    shared: string;
+    copies: string;
+    search: string;
+    empty: string;
+    here: string;
+  };
   docs: {
     editor: string;
     placeholder: string;

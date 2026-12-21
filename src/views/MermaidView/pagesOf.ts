@@ -14,5 +14,6 @@ export function pagesOf(
     name: tab.name ?? text.firstName,
     code: tab.code === null ? text.blank : withGroups(tab.code, text.member),
     docs: tab.docs,
+    level: tab.level,
   }));
 }

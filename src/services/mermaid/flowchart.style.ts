@@ -32,7 +32,7 @@ function classesOf(chart: TFlowchart, id: string) {
 }
 
 /** The rules that apply to an element: those of its classes, then its own, which win. */
-function rulesOf(chart: TFlowchart, id: string) {
+export function rulesOf(chart: TFlowchart, id: string) {
   const classes = classesOf(chart, id);
   const fromClasses = chart.directives.flatMap((directive) => {
     const match = /^classDef\s+(\S+)\s+(.+?);?$/.exec(directive);

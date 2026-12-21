@@ -7,10 +7,13 @@ import { useMessages } from 'src/i18n/client';
 import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
 import { svgSize } from 'src/services/mermaid/export';
 import { isTransparent } from 'src/services/mermaid/flowchart.style';
+import { renameNode } from 'src/services/mermaid/shared-nodes';
 import { TFlowParseResult } from 'src/types/mermaid.type';
 import DragOverlay from './DragOverlay';
 import InlineLabel from './InlineLabel';
+import ComponentLibrary from './ComponentLibrary';
 import ManyBar from './ManyBar';
+import NodeNotes from './NodeNotes';
 import SelectionBar from './SelectionBar';
 import ShapePalette, { SHAPE_DRAG_TYPE } from './ShapePalette';
 import SearchMarks from './SearchMarks';
@@ -56,6 +59,8 @@ export default function DiagramPanel({ code, parsed, svg, isCurrent, error }: TP
   const inline = useInlineEdit(container, chart, editing);
   const commands = useDiagramCommands(editing, nudge, inline.open);
 
+  const selectedNode =
+    selection?.type === 'node' ? chart?.nodes.find(({ id }) => id === selection.id) : undefined;
   const isEmpty = chart?.nodes.length === 0;
   const isCodeOnly = !parsed.ok && parsed.reason === 'notFlowchart';
   const hint = chart ? text.diagram.hint : isCodeOnly ? text.diagram.codeOnly : '';
@@ -78,7 +83,11 @@ export default function DiagramPanel({ code, parsed, svg, isCurrent, error }: TP
       )}
 
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        {chart && <ShapePalette onAdd={commands.onPaletteClick} />}
+        {chart && (
+          <ShapePalette onAdd={commands.onPaletteClick}>
+            <ComponentLibrary chart={chart} onAdd={commands.onReuse} />
+          </ShapePalette>
+        )}
         <div
           ref={container}
           tabIndex={-1}
@@ -173,6 +182,16 @@ export default function DiagramPanel({ code, parsed, svg, isCurrent, error }: TP
               onNudge={nudge}
               onRemove={editing.remove}
               onClose={() => editing.setSelection(null)}
+            />
+          )}
+          {selectedNode && !editing.connectingFrom && (
+            <NodeNotes
+              key={selectedNode.id}
+              node={selectedNode}
+              onShare={(id) =>
+                chart &&
+                editing.commit(renameNode(chart, selectedNode.id, id), { type: 'node', id })
+              }
             />
           )}
           {chart && selection && selection.type !== 'many' && !editing.connectingFrom && (

@@ -22,6 +22,8 @@ const CONTENT = 'flex min-h-0 flex-col';
 /** The panel next to the diagram: its code, or the docs written about it. See `MermaidHeader`. */
 export default function SidePanel({ tab, code, status, errorLine }: TProps) {
   const setDocs = useMermaidStore((state) => state.fn.setDocs);
+  // The editor reads the docs once: written from outside, such as a shape's note, it starts again.
+  const docsRevision = useMermaidStore((state) => state.docsRevision);
 
   return (
     <section className="flex h-80 min-h-0 min-w-0 flex-col overflow-hidden rounded-md border bg-card lg:h-auto">
@@ -29,7 +31,11 @@ export default function SidePanel({ tab, code, status, errorLine }: TProps) {
         <CodePanel code={code} status={status} errorLine={errorLine} />
       </TabsContent>
       <TabsContent value="docs" className={CONTENT}>
-        <DocsPanel docs={tab.docs ?? ''} onChange={(docs) => setDocs(tab.id, docs)} />
+        <DocsPanel
+          key={docsRevision}
+          docs={tab.docs ?? ''}
+          onChange={(docs) => setDocs(tab.id, docs)}
+        />
       </TabsContent>
     </section>
   );

@@ -55,7 +55,13 @@ function PaletteItem({ item, name, label, children, onAdd }: TItemProps) {
   );
 }
 
-export default function ShapePalette({ onAdd }: { onAdd: (item: TPaletteItem) => void }) {
+type TProps = {
+  onAdd: (item: TPaletteItem) => void;
+  /** Items placed before the shapes. */
+  children?: ReactNode;
+};
+
+export default function ShapePalette({ onAdd, children }: TProps) {
   const { palette } = useMessages(mermaidMessages);
 
   return (
@@ -72,6 +78,7 @@ export default function ShapePalette({ onAdd }: { onAdd: (item: TPaletteItem) =>
       >
         <SquareDashed className="size-6 text-foreground" />
       </PaletteItem>
+      {children}
       {SHAPES.map((shape) => (
         <PaletteItem
           key={shape}

@@ -1,6 +1,7 @@
 import { resetRuntimeFields } from 'src/services/process.utils';
 import {
   TProcessDataObject,
+  TProcessDisplayMode,
   TProcessStoreStatus,
   TProcess,
   SchedulerModeType,
@@ -14,7 +15,7 @@ interface TProcessMetadataType {
   status: TProcessStoreStatus;
   interval: number;
   maxBlockTaskPerSlice: number;
-  displayMode: 'chart' | 'column';
+  displayMode: TProcessDisplayMode;
 }
 
 interface TProcessStateType extends TProcessMetadataType {

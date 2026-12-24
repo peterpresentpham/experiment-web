@@ -52,15 +52,15 @@ export default function MetricDialog(props: DialogProps) {
   return (
     <Dialog {...props} open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="h-8 border-x border-transparent hover:border-border">
+        <Button size="sm" variant="outline">
           {metrics.trigger}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl opacity-80">
+      <DialogContent aria-describedby={undefined} className="sm:max-w-2xl">
         <DialogHeader>{metrics.title}</DialogHeader>
-        <div className="flex min-w-[320px] flex-1 flex-col gap-2 px-3 py-2 text-xs">
+        <div className="flex min-w-0 flex-1 flex-col gap-3 text-sm">
           <div className="flex flex-wrap items-center gap-3 text-foreground">
-            <div className="bg-muted px-2 py-1">
+            <div className="rounded-md bg-muted px-2.5 py-1">
               {metrics.avgTurnaround}:{' '}
               <span className="font-semibold">
                 {globalMetric.turnaroundTime !== undefined
@@ -68,13 +68,13 @@ export default function MetricDialog(props: DialogProps) {
                   : '—'}
               </span>
             </div>
-            <div className="bg-muted px-2 py-1">
+            <div className="rounded-md bg-muted px-2.5 py-1">
               {metrics.avgWaiting}:{' '}
               <span className="font-semibold">
                 {globalMetric.waitingTime !== undefined ? globalMetric.waitingTime.toFixed(2) : '—'}
               </span>
             </div>
-            <div className="bg-muted px-2 py-1">
+            <div className="rounded-md bg-muted px-2.5 py-1">
               {metrics.avgResponse}:{' '}
               <span className="font-semibold">
                 {globalMetric.responseTime !== undefined

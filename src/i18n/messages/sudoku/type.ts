@@ -21,7 +21,6 @@ export type TSudokuMessages = {
   difficulty: Record<TSudokuDifficulty, string>;
   modes: { random: string; daily: string };
   status: {
-    time: (time: string) => string;
     mistakes: (count: number) => string;
     hints: (count: number) => string;
     generating: string;
@@ -40,6 +39,18 @@ export type TSudokuMessages = {
     daily: string;
     reveal: string;
     dismiss: string;
+  };
+  newGame: { difficulty: string; random: string };
+  stats: {
+    title: string;
+    wins: string;
+    best: string;
+    daily: string;
+    dailyHint: string;
+    previousMonth: string;
+    nextMonth: string;
+    /** `time` is null for a day not solved yet. */
+    day: (date: string, time: string | null) => string;
   };
   board: {
     label: string;

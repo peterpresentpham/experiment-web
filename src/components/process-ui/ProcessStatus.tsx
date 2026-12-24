@@ -18,7 +18,7 @@ export default function ProcessStatus({ state, rootprops }: TProps) {
         'text-xs font-semibold uppercase',
         {
           'text-info': state == ProcessStatusType.NEW,
-          'text-warning-foreground': state == ProcessStatusType.READY,
+          'text-warning-foreground dark:text-warning': state == ProcessStatusType.READY,
           'text-success': state == ProcessStatusType.RUNNING,
           'text-primary': state == ProcessStatusType.WAITING,
           'text-muted-foreground': state == ProcessStatusType.TERMINATED,

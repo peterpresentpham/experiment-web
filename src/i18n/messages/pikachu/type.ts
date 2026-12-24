@@ -3,6 +3,7 @@ import { TPikachuImg, TPikachuTransform } from 'src/types/pikachu.type';
 export type TPikachuMessages = {
   meta: { title: string; description: string };
   title: string;
+  time: string;
   transforms: Record<TPikachuTransform, string>;
   round: (round: number, transform: string) => string;
   randomType: (transform: string) => string;
@@ -10,6 +11,11 @@ export type TPikachuMessages = {
   changeBoard: string;
   outOfMove: string;
   win: string;
+  newBest: string;
+  score: (score: number) => string;
+  best: (score: number) => string;
+  combo: (count: number) => string;
+  emptyCell: (row: number, column: number) => string;
   piece: (value: number, row: number, column: number) => string;
   config: {
     title: string;

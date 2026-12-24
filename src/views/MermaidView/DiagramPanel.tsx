@@ -10,6 +10,7 @@ import { isTransparent } from 'src/services/mermaid/flowchart.style';
 import { renameNode } from 'src/services/mermaid/shared-nodes';
 import { TFlowParseResult } from 'src/types/mermaid.type';
 import DragOverlay from './DragOverlay';
+import EmptyDiagram from './EmptyDiagram';
 import InlineLabel from './InlineLabel';
 import ComponentLibrary from './ComponentLibrary';
 import ManyBar from './ManyBar';
@@ -68,7 +69,7 @@ export default function DiagramPanel({ code, parsed, svg, isCurrent, error }: TP
   return (
     <section
       aria-label={text.diagram.title}
-      className="flex h-[75dvh] min-h-0 min-w-0 flex-col overflow-hidden rounded-md border bg-card lg:h-auto"
+      className="flex h-[calc(100dvh-14rem)] min-h-96 min-w-0 flex-col overflow-hidden rounded-md border bg-card lg:h-auto lg:min-h-0"
     >
       {error && (
         <div role="alert" className="max-h-32 overflow-auto border-b bg-destructive/10 px-3 py-2">
@@ -131,7 +132,7 @@ export default function DiagramPanel({ code, parsed, svg, isCurrent, error }: TP
             onZoomOut={() => zoomAt(1 / ZOOM_STEP)}
             onFit={fit}
           />
-          {!svg && !error && (
+          {!svg && !error && !isEmpty && (
             <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
               {text.diagram.loading}
             </p>
@@ -141,11 +142,7 @@ export default function DiagramPanel({ code, parsed, svg, isCurrent, error }: TP
               {hint}
             </p>
           )}
-          {isEmpty && (
-            <p className="pointer-events-none absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-muted-foreground">
-              {text.diagram.empty}
-            </p>
-          )}
+          {isEmpty && <EmptyDiagram />}
           {dropActive && (
             <div className="pointer-events-none absolute inset-1 rounded-lg border-2 border-dashed border-primary/60" />
           )}

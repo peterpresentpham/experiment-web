@@ -1,10 +1,17 @@
 'use client';
 
+import { Cpu } from 'lucide-react';
 import dynamic from 'next/dynamic';
+import { useEffect } from 'react';
 import { ListEmpty } from 'src/components/box/Empty';
 import { Button } from 'src/components/shadcn/button';
-import { ProcessMachineContext } from 'src/state-machine/process.state-machine';
+import { exampleProcessData } from 'src/configs/example-process';
+import {
+  ProcessMachineContext,
+  useProcessStateMachine,
+} from 'src/state-machine/process.state-machine';
 import { useProcessStore } from 'src/states/process.state';
+import { ProcessMachineEvent } from 'src/types/process.type';
 import ExportImportData from './ExportImportData';
 import ProcessHeader from './ProcessHeader';
 import ProcessQueueView from './ProcessQueueView';
@@ -19,29 +26,42 @@ const TimelineChart = dynamic(() => import('./TimelineChart'), {
 
 function ProcessViewLayout() {
   const text = useMessages(processMessages);
-  const { processes, displayMode } = useProcessStore();
+  const { processes, displayMode, fn } = useProcessStore();
+  const { send } = useProcessStateMachine();
+
+  // The queues live in the machine and are gone after a reload, while the store remembers a run.
+  // Going on is impossible, so the run starts over.
+  useEffect(() => {
+    const { status } = useProcessStore.getState();
+    if (status == 'running' || status == 'pause') send({ type: ProcessMachineEvent.RESET });
+  }, [send]);
 
   return (
-    <div>
+    <div className="flex flex-col gap-2">
       <ProcessHeader />
-      {Object.values(processes).length == 0 ? (
+      {Object.keys(processes).length == 0 ? (
         <ListEmpty
+          icon={<Cpu />}
           title={text.empty}
-          rootprops={{ className: 'cols-span-2 flex-col mt-2' }}
+          description={text.emptyHint}
+          rootprops={{ className: 'min-h-72' }}
           component={
-            <div className="mt-2 flex items-center gap-2">
+            <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+              <Button onClick={() => fn.setProcesses(exampleProcessData)}>
+                {text.importDialog.loadExample}
+              </Button>
               <ExportImportData
                 isShowExport={false}
-                components={{ import: <Button>{text.import}</Button> }}
+                components={{ import: <Button variant="outline">{text.import}</Button> }}
               />
             </div>
           }
         />
       ) : (
         <>
-          {displayMode == 'column' && <ProcessQueueView />}
-          {displayMode == 'chart' && (
-            <div className="mt-2 h-[calc(100dvh-var(--header-height)-5rem)] min-h-96 rounded-lg border p-2 shadow-xs">
+          {displayMode != 'chart' && <ProcessQueueView />}
+          {displayMode != 'column' && (
+            <div className="overflow-x-auto rounded-xl border bg-card p-2">
               <TimelineChart />
             </div>
           )}

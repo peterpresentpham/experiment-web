@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import GameStatus from 'src/components/games/GameStatus';
+import GameOverlay from 'src/components/games/GameOverlay';
 import useSudokuGame from 'src/hooks/useSudokuGame';
 import useSudokuKeyboard from 'src/hooks/useSudokuKeyboard';
 import { useMessages } from 'src/i18n/client';
+import { commonMessages } from 'src/i18n/messages/common/client';
 import { sudokuMessages } from 'src/i18n/messages/sudoku/client';
-import { formatElapsed } from 'src/services/sudoku/game.utils';
+import { formatClock } from 'src/services';
 import { soundtrack } from 'src/services/soundtrack';
 import { dailyResultKey, useSudokuStore } from 'src/states/sudoku.state';
 import { useConfigStore } from 'src/states/config.state';
@@ -20,6 +21,7 @@ const noopSubscribe = () => () => {};
 
 export default function SudokuView() {
   const text = useMessages(sudokuMessages);
+  const { actions } = useMessages(commonMessages);
   // The saved game lives in localStorage, so the board waits for the client to avoid a mismatch.
   const isMounted = useSyncExternalStore(
     noopSubscribe,
@@ -59,25 +61,27 @@ export default function SudokuView() {
     <div className="container flex flex-1 flex-col gap-3">
       <SudokuHeader
         isGenerating={isGenerating}
-        onStart={(startMode, level) => void startGame(startMode, level)}
+        onStart={(startMode, level, date) => void startGame(startMode, level, date)}
       />
-      {status === 'won' && (
-        <GameStatus
-          isOver
-          text={
-            best !== undefined && mode === 'daily'
-              ? `${text.status.won(formatElapsed(elapsed))} ${text.status.dailySolved(formatElapsed(best))}`
-              : text.status.won(formatElapsed(elapsed))
-          }
-        />
-      )}
       {fallbackFor && (
         <p role="status" className="text-sm text-muted-foreground">
           {text.status.fallback(text.difficulty[fallbackFor])}
         </p>
       )}
       <div className="flex flex-col items-center gap-4 lg:flex-row lg:items-start lg:justify-center">
-        <div className="w-full max-w-xl lg:flex-1">{status !== 'empty' && <SudokuBoard />}</div>
+        <div className="relative w-full max-w-xl lg:flex-1">
+          {status !== 'empty' && <SudokuBoard />}
+          {status === 'won' && (
+            <GameOverlay
+              tone="win"
+              message={text.status.won(formatClock(elapsed))}
+              detail={best === undefined ? undefined : text.status.dailySolved(formatClock(best))}
+              action={actions.newGame}
+              onAction={() => void startGame('random', difficulty)}
+              autoFocus
+            />
+          )}
+        </div>
         <div className="flex w-full max-w-xl flex-col gap-3 lg:w-80">
           <SudokuControls />
           <SudokuHintPanel />

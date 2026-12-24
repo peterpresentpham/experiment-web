@@ -6,6 +6,7 @@ import GameWinLines from 'src/components/games/GameWinLines';
 import { useMessages } from 'src/i18n/client';
 import { caroMessages } from 'src/i18n/messages/caro/client';
 import { cn } from 'src/lib/utils';
+import { isStarPoint } from 'src/services/caro-replay.utils';
 import { useCaroPiecesStore } from 'src/states/caro-pieces.state';
 import { TCaroGame, TTurn, TWinState } from 'src/types/caro.type';
 
@@ -15,7 +16,9 @@ interface TCaroCellProps extends ComponentProps<'div'> {
   size: number;
   turn: TTurn | undefined;
   winTypes: TWinState['locations'][number] | undefined;
+  winOrder: number | undefined;
   gameType: TCaroGame;
+  isTabStop: boolean;
   isCurrent: boolean;
   isWin: boolean;
   isBlindForceOver: boolean;
@@ -30,7 +33,9 @@ function CaroCell(params: TCaroCellProps) {
     size,
     turn,
     winTypes,
+    winOrder,
     gameType,
+    isTabStop,
     isCurrent,
     isWin,
     isBlindForceOver,
@@ -52,14 +57,15 @@ function CaroCell(params: TCaroCellProps) {
   }, [gameType, isWin, isCurrent, turn]);
 
   const cellClassName = useMemo(() => {
-    const baseClasses = 'flex items-center justify-center transition-colors duration-200';
+    const baseClasses =
+      'relative flex items-center justify-center bg-board transition-colors duration-200 outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset';
 
     // Player 0 (X) styling
     if (turn === 0) {
       return cn(
         baseClasses,
         'font-bold text-player-1',
-        winTypes && 'relative bg-player-1/10',
+        winTypes && 'bg-player-1/15',
         gameType === 'normal' ? 'hover:bg-player-1/20!' : 'hover:bg-background/60',
         isCurrent && 'bg-player-1/20!'
       );
@@ -70,7 +76,7 @@ function CaroCell(params: TCaroCellProps) {
       return cn(
         baseClasses,
         'font-bold text-player-2',
-        winTypes && 'relative bg-player-2/10',
+        winTypes && 'bg-player-2/15',
         gameType === 'normal' ? 'hover:bg-player-2/20!' : 'hover:bg-background/60',
         isCurrent && 'bg-player-2/20!'
       );
@@ -79,10 +85,9 @@ function CaroCell(params: TCaroCellProps) {
     // Empty cell styling
     return cn(
       baseClasses,
-      'hover:bg-secondary/40',
-      isWin || isBlindForceOver
-        ? 'bg-background/80'
-        : cn('bg-background', shouldDisableBoard ? 'cursor-default' : 'cursor-pointer')
+      isWin || isBlindForceOver || shouldDisableBoard
+        ? 'cursor-default'
+        : 'cursor-pointer hover:bg-accent'
     );
   }, [turn, winTypes, gameType, isCurrent, isWin, isBlindForceOver, shouldDisableBoard]);
 
@@ -90,6 +95,8 @@ function CaroCell(params: TCaroCellProps) {
     <div
       {...props}
       role="button"
+      data-cell={location}
+      tabIndex={isTabStop ? 0 : -1}
       aria-label={cellLabel(
         Math.floor(location / boardSize) + 1,
         (location % boardSize) + 1,
@@ -104,6 +111,9 @@ function CaroCell(params: TCaroCellProps) {
       }}
       onClick={() => onMove(location)}
     >
+      {turn == undefined && isStarPoint(location, boardSize) && (
+        <span aria-hidden className="size-1.5 rounded-full bg-board-line" />
+      )}
       {icon && turn != undefined && (
         <span
           key={icon}
@@ -112,7 +122,7 @@ function CaroCell(params: TCaroCellProps) {
           <CaroPiece pieceStyle={pieceStyle} turn={turn} className="size-3/5" />
         </span>
       )}
-      <GameWinLines turn={turn} winTypes={winTypes} />
+      <GameWinLines turn={turn} winTypes={winTypes} order={winOrder} />
     </div>
   );
 }

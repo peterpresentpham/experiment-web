@@ -1,7 +1,6 @@
 'use client';
 
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
-import TableOfContent from 'src/components/Thesis/TableOfContent';
 import { TContentType, TThesisObjectModeType, TThesisObjectType } from 'src/types/thesis.type';
 import { buildContent } from 'src/services/thesis/index-system';
 
@@ -23,16 +22,10 @@ const ThesisConfigContext = createContext<TContentType>(defaultContent);
 interface TProps {
   id: string;
   firstLevel: 'chapter' | 'section';
-  isTableOfContents?: boolean;
   children: ReactNode;
 }
 
-export default function ThesisConfigProvider({
-  id,
-  firstLevel,
-  isTableOfContents = true,
-  children,
-}: TProps) {
+export default function ThesisConfigProvider({ id, firstLevel, children }: TProps) {
   const [state, setState] = useState<TContentType>(defaultContent);
 
   useEffect(() => {
@@ -46,13 +39,7 @@ export default function ThesisConfigProvider({
 
   return (
     <ThesisConfigContext.Provider value={state}>
-      {isTableOfContents ? (
-        <TableOfContent id={id} firstLevel={firstLevel}>
-          <div id={id}>{children}</div>
-        </TableOfContent>
-      ) : (
-        <div id={id}>{children}</div>
-      )}
+      <div id={id}>{children}</div>
     </ThesisConfigContext.Provider>
   );
 }

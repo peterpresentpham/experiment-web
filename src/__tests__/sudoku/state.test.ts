@@ -117,3 +117,24 @@ describe('sudoku store', () => {
     expect(store().hint).toBeNull();
   });
 });
+
+describe('sudoku statistics', () => {
+  function solve(seconds: number) {
+    start();
+    for (let i = 0; i < seconds; i++) store().fn.tick();
+    puzzle.puzzle.forEach((value, cell) => {
+      if (value !== 0) return;
+      store().fn.select(cell);
+      store().fn.input(puzzle.solution[cell]);
+    });
+  }
+
+  it('counts wins and keeps the best time of a difficulty', () => {
+    useSudokuStore.setState({ stats: {} });
+    solve(9);
+    expect(store().status).toBe('won');
+    solve(5);
+    solve(7);
+    expect(store().stats).toEqual({ easy: { wins: 3, best: 5 } });
+  });
+});

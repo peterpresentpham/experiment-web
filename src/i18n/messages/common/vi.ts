@@ -65,7 +65,16 @@ export const commonVi: TCommonMessages = {
       'Sân chơi gồm những thử nghiệm web nhỏ: trò chơi để chơi với máy hoặc bạn bè, công cụ vẽ biểu đồ Mermaid, bộ lập lịch của hệ điều hành để quan sát, và các bài hướng dẫn.',
     source: 'Mã nguồn trên GitHub',
     portfolio: 'Portfolio',
-    experiments: 'Các thử nghiệm',
+    games: 'Trò chơi',
+    tools: 'Công cụ',
+    reading: 'Đọc và học',
+    continue: 'Chơi tiếp',
+    saved: {
+      moves: (count) => `${count} nước đã đi`,
+      score: (score) => `${score} điểm`,
+      time: (time) => `Đã chơi ${time}`,
+    },
+    record: (score) => `Kỷ lục ${score}`,
   },
   notFound: {
     title: 'Không tìm thấy trang',
@@ -123,6 +132,9 @@ export const commonVi: TCommonMessages = {
   },
   languageNames: { en: 'English', vi: 'Tiếng Việt' },
   ui: {
+    onThisPage: 'Trong trang này',
+    showLess: 'Thu gọn',
+    showMore: (size) => `Xem thêm (tổng ${size})`,
     close: 'Đóng',
     breadcrumb: 'Đường dẫn trang',
     pagination: 'Phân trang',

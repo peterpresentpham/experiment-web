@@ -10,7 +10,6 @@ export const sudokuVi: TSudokuMessages = {
   difficulty: { easy: 'Dễ', medium: 'Vừa', hard: 'Khó', expert: 'Rất khó' },
   modes: { random: 'Ngẫu nhiên', daily: 'Hằng ngày' },
   status: {
-    time: (time) => `Thời gian ${time}`,
     mistakes: (count) => `Sai ${count}`,
     hints: (count) => `Gợi ý ${count}`,
     generating: 'Đang tạo bàn…',
@@ -30,6 +29,17 @@ export const sudokuVi: TSudokuMessages = {
     daily: 'Bàn hằng ngày',
     reveal: 'Điền giúp',
     dismiss: 'Đóng',
+  },
+  newGame: { difficulty: 'Mức độ', random: 'Bàn ngẫu nhiên' },
+  stats: {
+    title: 'Thống kê',
+    wins: 'Ván đã giải',
+    best: 'Thời gian tốt nhất',
+    daily: 'Bàn hằng ngày',
+    dailyHint: 'Ngày đã giải được tô xanh. Bấm vào một ngày để chơi bàn của ngày đó.',
+    previousMonth: 'Tháng trước',
+    nextMonth: 'Tháng sau',
+    day: (date, time) => `${date}: ${time === null ? 'chưa giải' : `đã giải trong ${time}`}`,
   },
   board: {
     label: 'Bàn Sudoku',

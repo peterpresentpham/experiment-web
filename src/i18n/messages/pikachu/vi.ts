@@ -7,6 +7,7 @@ export const pikachuVi: TPikachuMessages = {
       'Chơi Pikachu nối thú (Onet) miễn phí trên trình duyệt: nối các cặp hình giống nhau, bàn dồn theo luật riêng mỗi màn, nhiều bộ hình như phép thuật, món ăn Việt.',
   },
   title: 'Pikachu',
+  time: 'Thời gian',
   transforms: {
     normal: 'Bình thường',
     fallDown: 'Rơi xuống',
@@ -30,6 +31,11 @@ export const pikachuVi: TPikachuMessages = {
   changeBoard: 'Đổi bàn',
   outOfMove: 'Hết nước đi, đã tự động đổi bàn',
   win: 'Bạn thắng!',
+  newBest: 'Kỷ lục mới!',
+  score: (score) => `Điểm ${score}`,
+  best: (score) => `Kỷ lục ${score}`,
+  combo: (count) => `Liên tiếp x${count}`,
+  emptyCell: (row, column) => `Ô trống, hàng ${row}, cột ${column}`,
   piece: (value, row, column) => `Hình ${value}, hàng ${row}, cột ${column}`,
   config: {
     title: 'Cài đặt Pikachu',

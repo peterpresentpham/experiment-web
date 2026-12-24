@@ -5,6 +5,7 @@ import {
   boardCells,
   createBlocksGame,
   fits,
+  fullRowsAfterLock,
   ghostPiece,
   gravityInterval,
   hardDrop,
@@ -178,5 +179,14 @@ describe('game over', () => {
     const next = hardDrop(game(spawnPiece('O'), { board }), random);
     expect(next.outcome).toBe('over');
     expect(movePiece(next, 1)).toBe(next);
+  });
+});
+
+describe('fullRowsAfterLock', () => {
+  it('names the rows the landing piece completes, and none when it leaves a gap', () => {
+    const piece = spawnPiece('I');
+    const columns = boardCells(piece).map(({ x }) => x);
+    expect(fullRowsAfterLock(boardWithGap(columns), piece)).toEqual([BOARD_HEIGHT - 1]);
+    expect(fullRowsAfterLock(boardWithGap([...columns, 0]), piece)).toEqual([]);
   });
 });

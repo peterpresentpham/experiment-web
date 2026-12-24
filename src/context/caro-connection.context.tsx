@@ -27,6 +27,8 @@ export type TCaroConnectionContext = {
   roomCode: string;
   role: TRole;
   connectionType: TConnection;
+  /** Whether the online libraries are loaded, which starts with online mode. */
+  isTransportReady: boolean;
   fn: {
     initConnection: (role: TRole) => void;
     joinRoom: (roomCode: string) => void;
@@ -38,6 +40,7 @@ const caroConnectionContextDefault: TCaroConnectionContext = {
   roomCode: '',
   role: 'host',
   connectionType: 'init',
+  isTransportReady: false,
   fn: {
     initConnection: () => {},
     joinRoom: () => {},
@@ -253,9 +256,10 @@ export default function CaroConnectionProvider({ children }: TProps) {
       roomCode,
       role,
       connectionType: connection,
+      isTransportReady: transport !== null,
       fn: { initConnection, joinRoom },
     };
-  }, [initConnection, peer, roomCode, role, connection, joinRoom]);
+  }, [initConnection, peer, roomCode, role, connection, transport, joinRoom]);
 
   return (
     <CaroConnectionContext.Provider value={contextData}>{children}</CaroConnectionContext.Provider>

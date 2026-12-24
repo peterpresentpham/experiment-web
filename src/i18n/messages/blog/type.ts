@@ -14,7 +14,13 @@ export type TBlogMessages = {
     chess: TTopicText;
     caro: TTopicText;
   };
-  thesis: { metaTitle: string; metaDescription: string; breadcrumb: string; loading: string };
+  thesis: {
+    contents: string;
+    metaTitle: string;
+    metaDescription: string;
+    breadcrumb: string;
+    loading: string;
+  };
   formatNumber: {
     title: string;
     docs: string;

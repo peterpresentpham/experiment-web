@@ -4,6 +4,7 @@ import {
   pikachuRoundTransformations,
 } from 'src/configs/pikachu.constance';
 import { getRandom } from 'src/services';
+import { matchPoints, nextCombo } from 'src/services/pikachu/score.utils';
 import { TPosition } from 'src/types/global';
 import { TPikachuGame, TPikachuImg, TPikachuTransform } from 'src/types/pikachu.type';
 import { create } from 'zustand';
@@ -23,7 +24,27 @@ type TPikachuMetadataType = {
   stacked: boolean;
 };
 
+type TPikachuPlay = {
+  score: number;
+  /** Seconds played, kept across the rounds of a game. */
+  elapsed: number;
+  combo: number;
+  lastMatchAt: number | null;
+  /** The latest match, for the points shown on the board. */
+  lastMatch: { id: number; points: number; position: TPosition } | null;
+};
+
+const NEW_PLAY: TPikachuPlay = {
+  score: 0,
+  elapsed: 0,
+  combo: 0,
+  lastMatchAt: null,
+  lastMatch: null,
+};
+
 type TPikachuStateType = {
+  play: TPikachuPlay;
+  bestScore: number;
   metadata: TPikachuMetadataType;
   board: Array<Array<number>>;
   // Hidden pieces under `board`; an empty array when the current game is not stacked.
@@ -43,6 +64,9 @@ type TPikachuStateType = {
       path: Array<TPosition>,
       underBoard: Array<Array<number>>
     ) => void;
+    /** Scores a match whose last piece was at `position`. */
+    recordMatch: (position: TPosition) => void;
+    tick: () => void;
     setMetadata: (metadata: Partial<TPikachuMetadataType>) => void;
   };
 };
@@ -102,6 +126,8 @@ export const usePikachuStore = create<
         board: [],
         underBoard: [],
         suggestion: [],
+        play: NEW_PLAY,
+        bestScore: 0,
         fn: {
           createBoard: (
             mode: 'newGame' | 'nextRound',
@@ -114,6 +140,7 @@ export const usePikachuStore = create<
               state.board = board;
               state.underBoard = underBoard;
               state.suggestion = path;
+              if (mode == 'newGame') state.play = NEW_PLAY;
               if (mode == 'newGame' || round >= roundList.length) state.metadata.round = 1;
               else {
                 const round = state.metadata.round;
@@ -143,6 +170,23 @@ export const usePikachuStore = create<
               state.board = board;
               state.underBoard = underBoard;
               state.suggestion = path;
+            });
+          },
+          recordMatch: (position) => {
+            set((state) => {
+              const { combo, lastMatchAt, elapsed, lastMatch } = state.play;
+              const next = nextCombo(combo, lastMatchAt, elapsed);
+              const points = matchPoints(next);
+              state.play.combo = next;
+              state.play.lastMatchAt = elapsed;
+              state.play.score += points;
+              state.play.lastMatch = { id: (lastMatch?.id ?? 0) + 1, points, position };
+              state.bestScore = Math.max(state.bestScore, state.play.score);
+            });
+          },
+          tick: () => {
+            set((state) => {
+              state.play.elapsed += 1;
             });
           },
           setMetadata: (metadata: Partial<TPikachuMetadataType>) => {

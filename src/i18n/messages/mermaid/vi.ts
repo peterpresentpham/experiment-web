@@ -206,6 +206,8 @@ export const mermaidVi: TMermaidMessages = {
       retry: 'Lưu lại',
       reloaded: (name) => `Đã nạp bản mới hơn từ ${name}`,
       failed: 'Không ghi được vào file',
+      rewriteTitle: 'Ghi lại tệp?',
+      rewriteConfirm: 'Tiếp tục',
       rewriteNote:
         'App sẽ ghi file theo bố cục riêng: mỗi trang gồm tên, sơ đồ, rồi tới docs. Chữ nằm trên sơ đồ sẽ chuyển xuống dưới sơ đồ. Tiếp tục?',
       conflict: {
@@ -253,7 +255,7 @@ export const mermaidVi: TMermaidMessages = {
     },
   },
   exportFailed: 'Không xuất được biểu đồ',
-  sidePanel: { label: 'Nội dung khung bên', code: 'Code', docs: 'Docs' },
+  sidePanel: { label: 'Nội dung khung bên', diagram: 'Sơ đồ', code: 'Code', docs: 'Docs' },
   notes: {
     label: (name) => `Chú thích cho ${name}`,
     placeholder: 'Viết chú thích, lưu vào docs của trang…',
@@ -360,7 +362,8 @@ export const mermaidVi: TMermaidMessages = {
       LR: 'Trái sang phải',
       RL: 'Phải sang trái',
     },
-    empty: 'Kéo một hình từ cột bên trái vào đây, hoặc bấm vào hình.',
+    empty: 'Kéo một hình từ bảng hình vào đây, hoặc bấm vào hình.',
+    emptyTemplates: 'Hoặc bắt đầu từ mẫu',
     hint: 'Kéo ô vào khung để chuyển · Kéo chấm tròn ở cạnh ô để nối · Kéo tên khung để dời khung',
     codeOnly: 'Loại biểu đồ này sửa bằng code.',
     unsupported: (line, text) =>

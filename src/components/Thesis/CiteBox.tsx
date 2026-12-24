@@ -15,7 +15,7 @@ export default function CiteBox({ cite, ...props }: TProps) {
     <div
       {...props}
       id={`cite_${cite.id}`}
-      className={cn(THESIS_CLASS.cite, 'mt-2', props.className)}
+      className={cn(THESIS_CLASS.cite, 'mt-2 wrap-anywhere', props.className)}
     >
       <p>
         <IndexLabel id={`cite_${cite.id}`} mode="cite" prefix="[" suffix="] " />

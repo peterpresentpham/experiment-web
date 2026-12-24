@@ -1,3 +1,4 @@
+import { formatClock } from 'src/services';
 import {
   countDigits,
   createBoardState,
@@ -5,7 +6,6 @@ import {
   eraseCell,
   fillAllNotes,
   findConflicts,
-  formatElapsed,
   isSudokuComplete,
   placeDigit,
   toggleNote,
@@ -86,10 +86,10 @@ describe('sudoku board checks', () => {
 
 describe('sudoku formatting', () => {
   it('formats the elapsed time', () => {
-    expect(formatElapsed(0)).toBe('0:00');
-    expect(formatElapsed(65)).toBe('1:05');
-    expect(formatElapsed(3600)).toBe('1:00:00');
-    expect(formatElapsed(3725)).toBe('1:02:05');
+    expect(formatClock(0)).toBe('0:00');
+    expect(formatClock(65)).toBe('1:05');
+    expect(formatClock(3600)).toBe('1:00:00');
+    expect(formatClock(3725)).toBe('1:02:05');
   });
 
   it('keys a daily puzzle by the local date', () => {

@@ -1,5 +1,5 @@
 import { Metadata, Viewport } from 'next';
-import { Geist_Mono, Inter } from 'next/font/google';
+import { Geist_Mono } from 'next/font/google';
 import Script from 'next/script';
 import { ReactNode } from 'react';
 import EffectBox from 'src/components/Layouts/EffectBox';
@@ -12,9 +12,9 @@ import { getLocale, getMessages } from 'src/i18n/server';
 import { THEME_INIT_SCRIPT } from 'src/lib/theme';
 import { cn } from 'src/lib/utils';
 import { TWITTER_CREATOR } from 'src/services/seo';
+import { interLatin, interVietnamese } from 'src/styles/fonts';
 import 'src/styles/globals.css';
 
-const inter = Inter({ subsets: ['latin', 'vietnamese'], variable: '--font-inter' });
 // Only code is set in it, which most pages do not show: downloaded when used, not with every page.
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', preload: false });
 
@@ -64,7 +64,14 @@ export default async function RootLayout({ children }: TProps) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className={cn(inter.variable, geistMono.variable, 'font-sans antialiased')}>
+      <body
+        className={cn(
+          interLatin.variable,
+          interVietnamese.variable,
+          geistMono.variable,
+          'font-sans antialiased'
+        )}
+      >
         <noscript>
           <iframe
             src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
@@ -78,7 +85,13 @@ export default async function RootLayout({ children }: TProps) {
         </Script>
         <LocaleProvider locale={locale}>
           <EffectBox>
-            <Toaster expand={true} position="top-right" richColors />
+            <Toaster
+              expand={true}
+              position="top-right"
+              offset={{ top: '4.5rem' }}
+              mobileOffset={{ top: '4.5rem' }}
+              richColors
+            />
             {children}
           </EffectBox>
         </LocaleProvider>

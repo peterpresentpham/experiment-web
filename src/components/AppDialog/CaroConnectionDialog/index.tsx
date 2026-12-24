@@ -1,6 +1,7 @@
 import { Bluetooth } from 'lucide-react';
 import IconDialogTrigger from 'src/components/AppDialog/components/IconDialogTrigger';
 import { useState } from 'react';
+import OptionGroup from 'src/components/input/OptionGroup';
 import { Button } from 'src/components/shadcn/button';
 import { Dialog, DialogContent, DialogHeader } from 'src/components/shadcn/dialog';
 import { DIALOG_KEY } from 'src/configs/constance';
@@ -32,22 +33,16 @@ export default function CaroConnectionDialog() {
       <DialogContent>
         <DialogHeader>{text.title}</DialogHeader>
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Button
-              onClick={() => setRole('host')}
-              variant={role == 'host' ? 'default' : 'secondary'}
-              disabled={isBusy}
-            >
-              {text.host}
-            </Button>
-            <Button
-              onClick={() => setRole('guest')}
-              variant={role == 'guest' ? 'default' : 'secondary'}
-              disabled={isBusy}
-            >
-              {text.guest}
-            </Button>
-          </div>
+          <OptionGroup<TRole>
+            label={text.title}
+            options={[
+              { value: 'host', label: text.host },
+              { value: 'guest', label: text.guest },
+            ]}
+            value={role}
+            onChange={setRole}
+            disabled={isBusy}
+          />
           {connectionType == 'connected' && (
             <Button
               variant="destructive"
@@ -68,7 +63,9 @@ export default function CaroConnectionDialog() {
             {connectionType == 'connected' ? (
               <span className="text-success">{text.youConnected}</span>
             ) : (
-              <span className="text-warning-foreground">{text.youConnecting}</span>
+              <span className="text-warning-foreground dark:text-warning">
+                {text.youConnecting}
+              </span>
             )}{' '}
             <span className="text-chart-3">{text.roleLabel[role]}</span>
           </p>

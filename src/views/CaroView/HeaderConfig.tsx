@@ -1,3 +1,4 @@
+import { RotateCcw, Undo2 } from 'lucide-react';
 import { ComponentProps } from 'react';
 import CaroConfigDialog from 'src/components/AppDialog/CaroConfigDialog';
 import CaroConnectionDialog from 'src/components/AppDialog/CaroConnectionDialog';
@@ -6,7 +7,7 @@ import CaroMessengerDialog from 'src/components/AppDialog/CaroMessengerDialog';
 import CaroPiece from 'src/components/games/CaroPiece';
 import GameStatus from 'src/components/games/GameStatus';
 import GameToolbar from 'src/components/games/GameToolbar';
-import { Button } from 'src/components/shadcn/button';
+import ToolbarButton from 'src/components/games/ToolbarButton';
 import { useCaroStateContext } from 'src/context/caro-state.context';
 import { useMessages } from 'src/i18n/client';
 import { cn } from 'src/lib/utils';
@@ -33,6 +34,7 @@ export default function HeaderConfig(props: ComponentProps<'div'>) {
     playerText,
     shortText,
     isOver,
+    outcome,
     fn: { undo, reset },
   } = useCaroStateContext();
   const text = useMessages(caroMessages);
@@ -47,7 +49,7 @@ export default function HeaderConfig(props: ComponentProps<'div'>) {
           <GameStatus
             text={playerText}
             label={shortText}
-            isOver={isOver}
+            tone={outcome}
             marker={
               // The piece of the side to move, as drawn on the board.
               <span
@@ -77,20 +79,21 @@ export default function HeaderConfig(props: ComponentProps<'div'>) {
       actions={
         <>
           {!isOver && (
-            <Button
-              size="sm"
-              variant="outline"
+            <ToolbarButton
+              icon={Undo2}
+              label={actions.undo}
               sound={TSound.UNDO}
               onClick={undo}
               disabled={stepCount <= 1 || shouldDisableBoard}
-            >
-              {actions.undo}
-            </Button>
+            />
           )}
           {/* Always reachable; highlighted once the game is over. */}
-          <Button size="sm" variant={isOver ? 'default' : 'outline'} onClick={() => reset()}>
-            {actions.newGame}
-          </Button>
+          <ToolbarButton
+            icon={RotateCcw}
+            label={actions.newGame}
+            variant={isOver ? 'default' : 'outline'}
+            onClick={() => reset()}
+          />
         </>
       }
     >

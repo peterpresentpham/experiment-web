@@ -1,5 +1,5 @@
 import { Bluetooth, Settings } from 'lucide-react';
-import { Button } from 'src/components/shadcn/button';
+import OptionGroup from 'src/components/input/OptionGroup';
 import { useCaroConnectionContext } from 'src/context/caro-connection.context';
 import { useMessages } from 'src/i18n/client';
 import { caroMessages } from 'src/i18n/messages/caro/client';
@@ -22,26 +22,17 @@ export default function PlayModeConfig() {
   return (
     <div className="mt-2 rounded-sm border p-2">
       <p className="text-sm font-bold">{text.playMode}</p>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        <Button
-          variant={playMode == 'offline' ? 'default' : 'outline'}
-          onClick={() => onChangePlayMode('offline')}
-        >
-          {text.offline}
-        </Button>
-        <Button
-          variant={playMode == 'online' ? 'default' : 'outline'}
-          onClick={() => onChangePlayMode('online')}
-        >
-          {text.online}
-        </Button>
-        <Button
-          variant={playMode == 'machine' ? 'default' : 'outline'}
-          onClick={() => onChangePlayMode('machine')}
-        >
-          {text.machine}
-        </Button>
-      </div>
+      <OptionGroup
+        className="mt-2"
+        label={text.playMode}
+        options={[
+          { value: 'offline', label: text.offline },
+          { value: 'online', label: text.online },
+          { value: 'machine', label: text.machine },
+        ]}
+        value={playMode}
+        onChange={onChangePlayMode}
+      />
       {playMode == 'online' && (
         <div className="mt-1 text-justify text-xs">
           {text.onlineHint.before} <Bluetooth className="inline" size={14} />{' '}

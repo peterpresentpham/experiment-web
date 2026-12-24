@@ -43,7 +43,7 @@ afterEach(() => {
 describe('Snake UI', () => {
   it('draws the snake and starts from the overlay button', () => {
     renderGame();
-    expect(screen.getAllByTestId('snake-segment')).toHaveLength(3);
+    expect(screen.getByTestId('snake-body').dataset.length).toBe('3');
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
     expect(store().status).toBe('playing');
     expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();

@@ -150,5 +150,4 @@ export function notifyOutOfMove() {
 
 export function notifyWin() {
   soundtrack.play({ type: TSound.WIN });
-  void pikachuMessages.load(getDocumentLocale()).then((text) => toast.success(text.win));
 }

@@ -27,12 +27,12 @@ export function H3({ id, children }: { id?: string; children: ReactNode }) {
 }
 
 export function P({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cn('mt-3 leading-relaxed', className)}>{children}</p>;
+  return <p className={cn('mt-3 max-w-prose leading-relaxed', className)}>{children}</p>;
 }
 
 export function Bullets({ items }: { items: Array<ReactNode> }) {
   return (
-    <ul className="mt-3 list-disc space-y-2 pl-6 leading-relaxed">
+    <ul className="mt-3 max-w-prose list-disc space-y-2 pl-6 leading-relaxed">
       {items.map((item, i) => (
         <li key={i}>{item}</li>
       ))}
@@ -42,7 +42,7 @@ export function Bullets({ items }: { items: Array<ReactNode> }) {
 
 export function Callout({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="mt-6 rounded-md border bg-muted/40 p-4">
+    <div className="mt-6 max-w-prose rounded-lg border-l-4 border-l-primary bg-muted/50 p-4">
       <p className="font-semibold">{title}</p>
       <div className="mt-1">{children}</div>
     </div>

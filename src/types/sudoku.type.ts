@@ -9,7 +9,8 @@ export type TSudokuSolveOptions = {
   random?: () => number;
 };
 
-export type TSudokuDifficulty = 'easy' | 'medium' | 'hard' | 'expert';
+export const SUDOKU_DIFFICULTIES = ['easy', 'medium', 'hard', 'expert'] as const;
+export type TSudokuDifficulty = (typeof SUDOKU_DIFFICULTIES)[number];
 
 export type TSudokuPuzzle = {
   /** The givens, 0 for an empty cell. */

@@ -46,6 +46,7 @@ describe('/process-state-machine/utils/common.test.ts', () => {
       processes: initialProcesses,
     });
     const context: Omit<TProcessContextType, 'currentProcess'> = {
+      isPaused: false,
       interval: 100,
       counter: 2,
       newQueue,

@@ -8,6 +8,12 @@ import { untangle } from './untangle';
 let renderCount = 0;
 let queue: Promise<unknown> = Promise.resolve();
 
+/** Whether the code is a flowchart without any shape, of which there is nothing to draw. */
+export function isBlankFlowchart(code: string) {
+  const parsed = parseFlowchart(code);
+  return parsed.ok && parsed.chart.nodes.length === 0 && parsed.chart.subgraphs.length === 0;
+}
+
 /**
  * Renders in the browser. Mermaid keeps global configuration, so calls run one at a time.
  * `groupAreas` draws groups as areas around their members, the way this editor shows them.

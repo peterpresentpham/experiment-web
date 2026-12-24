@@ -2,8 +2,9 @@
 
 import { Menu } from 'lucide-react';
 import Link from 'src/components/AppLink';
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from 'src/components/shadcn/sheet';
+import useActiveSection from 'src/hooks/useActiveSection';
 import { cn } from 'src/lib/utils';
 import type { TTocChapter } from 'src/services/rubik/book.utils';
 
@@ -16,50 +17,14 @@ type TProps = {
   links: Array<{ href: string; label: string }>;
 };
 
-// A heading counts as "current" once it has scrolled above this line, just under the sticky bar.
-const ACTIVE_LINE_PX = 140;
-
-/** Id of the last section that has scrolled past the active line, if any. */
-function passedId(ids: Array<string>): string {
-  let current = '';
-  for (const id of ids) {
-    const element = document.getElementById(id);
-    if (element && element.getBoundingClientRect().top <= ACTIVE_LINE_PX) current = id;
-  }
-  return current;
-}
-
-function useActiveSection(chapter: TTocChapter | undefined) {
-  const [active, setActive] = useState('');
-
-  useEffect(() => {
-    const ids = chapter?.sections.map((section) => section.id) ?? [];
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      setActive(passedId(ids));
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      cancelAnimationFrame(frame);
-    };
-  }, [chapter]);
-
-  return active;
-}
-
 /**
  * Table of contents: a sticky bar naming where the reader is, which opens a drawer with every
  * chapter page and the sections of the current one.
  */
 export default function RubikToc({ chapters, currentId, labels, links }: TProps) {
   const current = chapters.find((chapter) => chapter.id === currentId);
-  const active = useActiveSection(current);
+  const ids = useMemo(() => current?.sections.map((section) => section.id) ?? [], [current]);
+  const active = useActiveSection(ids);
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const place = current?.sections.find((section) => section.id === active) ?? current;

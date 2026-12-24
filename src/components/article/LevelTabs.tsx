@@ -25,7 +25,7 @@ export default function LevelTabs({
 
   return (
     <Tabs value={value} onValueChange={onChange} className="mt-6">
-      <TabsList className="sticky top-0 z-10 h-auto w-full flex-wrap justify-start gap-1 border bg-background sm:w-fit">
+      <TabsList className="sticky top-(--header-height) z-10 h-auto w-full flex-wrap justify-start gap-1 border bg-background sm:w-fit">
         {panels.map((p) => (
           <TabsTrigger
             key={p.value}

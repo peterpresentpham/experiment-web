@@ -68,7 +68,10 @@ const pikachuMachine = setup({
       return { selectedPath: path, matchedPair };
     }),
     computeMatch: assign(({ context }) => ({ matchResult: computeMatchResult(context) })),
-    commitMatch: ({ context }) => commitMatchResult(context.matchResult),
+    commitMatch: ({ context }) => {
+      commitMatchResult(context.matchResult);
+      if (context.matchedPair) usePikachuStore.getState().fn.recordMatch(context.matchedPair[1]);
+    },
     finishMatch: assign(({ context }) => ({
       ...clearSelection,
       hintRunning: false,

@@ -10,6 +10,7 @@ import {
 
 export interface TProcessContextType {
   interval: number;
+  isPaused: boolean;
   counter: number;
   newQueue: PriorityQueue<TProcess> | undefined; // incoming processes
   waitingQueue: Queue<TProcess> | undefined;
@@ -32,5 +33,8 @@ type TSetMetadataEventType = {
 export type TProcessEventType =
   | TInitializeProcessEventType
   | TSetMetadataEventType
+  | { type: ProcessMachineEvent.PAUSE }
+  | { type: ProcessMachineEvent.RESUME }
+  | { type: ProcessMachineEvent.STEP }
   | { type: ProcessMachineEvent.RESET }
   | { type: ProcessMachineEvent.CLEAR };

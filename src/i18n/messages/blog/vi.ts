@@ -36,6 +36,7 @@ export const blogVi: TBlogMessages = {
     },
   },
   thesis: {
+    contents: 'Mục lục',
     metaTitle: 'Account Abstraction Wallet with Social Recovery based on Zero-Knowledge Proof',
     metaDescription:
       'Luận văn thạc sĩ về ví account abstraction có khôi phục xã hội dựa trên chứng minh không tiết lộ tri thức.',

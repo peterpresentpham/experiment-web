@@ -7,6 +7,7 @@ export const pikachuEn: TPikachuMessages = {
       'Play Pikachu (Onet) tile matching free in your browser: link pairs of matching tiles, the board shifts by a new rule each round, with several tile sets.',
   },
   title: 'Pikachu',
+  time: 'Time',
   transforms: {
     normal: 'Normal',
     fallDown: 'Fall down',
@@ -30,6 +31,11 @@ export const pikachuEn: TPikachuMessages = {
   changeBoard: 'Change board',
   outOfMove: 'No moves left, the board was shuffled',
   win: 'You win!',
+  newBest: 'New best score!',
+  score: (score) => `Score ${score}`,
+  best: (score) => `Best ${score}`,
+  combo: (count) => `Combo x${count}`,
+  emptyCell: (row, column) => `Empty, row ${row}, column ${column}`,
   piece: (value, row, column) => `Piece ${value}, row ${row}, column ${column}`,
   config: {
     title: 'Pikachu config',

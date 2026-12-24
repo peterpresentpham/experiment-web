@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function Process() {
   return (
-    <div className="container pt-1 pb-0">
+    <div className="container">
       <ProcessView />
     </div>
   );

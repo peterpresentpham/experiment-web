@@ -12,9 +12,13 @@ import { ProcessMonitoringStatusType } from 'src/types/process.type';
 import { useMessages } from 'src/i18n/client';
 import { processMessages } from 'src/i18n/messages/process/client';
 
-const MARGIN = { top: 50, right: 20, bottom: 50, left: 80 };
+const MARGIN = { top: 56, right: 20, bottom: 50, left: 48 };
 const BAR_HEIGHT = 24;
 const ROW_GAP = 12;
+
+// Waiting for I/O is a normal state, so it is not drawn in the colour of errors.
+const RUNNING_COLOR = 'var(--success)';
+const BLOCKED_COLOR = 'var(--warning)';
 
 type TTooltipData = {
   label: string;
@@ -67,7 +71,7 @@ export default function TimelineChart() {
         x: p.start,
         x2: p.end,
         y: key,
-        color: isRunning ? 'var(--success)' : 'var(--destructive)',
+        color: isRunning ? RUNNING_COLOR : BLOCKED_COLOR,
         status: isRunning ? chart.running : chart.blocked,
       };
     });
@@ -87,9 +91,22 @@ export default function TimelineChart() {
     <div ref={measure} className="relative w-full">
       <svg width={width} height={height} className="overflow-visible">
         {/* Title */}
-        <text x={MARGIN.left} y={22} fill="var(--foreground, #000)" fontSize={16} fontWeight={700}>
+        <text x={MARGIN.left} y={18} fill="var(--foreground, #000)" fontSize={16} fontWeight={700}>
           {chart.title}
         </text>
+
+        {/* Legend */}
+        {[
+          { color: RUNNING_COLOR, label: chart.running },
+          { color: BLOCKED_COLOR, label: chart.blocked },
+        ].map(({ color, label }, index) => (
+          <g key={label} transform={`translate(${MARGIN.left + index * 110} 32)`}>
+            <rect width={12} height={12} rx={3} fill={color} />
+            <text x={18} y={10} fill="var(--muted-foreground)" fontSize={12}>
+              {label}
+            </text>
+          </g>
+        ))}
 
         {/* Y Axis */}
         <AxisLeft
@@ -138,7 +155,7 @@ export default function TimelineChart() {
               x2={x}
               y1={MARGIN.top}
               y2={height - MARGIN.bottom}
-              stroke="rgba(128, 128, 128, 0.1)"
+              stroke="var(--border)"
               strokeWidth={1}
             />
           );

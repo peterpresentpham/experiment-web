@@ -79,6 +79,8 @@ export type TMermaidMessages = {
       retry: string;
       reloaded: (name: string) => string;
       failed: string;
+      rewriteTitle: string;
+      rewriteConfirm: string;
       rewriteNote: string;
       conflict: {
         status: string;
@@ -117,7 +119,7 @@ export type TMermaidMessages = {
     };
   };
   exportFailed: string;
-  sidePanel: { label: string; code: string; docs: string };
+  sidePanel: { label: string; diagram: string; code: string; docs: string };
   notes: {
     label: (name: string) => string;
     placeholder: string;
@@ -217,6 +219,7 @@ export type TMermaidMessages = {
     direction: string;
     directions: Record<TFlowDirection, string>;
     empty: string;
+    emptyTemplates: string;
     hint: string;
     codeOnly: string;
     unsupported: (line: number, text: string) => string;

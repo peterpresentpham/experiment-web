@@ -1,10 +1,12 @@
 import { HTMLAttributes } from 'react';
-import { Button } from 'src/components/shadcn/button';
+import GameOverlay from 'src/components/games/GameOverlay';
 import { useMessages } from 'src/i18n/client';
 import { commonMessages } from 'src/i18n/messages/common/client';
 import { snakeMessages } from 'src/i18n/messages/snake/client';
 import { cn } from 'src/lib/utils';
 import { useSnakeStore } from 'src/states/snake.state';
+import SnakeBody from './SnakeBody';
+import SnakeOptions from './SnakeOptions';
 
 type TProps = {
   swipeHandlers?: HTMLAttributes<HTMLDivElement>;
@@ -13,16 +15,9 @@ type TProps = {
 export default function SnakeBoard({ swipeHandlers }: TProps) {
   const text = useMessages(snakeMessages);
   const { actions } = useMessages(commonMessages);
-  const { game, status, wallMode, fn } = useSnakeStore();
+  const { game, status, wallMode, isNewBest, fn } = useSnakeStore();
   const { size, snake, food, score } = game;
-
-  const overlay = {
-    ready: { message: text.overlay.ready, action: text.actions.start },
-    paused: { message: text.overlay.paused, action: text.actions.resume },
-    over: { message: text.overlay.over, action: actions.newGame },
-    won: { message: text.overlay.won, action: actions.newGame },
-    playing: null,
-  }[status];
+  const isFinished = status === 'over' || status === 'won';
 
   return (
     <div
@@ -30,7 +25,7 @@ export default function SnakeBoard({ swipeHandlers }: TProps) {
       className={cn(
         'relative aspect-square w-full touch-none overflow-hidden rounded-xl border-2 bg-card select-none',
         // A dashed edge tells that the walls can be crossed.
-        wallMode === 'wrap' && 'border-dashed'
+        wallMode === 'wrap' && 'border-dashed border-primary/50'
       )}
     >
       <svg
@@ -39,39 +34,54 @@ export default function SnakeBoard({ swipeHandlers }: TProps) {
         role="img"
         aria-label={text.board.label(snake.length, score)}
       >
+        <defs>
+          <pattern id="snake-grid" width={2} height={2} patternUnits="userSpaceOnUse">
+            <path d="M0 0h1v1h-1zM1 1h1v1h-1z" className="fill-muted" />
+          </pattern>
+        </defs>
+        <rect width={size} height={size} fill="url(#snake-grid)" />
         {food && (
-          <circle
-            data-testid="snake-food"
-            cx={food.x + 0.5}
-            cy={food.y + 0.5}
-            r={0.4}
-            className="fill-destructive"
-          />
+          <g data-testid="snake-food">
+            <circle cx={food.x + 0.5} cy={food.y + 0.54} r={0.36} className="fill-destructive" />
+            <path
+              d={`M${food.x + 0.5} ${food.y + 0.24}q.04 -.18 .22 -.2`}
+              strokeWidth={0.1}
+              strokeLinecap="round"
+              className="fill-none stroke-success"
+            />
+          </g>
         )}
-        {snake.map(({ x, y }, index) => (
-          <rect
-            key={`${x}:${y}`}
-            data-testid="snake-segment"
-            x={x + 0.05}
-            y={y + 0.05}
-            width={0.9}
-            height={0.9}
-            rx={index === 0 ? 0.35 : 0.2}
-            className={index === 0 ? 'fill-primary' : 'fill-success'}
-          />
-        ))}
+        <SnakeBody />
       </svg>
-      {overlay && (
-        <div
-          className={cn(
-            'absolute inset-0 flex flex-col items-center gap-3 p-4 text-center',
-            // A fresh board stays clear around the snake; otherwise the board is dimmed.
-            status === 'ready' ? 'justify-end pb-8' : 'justify-center bg-background/70'
-          )}
+      {status === 'ready' && (
+        <GameOverlay
+          message={
+            <>
+              <span className="pointer-coarse:hidden">{text.overlay.ready}</span>
+              <span className="hidden pointer-coarse:inline">{text.overlay.readyTouch}</span>
+            </>
+          }
+          action={text.actions.start}
+          onAction={fn.toggle}
         >
-          <p className="font-medium">{overlay.message}</p>
-          <Button onClick={fn.toggle}>{overlay.action}</Button>
-        </div>
+          <SnakeOptions />
+        </GameOverlay>
+      )}
+      {status === 'paused' && (
+        <GameOverlay
+          message={text.overlay.paused}
+          action={text.actions.resume}
+          onAction={fn.toggle}
+        />
+      )}
+      {isFinished && (
+        <GameOverlay
+          tone={status === 'won' ? 'win' : 'lose'}
+          message={status === 'won' ? text.status.won(score) : text.status.over(score)}
+          highlight={isNewBest ? text.status.newBest : undefined}
+          action={actions.newGame}
+          onAction={fn.toggle}
+        />
       )}
     </div>
   );

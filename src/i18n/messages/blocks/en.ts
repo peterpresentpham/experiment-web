@@ -8,14 +8,15 @@ export const blocksEn: TBlocksMessages = {
   },
   title: 'Falling Blocks',
   status: {
-    score: (score) => `Score ${score}`,
-    lines: (lines) => `Lines ${lines}`,
-    level: (level) => `Level ${level}`,
-    best: (score) => `Best ${score}`,
     over: (score) => `Game over with ${score} points.`,
     newBest: 'New best score!',
   },
-  overlay: { ready: 'Press Space to start', paused: 'Paused', over: 'Game over' },
+  labels: { score: 'Score', lines: 'Lines', level: 'Level', best: 'Best' },
+  overlay: {
+    ready: 'Press Space to start',
+    readyTouch: 'Play with the buttons below the board',
+    paused: 'Paused',
+  },
   actions: { start: 'Start', pause: 'Pause', resume: 'Resume' },
   board: { label: (lines, score) => `Board: ${lines} lines cleared, score ${score}` },
   preview: {

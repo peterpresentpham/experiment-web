@@ -2,9 +2,11 @@
 
 import { motion } from 'motion/react';
 import { useCallback, useMemo } from 'react';
+import useGridNavigation from 'src/hooks/useGridNavigation';
 import { PikachuMachineContext, usePikachuSend } from 'src/state-machine/pikachu.state-machine';
 import { usePikachuStore } from 'src/states/pikachu.state';
 import { PikachuMachineEvent } from 'src/types/pikachu.type';
+import MatchPoints from './MatchPoints';
 import PathDraw from './PathDraw';
 import PikachuCell from './PikachuCell';
 import SuggestionDraw from './SuggestionDraw';
@@ -32,6 +34,8 @@ export default function PikachuBoard({ size }: TProps) {
     [send]
   );
 
+  const { cursor, gridProps } = useGridNavigation(numberOfRows, numberOfColumns);
+
   // Both ends of a matched path stay highlighted while the path is drawn.
   const highlighted = useMemo(() => {
     const keys = new Set<string>();
@@ -47,6 +51,7 @@ export default function PikachuBoard({ size }: TProps) {
 
   return (
     <motion.div
+      {...gridProps}
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: 'easeOut' }}
@@ -68,7 +73,10 @@ export default function PikachuBoard({ size }: TProps) {
                   size={size}
                   value={board[row][column]}
                   imgType={imgType}
+                  index={rowIndex * numberOfColumns + columnIndex}
+                  isTabStop={cursor === rowIndex * numberOfColumns + columnIndex}
                   isSelected={highlighted.has(`${row}_${column}`)}
+                  isMatched={selectedPath.length > 0 && highlighted.has(`${row}_${column}`)}
                   onPieceClick={onPieceClick}
                 />
               );
@@ -77,6 +85,7 @@ export default function PikachuBoard({ size }: TProps) {
         );
       })}
       {selectedPath.length > 0 && <PathDraw size={size} selectedPath={selectedPath} />}
+      <MatchPoints size={size} />
       {hintRunning && <SuggestionDraw size={size} />}
     </motion.div>
   );

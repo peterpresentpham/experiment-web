@@ -36,6 +36,7 @@ export const blogEn: TBlogMessages = {
     },
   },
   thesis: {
+    contents: 'Contents',
     metaTitle: 'Account Abstraction Wallet with Social Recovery based on Zero-Knowledge Proof',
     metaDescription:
       'Master thesis on an account abstraction wallet with social recovery using zero-knowledge proofs.',

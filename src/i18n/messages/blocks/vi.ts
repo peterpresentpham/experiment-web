@@ -8,14 +8,15 @@ export const blocksVi: TBlocksMessages = {
   },
   title: 'Xếp gạch',
   status: {
-    score: (score) => `Điểm ${score}`,
-    lines: (lines) => `Hàng ${lines}`,
-    level: (level) => `Cấp ${level}`,
-    best: (score) => `Kỷ lục ${score}`,
     over: (score) => `Thua cuộc với ${score} điểm.`,
     newBest: 'Kỷ lục mới!',
   },
-  overlay: { ready: 'Nhấn Space để bắt đầu', paused: 'Tạm dừng', over: 'Thua cuộc' },
+  labels: { score: 'Điểm', lines: 'Hàng', level: 'Cấp', best: 'Kỷ lục' },
+  overlay: {
+    ready: 'Nhấn Space để bắt đầu',
+    readyTouch: 'Chơi bằng các nút bên dưới bàn',
+    paused: 'Tạm dừng',
+  },
   actions: { start: 'Bắt đầu', pause: 'Tạm dừng', resume: 'Chơi tiếp' },
   board: { label: (lines, score) => `Bàn xếp gạch: đã xoá ${lines} hàng, ${score} điểm` },
   preview: {

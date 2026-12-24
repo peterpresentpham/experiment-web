@@ -16,9 +16,7 @@ export default async function LevelPanel({ level }: { level: TCaroLevel }) {
           <section key={id}>
             <H2 id={id}>{section.title}</H2>
             {section.body.map((text) => (
-              <P key={text} className="max-w-3xl">
-                {text}
-              </P>
+              <P key={text}>{text}</P>
             ))}
             {section.bullets && <Bullets items={section.bullets} />}
             {section.tip && <Callout title={section.tip.title}>{section.tip.text}</Callout>}

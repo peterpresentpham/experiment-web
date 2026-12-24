@@ -5,6 +5,7 @@ import { Trash } from 'lucide-react';
 import { ComponentProps, useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import AppTooltip from 'src/components/AppTooltip';
+import IconButton from 'src/components/buttons/IconButton';
 import CopyClipboard from 'src/components/CopyClipboard';
 import BaseInput from 'src/components/input/BaseInput';
 import ProcessStatus from 'src/components/process-ui/ProcessStatus';
@@ -59,7 +60,7 @@ export default function ChangeProcessItem({ data, events, props }: TProps) {
   }, [reset, data.arrivalTime, data.executionTime]);
 
   return (
-    <div {...props} className="mt-2 border p-3">
+    <div {...props} className="mt-2 rounded-lg border p-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1">
           <AppTooltip tooltipContent={data.pid}>
@@ -69,13 +70,9 @@ export default function ChangeProcessItem({ data, events, props }: TProps) {
         </div>
         <div className="flex items-center gap-1">
           <ProcessStatus state={data.state} />
-          <Trash
-            role="button"
-            aria-label={text.deleteProcess}
-            size={14}
-            className="cursor-pointer"
-            onClick={events?.onDelete}
-          />
+          <IconButton aria-label={text.deleteProcess} onClick={events?.onDelete}>
+            <Trash size={16} />
+          </IconButton>
         </div>
       </div>
       <Form {...form}>
@@ -152,13 +149,12 @@ export default function ChangeProcessItem({ data, events, props }: TProps) {
                         events?.onBlockTaskExecutionTimeChange?.(index, val as number);
                       }}
                     />
-                    <Trash
-                      role="button"
+                    <IconButton
                       aria-label={text.deleteBlockTask}
-                      size={14}
-                      className="cursor-pointer"
                       onClick={() => events?.onBlockTaskDelete?.(index)}
-                    />
+                    >
+                      <Trash size={16} />
+                    </IconButton>
                   </div>
                 );
               })}

@@ -129,6 +129,18 @@ function clearLines(board: TBlockCell[]) {
   return { board: [...empty, ...kept.flat()], cleared };
 }
 
+/** The rows the piece completes once it rests where it would land, as they were before clearing. */
+export function fullRowsAfterLock(board: TBlockCell[], piece: TBlockPiece) {
+  const landed = new Set(
+    boardCells(ghostPiece(board, piece)).map(({ x, y }) => y * BOARD_WIDTH + x)
+  );
+  return Array.from({ length: BOARD_HEIGHT }, (_, y) => y).filter((y) =>
+    Array.from({ length: BOARD_WIDTH }, (_, x) => y * BOARD_WIDTH + x).every(
+      (index) => board[index] || landed.has(index)
+    )
+  );
+}
+
 function lockPiece(game: TBlocksGameState, random: () => number): TBlocksGameState {
   const cells = boardCells(game.piece);
   const filled = [...game.board];

@@ -43,6 +43,8 @@ type TSudokuStateType = {
   hint: TSudokuHint | null;
   /** Best time in seconds per `date:difficulty` of the daily puzzles that were solved. */
   dailyResults: Record<string, number>;
+  /** Games won and best time in seconds, daily puzzles included. */
+  stats: Partial<Record<TSudokuDifficulty, { wins: number; best: number }>>;
   fn: {
     start: (
       puzzle: TSudokuPuzzle,
@@ -93,6 +95,11 @@ export const useSudokuStore = create<
         if (isSudokuComplete(next.values, state.solution)) {
           state.status = 'won';
           state.selected = null;
+          const { wins, best } = state.stats[state.difficulty] ?? { wins: 0, best: Infinity };
+          state.stats[state.difficulty] = {
+            wins: wins + 1,
+            best: Math.min(best, state.elapsed),
+          };
           if (state.mode === 'daily' && state.dailyDate) {
             const key = dailyResultKey(state.dailyDate, state.difficulty);
             const best = state.dailyResults[key];
@@ -119,6 +126,7 @@ export const useSudokuStore = create<
         hintsUsed: 0,
         hint: null,
         dailyResults: {},
+        stats: {},
         fn: {
           start: (puzzle, { difficulty, mode, dailyDate }) => {
             set((state) => {

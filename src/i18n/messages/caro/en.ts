@@ -120,6 +120,15 @@ export const caroEn = {
     roomCode: 'Room code',
     creatingRoom: 'Creating room...',
     connect: 'Connect',
+    copyInvite: 'Copy invite link',
+    inviteCopied: 'Invite link copied',
+    invite: {
+      title: 'Caro invitation',
+      text: (code: string) =>
+        `Join room ${code} to play online? A new game replaces the one in progress on this device.`,
+      join: 'Join',
+      waiting: 'Joining the room…',
+    },
     join: 'Join',
     notReady: 'Signaling is not ready, please try again',
     friendJoined: 'Your friend joined the room',
@@ -144,6 +153,16 @@ export const caroEn = {
     friend: 'friend',
     placeholder: 'Enter your message',
     send: 'Send message',
+  },
+  replay: {
+    title: 'Replay',
+    open: 'Replay the game',
+    first: 'First move',
+    previous: 'Previous move',
+    next: 'Next move',
+    last: 'Last move',
+    close: 'Close the replay',
+    move: (count: number, total: number) => `Move ${count} of ${total}`,
   },
   instruction: {
     title: 'Caro instructions',

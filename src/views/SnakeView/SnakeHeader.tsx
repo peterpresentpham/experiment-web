@@ -1,34 +1,36 @@
+import { Pause, RotateCcw } from 'lucide-react';
 import GameInstructionDialog from 'src/components/AppDialog/GameInstructionDialog';
-import { DIALOG_KEY } from 'src/configs/constance';
 import GameToolbar from 'src/components/games/GameToolbar';
+import ToolbarButton from 'src/components/games/ToolbarButton';
 import { Badge } from 'src/components/shadcn/badge';
-import { Button } from 'src/components/shadcn/button';
+import { DIALOG_KEY } from 'src/configs/constance';
 import { useMessages } from 'src/i18n/client';
 import { commonMessages } from 'src/i18n/messages/common/client';
 import { snakeMessages } from 'src/i18n/messages/snake/client';
 import { bestScoreKey, isSnakeInProgress, useSnakeStore } from 'src/states/snake.state';
-import { TSnakeSpeed, TSnakeWallMode } from 'src/types/snake.type';
-import SnakeOptionGroup from './SnakeOptionGroup';
-
-const SPEEDS: TSnakeSpeed[] = ['slow', 'normal', 'fast'];
-const WALL_MODES: TSnakeWallMode[] = ['solid', 'wrap'];
 
 export default function SnakeHeader() {
   const text = useMessages(snakeMessages);
   const { actions } = useMessages(commonMessages);
   const { speed, wallMode, status, bestScores, game, fn } = useSnakeStore();
-  const isLocked = isSnakeInProgress(status);
 
   return (
     <GameToolbar
       title={text.title}
-      status={
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary">{text.status.score(game.score)}</Badge>
-          <Badge variant="secondary">
+      stats={
+        <>
+          <Badge variant="secondary" className="text-sm tabular-nums">
+            {text.status.score(game.score)}
+          </Badge>
+          <Badge variant="outline" className="text-sm tabular-nums">
             {text.status.best(bestScores[bestScoreKey(speed, wallMode)] ?? 0)}
           </Badge>
-        </div>
+          {isSnakeInProgress(status) && (
+            <span className="text-xs text-muted-foreground">
+              {text.speeds[speed]} · {text.settings.walls}: {text.wallModes[wallMode]}
+            </span>
+          )}
+        </>
       }
       tools={
         <GameInstructionDialog
@@ -39,34 +41,13 @@ export default function SnakeHeader() {
       actions={
         <>
           {status === 'playing' && (
-            <Button size="sm" variant="outline" onClick={fn.toggle}>
-              {text.actions.pause}
-            </Button>
+            <ToolbarButton icon={Pause} label={text.actions.pause} onClick={fn.toggle} />
           )}
-          <Button size="sm" onClick={fn.reset}>
-            {actions.newGame}
-          </Button>
+          {isSnakeInProgress(status) && (
+            <ToolbarButton icon={RotateCcw} label={actions.newGame} onClick={fn.reset} />
+          )}
         </>
       }
-    >
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <SnakeOptionGroup
-          label={text.settings.speed}
-          options={SPEEDS}
-          names={text.speeds}
-          value={speed}
-          disabled={isLocked}
-          onChange={fn.setSpeed}
-        />
-        <SnakeOptionGroup
-          label={text.settings.walls}
-          options={WALL_MODES}
-          names={text.wallModes}
-          value={wallMode}
-          disabled={isLocked}
-          onChange={fn.setWallMode}
-        />
-      </div>
-    </GameToolbar>
+    />
   );
 }

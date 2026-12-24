@@ -19,9 +19,8 @@ export const snakeVi: TSnakeMessages = {
   },
   overlay: {
     ready: 'Nhấn Space, phím mũi tên hoặc vuốt để bắt đầu',
+    readyTouch: 'Vuốt trên bàn hoặc bấm nút để bắt đầu',
     paused: 'Tạm dừng',
-    over: 'Thua cuộc',
-    won: 'Bạn thắng!',
   },
   actions: { start: 'Bắt đầu', pause: 'Tạm dừng', resume: 'Chơi tiếp' },
   board: { label: (length, score) => `Bàn rắn săn mồi: dài ${length}, ${score} điểm` },

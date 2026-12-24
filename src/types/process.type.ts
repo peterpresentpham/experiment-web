@@ -2,6 +2,7 @@ export enum ProcessMachineStateType {
   INITIAL = 'initial',
   SCHEDULING = 'scheduling', // simulate the incoming process go and the scheduler arrange process priority
   RUNNING = 'running',
+  PAUSED = 'paused',
   CONTEXT_SAVING = 'context-saving',
   CONTEXT_LOADING = 'context-loading',
   TERMINATED = 'terminated',
@@ -52,6 +53,8 @@ export type TProcessDataObject = {
 
 export type TProcessStoreStatus = 'initial' | 'ready' | 'running' | 'pause' | 'ended';
 
+export type TProcessDisplayMode = 'chart' | 'column' | 'both';
+
 export enum SchedulerModeType {
   FIFO = 'fifo',
   SJF = 'sjf',
@@ -62,6 +65,9 @@ export enum SchedulerModeType {
 export enum ProcessMachineEvent {
   INITIALIZE = 'initialize',
   SET_METADATA = 'set-metadata',
+  PAUSE = 'pause',
+  RESUME = 'resume',
+  STEP = 'step', // run one time slice, then pause again
   RESET = 'reset',
   CLEAR = 'clear',
 }

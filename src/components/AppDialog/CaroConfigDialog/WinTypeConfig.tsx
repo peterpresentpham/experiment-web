@@ -1,8 +1,8 @@
 import { TitleContainer } from 'src/components/box/TitleBox';
-import { Button } from 'src/components/shadcn/button';
-import { useCaroConfigContext } from './caroConfig.context';
+import OptionGroup from 'src/components/input/OptionGroup';
 import { useMessages } from 'src/i18n/client';
 import { caroMessages } from 'src/i18n/messages/caro/client';
+import { useCaroConfigContext } from './caroConfig.context';
 
 export default function WinTypeConfig() {
   const {
@@ -13,18 +13,15 @@ export default function WinTypeConfig() {
 
   return (
     <TitleContainer className="mt-2" title={text.winType}>
-      <Button
-        variant={winMode == 'blockOpponent' ? 'default' : 'outline'}
-        onClick={() => setWinMode('blockOpponent')}
-      >
-        {text.blockByOpponent}
-      </Button>
-      <Button
-        variant={winMode == 'non-blockOpponent' ? 'default' : 'outline'}
-        onClick={() => setWinMode('non-blockOpponent')}
-      >
-        {text.notBlockByOpponent}
-      </Button>
+      <OptionGroup
+        label={text.winType}
+        options={[
+          { value: 'blockOpponent', label: text.blockByOpponent },
+          { value: 'non-blockOpponent', label: text.notBlockByOpponent },
+        ]}
+        value={winMode}
+        onChange={setWinMode}
+      />
     </TitleContainer>
   );
 }

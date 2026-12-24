@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useSyncExternalStore } from 'react';
-import GameStatus from 'src/components/games/GameStatus';
 import useBlocksKeyboard, { BLOCKS_AREA_ATTRIBUTE } from 'src/hooks/useBlocksKeyboard';
 import useBlocksLoop from 'src/hooks/useBlocksLoop';
 import { useMessages } from 'src/i18n/client';
@@ -30,7 +29,7 @@ export default function BlocksView() {
     () => true,
     () => false
   );
-  const { status, game, isNewBest } = useBlocksStore();
+  const game = useBlocksStore((state) => state.game);
   useBlocksKeyboard();
   useBlocksLoop();
 
@@ -46,7 +45,6 @@ export default function BlocksView() {
 
   if (!isMounted) return null;
 
-  const result = text.status.over(game.score);
   const next = game.queue.slice(0, PREVIEW_COUNT);
 
   return (
@@ -57,9 +55,6 @@ export default function BlocksView() {
       {/* Beside the board on wide screens, which leaves the full height to the board. */}
       <div className="flex flex-col gap-3 lg:w-72 lg:shrink-0">
         <BlocksHeader />
-        {status === 'over' && (
-          <GameStatus isOver text={isNewBest ? `${result} ${text.status.newBest}` : result} />
-        )}
       </div>
       <div className="flex min-w-0 flex-col gap-3">
         <div className="flex items-start justify-center gap-2 sm:gap-4">

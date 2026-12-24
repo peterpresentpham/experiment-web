@@ -9,14 +9,14 @@ export default function SettingSpot() {
   const { status } = useProcessStore();
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1">
       <Badge
-        variant="outline"
-        className="border-info/30 bg-info/10 px-2 text-xs font-semibold tracking-wide text-info uppercase"
+        role="status"
+        variant={status == 'running' ? 'success' : status == 'pause' ? 'warning' : 'info'}
+        className="first-letter:uppercase"
       >
-        {text.statusBadge(text.storeStatus[status])}
+        {text.storeStatus[status]}
       </Badge>
-      <div className="h-6 w-px bg-border" />
       <SettingDialog />
     </div>
   );

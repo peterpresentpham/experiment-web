@@ -10,7 +10,6 @@ export const sudokuEn: TSudokuMessages = {
   difficulty: { easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert' },
   modes: { random: 'Random', daily: 'Daily' },
   status: {
-    time: (time) => `Time ${time}`,
     mistakes: (count) => `Mistakes ${count}`,
     hints: (count) => `Hints ${count}`,
     generating: 'Generating a puzzle…',
@@ -29,6 +28,17 @@ export const sudokuEn: TSudokuMessages = {
     daily: 'Daily puzzle',
     reveal: 'Fill it in',
     dismiss: 'Dismiss',
+  },
+  newGame: { difficulty: 'Difficulty', random: 'Random puzzle' },
+  stats: {
+    title: 'Statistics',
+    wins: 'Puzzles solved',
+    best: 'Best time',
+    daily: 'Daily puzzles',
+    dailyHint: 'Solved days are green. Pick a day to play its puzzle.',
+    previousMonth: 'Previous month',
+    nextMonth: 'Next month',
+    day: (date, time) => `${date}: ${time === null ? 'not solved' : `solved in ${time}`}`,
   },
   board: {
     label: 'Sudoku board',

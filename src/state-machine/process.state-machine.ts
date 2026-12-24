@@ -15,7 +15,7 @@ import { saveProcessContextEntry } from './process.utils/save.utils';
 import { scheduleProcessesEntry, scheduleProcessGuard } from './process.utils/schedule.utils';
 import { TProcessContextType, TProcessEventType } from './process.utils/type.utils';
 
-const processMachine = setup({
+export const processMachine = setup({
   types: { events: {} as TProcessEventType, context: {} as TProcessContextType },
   delays: {
     INTERVAL: ({ context }) => context.interval,
@@ -25,6 +25,7 @@ const processMachine = setup({
   initial: ProcessMachineStateType.INITIAL,
   context: {
     interval: 1000,
+    isPaused: false,
     counter: 0,
     newQueue: undefined,
     waitingQueue: undefined,
@@ -40,11 +41,6 @@ const processMachine = setup({
           target: ProcessMachineStateType.SCHEDULING,
           actions: assign(({ event }) => {
             return initializeProcessesAction(event);
-          }),
-        },
-        [ProcessMachineEvent.SET_METADATA]: {
-          actions: assign(({ event }) => {
-            return { interval: event.interval };
           }),
         },
       },
@@ -90,9 +86,35 @@ const processMachine = setup({
           target: ProcessMachineStateType.CONTEXT_LOADING,
           guard: ({ context }) => !context.currentProcess && !context.readyQueue?.isEmpty(),
         },
+        // Reached after a single step: the next slice waits for the user.
+        { target: ProcessMachineStateType.PAUSED, guard: ({ context }) => context.isPaused },
       ],
+      on: {
+        [ProcessMachineEvent.PAUSE]: { target: ProcessMachineStateType.PAUSED },
+      },
       after: {
         INTERVAL: {
+          target: ProcessMachineStateType.CONTEXT_SAVING,
+          actions: assign(({ context }) => {
+            return runProcessAction(context);
+          }),
+        },
+      },
+    },
+    [ProcessMachineStateType.PAUSED]: {
+      entry: assign(() => {
+        useProcessStore.getState().fn.setMetadata({ status: 'pause' });
+        return { isPaused: true };
+      }),
+      on: {
+        [ProcessMachineEvent.RESUME]: {
+          target: ProcessMachineStateType.RUNNING,
+          actions: assign(() => {
+            useProcessStore.getState().fn.setMetadata({ status: 'running' });
+            return { isPaused: false };
+          }),
+        },
+        [ProcessMachineEvent.STEP]: {
           target: ProcessMachineStateType.CONTEXT_SAVING,
           actions: assign(({ context }) => {
             return runProcessAction(context);
@@ -122,6 +144,12 @@ const processMachine = setup({
     },
   },
   on: {
+    // Counts from the next time slice on.
+    [ProcessMachineEvent.SET_METADATA]: {
+      actions: assign(({ context, event }) => {
+        return { interval: event.interval ?? context.interval };
+      }),
+    },
     [ProcessMachineEvent.RESET]: {
       target: `.${ProcessMachineStateType.INITIAL}`,
       actions: assign(() => {

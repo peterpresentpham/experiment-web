@@ -1,11 +1,13 @@
 'use client';
 
-import { CSSProperties, useEffect, useMemo, useSyncExternalStore } from 'react';
+import { CSSProperties, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import useMediaQuery from 'src/hooks/useMediaQuery';
 import useMermaidSvg from 'src/hooks/useMermaidSvg';
 import { useTheme } from 'src/hooks/useTheme';
 import { Tabs } from 'src/components/shadcn/tabs';
 import { useMessages } from 'src/i18n/client';
 import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
+import { cn } from 'src/lib/utils';
 import { errorLine } from 'src/services/mermaid/error-line';
 import { withGroups } from 'src/services/mermaid/flowchart.groups';
 import { parseFlowchart } from 'src/services/mermaid/flowchart.parse';
@@ -36,6 +38,13 @@ function Workspace({ tab, name }: TWorkspaceProps) {
   const groupAreas = useMermaidStore((state) => state.groupAreas);
   const sidePanel = useMermaidStore((state) => state.sidePanel);
   const { setCodeWidth, setCode, setSidePanel } = useMermaidStore((state) => state.fn);
+  const isWide = useMediaQuery('(min-width: 1024px)');
+  // Narrow screens show one panel at a time. Asking for a place in the docs brings them up.
+  const docsTarget = useMermaidStore((state) => state.docsTarget);
+  const [isDiagramShown, setIsDiagramShown] = useState(true);
+  if (docsTarget && isDiagramShown) setIsDiagramShown(false);
+  const isSideOnly = !isWide && !isDiagramShown;
+  const isDiagramOnly = !isWide && isDiagramShown;
   // A page nobody has touched yet is a blank flowchart.
   const code = tab.code ?? text.templates.code.blank;
   const isDark = useTheme().resolvedTheme === 'dark';
@@ -54,8 +63,11 @@ function Workspace({ tab, name }: TWorkspaceProps) {
   return (
     // The tabs are in the header and what they show is in the side panel.
     <Tabs
-      value={sidePanel}
-      onValueChange={(value) => setSidePanel(value as TSidePanel)}
+      value={isDiagramOnly ? 'diagram' : sidePanel}
+      onValueChange={(value) => {
+        setIsDiagramShown(value === 'diagram');
+        if (value !== 'diagram') setSidePanel(value as TSidePanel);
+      }}
       className="min-h-0 flex-1 gap-1.5"
     >
       <MermaidHeader code={code} name={name} chart={parsed.ok ? parsed.chart : null} />
@@ -65,17 +77,26 @@ function Workspace({ tab, name }: TWorkspaceProps) {
         className="grid min-h-0 flex-1 gap-1.5 lg:grid-cols-[clamp(220px,var(--code-width),70%)_auto_minmax(0,1fr)] lg:gap-0"
       >
         <SidePanel
+          className={cn(isDiagramOnly && 'hidden')}
           tab={tab}
           code={code}
           status={status}
           errorLine={error ? errorLine(code, error) : null}
         />
         <PanelResizer label={text.editor.resize} width={codeWidth} onResize={setCodeWidth} />
-        {sequence.ok || sequence.reason !== 'notSequence' ? (
-          <SequencePanel parsed={sequence} svg={svg} isCurrent={isCurrent} error={error} />
-        ) : (
-          <DiagramPanel code={code} parsed={parsed} svg={svg} isCurrent={isCurrent} error={error} />
-        )}
+        <div className={cn('grid min-h-0 min-w-0', isSideOnly && 'hidden')}>
+          {sequence.ok || sequence.reason !== 'notSequence' ? (
+            <SequencePanel parsed={sequence} svg={svg} isCurrent={isCurrent} error={error} />
+          ) : (
+            <DiagramPanel
+              code={code}
+              parsed={parsed}
+              svg={svg}
+              isCurrent={isCurrent}
+              error={error}
+            />
+          )}
+        </div>
       </div>
     </Tabs>
   );

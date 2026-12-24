@@ -62,7 +62,7 @@ export default function ViewProcessItem({ data, metadata, props }: TProps) {
                 {data.readyPriority >= 0 && data.state == ProcessStatusType.READY && (
                   <Badge
                     variant="outline"
-                    className="h-4 rounded-md border-warning/50 bg-warning/15 text-xs font-semibold tracking-wide text-warning-foreground"
+                    className="h-4 rounded-md border-warning/50 bg-warning/15 text-xs font-semibold tracking-wide text-warning-foreground dark:text-warning"
                   >
                     {text.priority(data.readyPriority)}
                   </Badge>

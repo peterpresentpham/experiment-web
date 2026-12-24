@@ -9,6 +9,7 @@ import {
 import { arrayMove, horizontalListSortingStrategy, SortableContext } from '@dnd-kit/sortable';
 import { MouseEvent } from 'react';
 import { Button } from 'src/components/shadcn/button';
+import { DialogFooter } from 'src/components/shadcn/dialog';
 import { DIALOG_KEY } from 'src/configs/constance';
 import { useMessages } from 'src/i18n/client';
 import { commonMessages } from 'src/i18n/messages/common/client';
@@ -79,20 +80,23 @@ function ConfigFields() {
   }
 
   return (
-    <form onSubmit={onSaveConfig} className="scroll-hidden max-h-[75vh] overflow-auto">
-      <div className="fixed right-0 left-0 flex items-center justify-between bg-background px-6 py-2 shadow-2xl">
-        <Button type="button" onClick={onCancel} variant="outline" className="mr-2">
+    <form onSubmit={onSaveConfig} className="flex flex-col gap-3">
+      <div className="scroll-slim max-h-[60dvh] overflow-auto">
+        <BoardSizeConfig />
+        <ImgTypeConfig />
+        <LineConfig />
+        <GameTypeConfig />
+        <RoundConfig />
+      </div>
+      {/* Outside the scroll area, so the actions stay at the bottom of the dialog. */}
+      <DialogFooter>
+        <Button type="button" onClick={onCancel} variant="outline">
           {actions.cancel}
         </Button>
         <Button type="submit" disabled={rounds.length == 0}>
           {actions.save}
         </Button>
-      </div>
-      <BoardSizeConfig />
-      <ImgTypeConfig />
-      <LineConfig />
-      <GameTypeConfig />
-      <RoundConfig />
+      </DialogFooter>
     </form>
   );
 }

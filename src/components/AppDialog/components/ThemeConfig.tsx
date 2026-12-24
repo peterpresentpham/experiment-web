@@ -1,7 +1,7 @@
 'use client';
 
 import { Monitor, Moon, Palette, Sun } from 'lucide-react';
-import { Button } from 'src/components/shadcn/button';
+import OptionGroup from 'src/components/input/OptionGroup';
 import { useTheme } from 'src/hooks/useTheme';
 import { useMessages } from 'src/i18n/client';
 import { commonMessages } from 'src/i18n/messages/common/client';
@@ -18,22 +18,23 @@ export default function ThemeConfig() {
       <p className="flex items-center gap-2 text-sm font-bold">
         <Palette size={16} /> {settings.theme}
       </p>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        {THEMES.map((option) => {
-          const Icon = THEME_ICONS[option];
-          return (
-            <Button
-              key={option}
-              size="sm"
-              variant={option == theme ? 'default' : 'outline'}
-              aria-pressed={option == theme}
-              onClick={() => setTheme(option)}
-            >
-              <Icon size={16} /> {settings.themes[option]}
-            </Button>
-          );
+      <OptionGroup
+        className="mt-2"
+        label={settings.theme}
+        options={THEMES.map((value) => {
+          const Icon = THEME_ICONS[value];
+          return {
+            value,
+            label: (
+              <>
+                <Icon size={16} /> {settings.themes[value]}
+              </>
+            ),
+          };
         })}
-      </div>
+        value={theme}
+        onChange={setTheme}
+      />
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { Settings } from 'lucide-react';
 import IconDialogTrigger from 'src/components/AppDialog/components/IconDialogTrigger';
 import { MouseEvent } from 'react';
 import { Button } from 'src/components/shadcn/button';
-import { Dialog, DialogContent, DialogHeader } from 'src/components/shadcn/dialog';
+import { Dialog, DialogContent, DialogFooter, DialogHeader } from 'src/components/shadcn/dialog';
 import { DIALOG_KEY } from 'src/configs/constance';
 import { useCaroStore } from 'src/states/caro.state';
 import { useDialogStore } from 'src/states/dialog.state';
@@ -90,18 +90,8 @@ function CaroConfigDialogLayout() {
       <IconDialogTrigger label={actions.config} icon={Settings} />
       <DialogContent>
         <DialogHeader>{text.title}</DialogHeader>
-        <form onSubmit={onSaveConfig}>
-          {/* Outside the scroll area, so the actions stay at the top of the dialog. */}
-          <div className="relative z-10 -mx-5 flex items-center justify-between bg-background px-5 py-2 shadow-2xl">
-            <Button onClick={onNewGame}>{actions.newGame}</Button>
-            <div>
-              <Button type="button" onClick={onCancel} variant="outline" className="mr-2">
-                {actions.cancel}
-              </Button>
-              <Button type="submit">{actions.save}</Button>
-            </div>
-          </div>
-          <div className="scroll-hidden max-h-[60vh] overflow-auto">
+        <form onSubmit={onSaveConfig} className="flex flex-col gap-3">
+          <div className="scroll-slim -mt-2 max-h-[60dvh] overflow-auto">
             <PlayModeConfig />
             <MachineConfig />
             <GameTypeConfig />
@@ -109,6 +99,16 @@ function CaroConfigDialogLayout() {
             <BoardSizeConfig />
             <PieceStyleConfig />
           </div>
+          {/* Outside the scroll area, so the actions stay at the bottom of the dialog. */}
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={onNewGame} className="mr-auto">
+              {actions.newGame}
+            </Button>
+            <Button type="button" onClick={onCancel} variant="outline">
+              {actions.cancel}
+            </Button>
+            <Button type="submit">{actions.save}</Button>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

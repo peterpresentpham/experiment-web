@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo } from 'react';
+import type { TGameTone } from 'src/components/games/GameOverlay';
 import useCaroMachine from 'src/hooks/useCaroMachine';
 import { useMessages } from 'src/i18n/client';
 import { caroMessages } from 'src/i18n/messages/caro/client';
@@ -17,6 +18,8 @@ type TCaroStateContextType = {
   shortText: string;
   isWin: boolean;
   isOver: boolean;
+  /** How the game ended for the player at this device; undefined while it goes on. */
+  outcome?: TGameTone;
   shouldDisableBoard: boolean;
   fn: {
     move: (location: number) => void;
@@ -64,7 +67,7 @@ export default function CaroStateProvider({ children }: TProps) {
     shortText?: string;
     isWin: boolean;
     isOver: boolean;
-    outcome?: 'win' | 'lose' | 'draw';
+    outcome?: TGameTone;
   } => {
     const isDraw = stepCount == size * size;
     if (playMode == 'machine') {
@@ -161,6 +164,7 @@ export default function CaroStateProvider({ children }: TProps) {
       shortText: shortText ?? playerText,
       isWin,
       isOver,
+      outcome,
       shouldDisableBoard: shouldDisableBoard || isMachineTurn || isWin || isOver,
       fn: { move: handleMove, undo: handleUndo, reset: handleReset },
     }),
@@ -169,6 +173,7 @@ export default function CaroStateProvider({ children }: TProps) {
       shortText,
       isWin,
       isOver,
+      outcome,
       shouldDisableBoard,
       isMachineTurn,
       handleMove,

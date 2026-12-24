@@ -1,7 +1,9 @@
 import { DialogProps } from '@radix-ui/react-dialog';
 import { Settings } from 'lucide-react';
 import { useState } from 'react';
+import IconButton from 'src/components/buttons/IconButton';
 import BaseInput from 'src/components/input/BaseInput';
+import OptionGroup from 'src/components/input/OptionGroup';
 import { Button } from 'src/components/shadcn/button';
 import {
   Dialog,
@@ -20,7 +22,6 @@ export default function SettingDialog(props: DialogProps) {
   const {
     mode,
     maxBlockTaskPerSlice,
-    displayMode,
     fn: { setMetadata },
   } = useProcessStore();
 
@@ -44,36 +45,28 @@ export default function SettingDialog(props: DialogProps) {
     setOpen(false);
   };
 
-  function onChangeDisplayMode() {
-    if (displayMode == 'chart') setMetadata({ displayMode: 'column' });
-    else setMetadata({ displayMode: 'chart' });
-  }
-
   return (
     <Dialog {...props} open={open} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
-        <Settings role="button" aria-label={settings.open} size={14} className="cursor-pointer" />
+        <IconButton aria-label={settings.open}>
+          <Settings size={18} />
+        </IconButton>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl p-4">
-        <DialogHeader className="max-w-2xl p-4">{settings.title}</DialogHeader>
-        <p className="text-lg font-semibold">{settings.scheduler}</p>
-        <div className="flex flex-wrap items-center gap-1">
-          {Object.values(ProcessSchedulerConfigs).map((item) => {
-            return (
-              <Button
-                key={item.id}
-                variant={localMode == item.id ? 'default' : 'outline'}
-                onClick={() => setLocalMode(item.id)}
+      <DialogContent aria-describedby={undefined}>
+        <DialogHeader>{settings.title}</DialogHeader>
+        <p className="text-sm font-semibold">{settings.scheduler}</p>
+        <OptionGroup
+          label={settings.scheduler}
+          options={Object.values(ProcessSchedulerConfigs).map(({ id, coming }) => ({
+            value: id,
+            label: schedulers[id],
+            disabled: coming,
+          }))}
+          value={localMode}
+          onChange={setLocalMode}
+        />
 
-                disabled={item.coming}
-              >
-                {schedulers[item.id]}
-              </Button>
-            );
-          })}
-        </div>
-
-        <p className="border-t pt-2 text-lg font-semibold">{settings.maxBlockTasks}</p>
+        <p className="border-t pt-2 text-sm font-semibold">{settings.maxBlockTasks}</p>
         <BaseInput
           value={localMaxBlock}
           name="input-max-block"
@@ -88,11 +81,7 @@ export default function SettingDialog(props: DialogProps) {
             setLocalMaxBlock(validatedValue);
           }}
         />
-        <p className="border-t pt-2 text-lg font-semibold">{settings.displayMode}</p>
-        <Button onClick={onChangeDisplayMode} className="w-fit" size="sm">
-          {settings.displayModes[displayMode]}
-        </Button>
-        <DialogFooter className="mt-4 border-t pt-2">
+        <DialogFooter>
           <Button onClick={onSave}>{actions.save}</Button>
         </DialogFooter>
       </DialogContent>

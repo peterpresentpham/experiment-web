@@ -15,6 +15,8 @@ export function initializeProcessesAction(
   const setMetadata = useProcessStore.getState().fn.setMetadata;
   setMetadata({ status: 'running' });
   return {
+    isPaused: false,
+    interval: useProcessStore.getState().interval,
     newQueue,
     waitingQueue: new Queue<TProcess>(),
     readyQueue: new Queue<TProcess>(),
@@ -39,6 +41,7 @@ export function resetAction(): Partial<TProcessContextType> {
     waitingQueue: undefined,
     currentProcess: undefined,
     counter: 0,
+    isPaused: false,
     monitorData: [],
     metricsData: {},
   };
@@ -53,6 +56,7 @@ export function clearAction(): Partial<TProcessContextType> {
     waitingQueue: undefined,
     currentProcess: undefined,
     counter: 0,
+    isPaused: false,
     monitorData: [],
     metricsData: {},
   };

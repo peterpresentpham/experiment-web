@@ -203,6 +203,8 @@ export const mermaidEn: TMermaidMessages = {
       retry: 'Save again',
       reloaded: (name) => `Loaded the newer version of ${name}`,
       failed: 'Could not write to the file',
+      rewriteTitle: 'Rewrite the file?',
+      rewriteConfirm: 'Continue',
       rewriteNote:
         'The editor writes this file in its own layout: each page is a heading, its diagram, then its docs. Text above a diagram moves below it. Continue?',
       conflict: {
@@ -250,7 +252,7 @@ export const mermaidEn: TMermaidMessages = {
     },
   },
   exportFailed: 'Could not export the diagram',
-  sidePanel: { label: 'What the side panel shows', code: 'Code', docs: 'Docs' },
+  sidePanel: { label: 'What the side panel shows', diagram: 'Diagram', code: 'Code', docs: 'Docs' },
   notes: {
     label: (name) => `Notes on ${name}`,
     placeholder: 'Write a note, saved in the docs of the page…',
@@ -352,7 +354,8 @@ export const mermaidEn: TMermaidMessages = {
     fit: 'Fit',
     direction: 'Direction',
     directions: { TB: 'Top down', BT: 'Bottom up', LR: 'Left to right', RL: 'Right to left' },
-    empty: 'Drag a shape here from the left, or click one.',
+    empty: 'Drag a shape here from the palette, or click one.',
+    emptyTemplates: 'Or start from a template',
     hint: 'Drag a shape into a frame to move it · Drag the dot on a shape to link · Drag a frame by its title',
     codeOnly: 'This diagram type is edited as code.',
     unsupported: (line, text) =>

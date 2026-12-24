@@ -122,6 +122,15 @@ export const caroVi: TCaroMessages = {
     roomCode: 'Mã phòng',
     creatingRoom: 'Đang tạo phòng...',
     connect: 'Kết nối',
+    copyInvite: 'Chép link mời',
+    inviteCopied: 'Đã chép link mời',
+    invite: {
+      title: 'Lời mời chơi caro',
+      text: (code: string) =>
+        `Vào phòng ${code} để chơi online? Ván đang chơi trên máy này sẽ được thay bằng ván mới.`,
+      join: 'Vào chơi',
+      waiting: 'Đang vào phòng…',
+    },
     join: 'Vào phòng',
     notReady: 'Máy chủ kết nối chưa sẵn sàng, vui lòng thử lại',
     friendJoined: 'Bạn của bạn đã vào phòng',
@@ -146,6 +155,16 @@ export const caroVi: TCaroMessages = {
     friend: 'đối thủ',
     placeholder: 'Nhập tin nhắn',
     send: 'Gửi tin nhắn',
+  },
+  replay: {
+    title: 'Xem lại ván',
+    open: 'Xem lại ván',
+    first: 'Về nước đầu',
+    previous: 'Nước trước',
+    next: 'Nước sau',
+    last: 'Đến nước cuối',
+    close: 'Đóng xem lại',
+    move: (count: number, total: number) => `Nước ${count} trên ${total}`,
   },
   instruction: {
     title: 'Hướng dẫn chơi Caro',

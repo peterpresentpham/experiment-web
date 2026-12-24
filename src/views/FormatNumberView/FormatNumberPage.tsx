@@ -37,6 +37,7 @@ export default async function FormatNumberPage({ slug, children }: TProps) {
         ]}
       />
       <Separator className="my-2" />
+      <h1 className="mt-4 text-3xl font-bold">{formatNumber.pages[findPage(slug).slug]}</h1>
       {children}
     </>
   );

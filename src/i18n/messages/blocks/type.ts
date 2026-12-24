@@ -4,14 +4,12 @@ export type TBlocksMessages = {
   meta: { title: string; description: string };
   title: string;
   status: {
-    score: (score: number) => string;
-    lines: (lines: number) => string;
-    level: (level: number) => string;
-    best: (score: number) => string;
     over: (score: number) => string;
     newBest: string;
   };
-  overlay: { ready: string; paused: string; over: string };
+  /** Captions of the numbers beside the board. */
+  labels: { score: string; lines: string; level: string; best: string };
+  overlay: { ready: string; readyTouch: string; paused: string };
   actions: { start: string; pause: string; resume: string };
   board: { label: (lines: number, score: number) => string };
   preview: {

@@ -1,8 +1,8 @@
 import { TitleContainer } from 'src/components/box/TitleBox';
-import { Button } from 'src/components/shadcn/button';
-import { usePikachuConfigContext } from './pikachuConfig.context';
+import OptionGroup from 'src/components/input/OptionGroup';
 import { useMessages } from 'src/i18n/client';
 import { pikachuMessages } from 'src/i18n/messages/pikachu/client';
+import { usePikachuConfigContext } from './pikachuConfig.context';
 
 export default function LineConfig() {
   const {
@@ -13,18 +13,12 @@ export default function LineConfig() {
 
   return (
     <TitleContainer className="mt-2" title={text.lines}>
-      <Button
-        variant={numberOfLines == 2 ? 'default' : 'outline'}
-        onClick={() => setNumberOfLines(2)}
-      >
-        2
-      </Button>
-      <Button
-        variant={numberOfLines == 3 ? 'default' : 'outline'}
-        onClick={() => setNumberOfLines(3)}
-      >
-        3
-      </Button>
+      <OptionGroup
+        label={text.lines}
+        options={[2, 3].map((value) => ({ value, label: value }))}
+        value={numberOfLines}
+        onChange={setNumberOfLines}
+      />
     </TitleContainer>
   );
 }

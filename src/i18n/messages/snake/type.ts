@@ -13,7 +13,7 @@ export type TSnakeMessages = {
     won: (score: number) => string;
     newBest: string;
   };
-  overlay: { ready: string; paused: string; over: string; won: string };
+  overlay: { ready: string; readyTouch: string; paused: string };
   actions: { start: string; pause: string; resume: string };
   board: { label: (length: number, score: number) => string };
   pad: Record<TSnakeDirection, string> & { label: string };

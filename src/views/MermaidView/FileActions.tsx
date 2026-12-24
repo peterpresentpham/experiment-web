@@ -7,6 +7,7 @@ import { mermaidMessages } from 'src/i18n/messages/mermaid/client';
 import ConflictDialog from './ConflictDialog';
 import NoAutosaveDialog from './NoAutosaveDialog';
 import ReplaceDialog from './ReplaceDialog';
+import RewriteDialog, { useRewriteChoice } from './RewriteDialog';
 import SaveStatus from './SaveStatus';
 import useDiagramFile from './useDiagramFile';
 import useOpenChoice from './useOpenChoice';
@@ -23,6 +24,7 @@ export default function FileActions() {
   const project = useProjectFile();
   const copy = useDiagramFile();
   const { question, ask } = useOpenChoice();
+  const rewrite = useRewriteChoice();
   const { state, isUnsaved, fileName } = useSaveStatus(project);
   useSaveShortcut(() => void (project.isSupported ? project.save() : copy.save()));
 
@@ -60,7 +62,9 @@ export default function FileActions() {
             size="sm"
             variant="outline"
             className="h-7"
-            onClick={() => void project.open(async () => (await choose(false)) == 'replace')}
+            onClick={() =>
+              void project.open(async () => (await choose(false)) == 'replace', rewrite.ask)
+            }
           >
             <FolderOpen /> {pages.project.open}
           </Button>
@@ -85,6 +89,7 @@ export default function FileActions() {
         </>
       )}
       <ReplaceDialog question={question} />
+      <RewriteDialog answer={rewrite.answer} />
     </div>
   );
 }

@@ -17,7 +17,7 @@ export default function TableBox({ id, title, children, ...props }: TProps) {
       id={`table_${id}`}
       className={cn(THESIS_CLASS.table, 'mt-4 flex flex-col items-center', props.className)}
     >
-      {children}
+      <div className="max-w-full overflow-x-auto">{children}</div>
       <p id={`table_${id}_title`} className="text-[14px]">
         <IndexLabel id={`table_${id}`} mode="table" prefix="Table " suffix=". " />
         {title}

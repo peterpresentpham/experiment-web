@@ -1,9 +1,9 @@
 import { TitleContainer } from 'src/components/box/TitleBox';
-import { Button } from 'src/components/shadcn/button';
+import OptionGroup from 'src/components/input/OptionGroup';
 import { pikachuImageSets } from 'src/configs/pikachu.constance';
-import { usePikachuConfigContext } from './pikachuConfig.context';
 import { useMessages } from 'src/i18n/client';
 import { pikachuMessages } from 'src/i18n/messages/pikachu/client';
+import { usePikachuConfigContext } from './pikachuConfig.context';
 
 export default function ImgTypeConfig() {
   const {
@@ -14,15 +14,12 @@ export default function ImgTypeConfig() {
 
   return (
     <TitleContainer className="mt-2" title={text.imageType}>
-      {pikachuImageSets.map((set) => (
-        <Button
-          key={set}
-          variant={imgType == set ? 'default' : 'outline'}
-          onClick={() => setImgType(set)}
-        >
-          {text.imageSets[set]}
-        </Button>
-      ))}
+      <OptionGroup
+        label={text.imageType}
+        options={pikachuImageSets.map((value) => ({ value, label: text.imageSets[value] }))}
+        value={imgType}
+        onChange={setImgType}
+      />
     </TitleContainer>
   );
 }

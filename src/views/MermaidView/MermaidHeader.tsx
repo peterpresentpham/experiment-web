@@ -35,6 +35,10 @@ export default function MermaidHeader({ code, name, chart }: TProps) {
   return (
     <AppBar actions={<ShareActions code={code} name={name} />}>
       <TabsList aria-label={text.sidePanel.label} className="h-8 p-0.5">
+        {/* Phones show one panel at a time, the diagram being one of them. */}
+        <TabsTrigger value="diagram" className="h-7 px-2.5 py-0 lg:hidden">
+          {text.sidePanel.diagram}
+        </TabsTrigger>
         <TabsTrigger value="code" className="h-7 px-2.5 py-0">
           {text.sidePanel.code}
         </TabsTrigger>

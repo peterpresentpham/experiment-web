@@ -24,6 +24,15 @@ const nextConfig = {
         { key: 'Cross-Origin-Embedder-Policy', value: 'credentialless' },
       ],
     };
+    // Pictures and sounds, which keep their names when they change: shown from the cache for a day,
+    // then for a week more while a newer one is looked up. Not the engines: their files must be of
+    // the same build, so each is checked with the server.
+    const media = {
+      source: '/:folder(pikachu-magic|pikachu-mythical|pikachu-vietnamese-food|sounds)/:file*',
+      headers: [
+        { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+      ],
+    };
     if (process.env.NEXT_PUBLIC_ENV === 'development') {
       return [
         isolation,
@@ -38,7 +47,7 @@ const nextConfig = {
         },
       ];
     }
-    return [isolation];
+    return [isolation, media];
   },
 };
 

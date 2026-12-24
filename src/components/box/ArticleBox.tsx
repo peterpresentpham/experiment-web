@@ -16,6 +16,9 @@ type CommonProps = {
   mathProp?: MathJaxProps;
 };
 
+// A formula does not wrap: one wider than the screen scrolls inside its own paragraph.
+const MATH_CLASS = 'max-w-full max-sm:overflow-x-auto max-sm:overflow-y-hidden';
+
 export function AppArticle({
   isMath = false,
   isFirst = false,
@@ -23,7 +26,15 @@ export function AppArticle({
   ...props
 }: TDivProps & CommonProps) {
   return (
-    <div {...props} className={cn('text-justify', isFirst ? 'my-4' : 'mb-4', props.className)}>
+    <div
+      {...props}
+      className={cn(
+        'leading-relaxed text-pretty',
+        isMath && MATH_CLASS,
+        isFirst ? 'my-4' : 'mb-4',
+        props.className
+      )}
+    >
       <Fragment>
         {isMath ? <MathJax {...mathProp}>{props.children}</MathJax> : props.children}
       </Fragment>
@@ -49,7 +60,10 @@ export function ArticleLI({
   ...props
 }: ComponentProps<'li'> & CommonProps) {
   return (
-    <li {...props} className={cn('ml-4', isFirst ? 'my-2' : 'mb-2', props.className)}>
+    <li
+      {...props}
+      className={cn('ml-4', isMath && MATH_CLASS, isFirst ? 'my-2' : 'mb-2', props.className)}
+    >
       <Fragment>
         {isMath ? <MathJax {...mathProp}>{props.children}</MathJax> : props.children}
       </Fragment>

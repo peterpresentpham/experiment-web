@@ -109,7 +109,7 @@ export default function UpdateProcessDialog(props: DialogProps) {
           {text.trigger}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl p-4">
+      <DialogContent aria-describedby={undefined} className="sm:max-w-2xl">
         <DialogHeader>{text.title}</DialogHeader>
         <div className="flex items-center justify-between">
           <p className="text-lg font-semibold">{text.processes}</p>

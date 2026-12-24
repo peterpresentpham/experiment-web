@@ -18,6 +18,18 @@ export function getRoundTransform(metadata: TRoundMetadata): TPikachuTransform {
   return roundList[index] ?? roundList[0] ?? 'normal';
 }
 
+/** The same board size with its long side along the long side of the screen. */
+export function orientBoardSize(
+  size: { numberOfRows: number; numberOfColumns: number },
+  isUpright: boolean
+) {
+  const long = Math.max(size.numberOfRows, size.numberOfColumns);
+  const short = Math.min(size.numberOfRows, size.numberOfColumns);
+  return isUpright
+    ? { numberOfRows: long, numberOfColumns: short }
+    : { numberOfRows: short, numberOfColumns: long };
+}
+
 /** Whether the board still has at least one piece. */
 export function hasPieces(board: Array<Array<number>>) {
   return board.some((row) => row.some((value) => value > 0));

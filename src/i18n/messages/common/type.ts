@@ -28,7 +28,17 @@ export type TCommonMessages = {
     intro: string;
     source: string;
     portfolio: string;
-    experiments: string;
+    games: string;
+    tools: string;
+    reading: string;
+    continue: string;
+    /** What a game in progress is like, shown under its name. */
+    saved: {
+      moves: (count: number) => string;
+      score: (score: number) => string;
+      time: (time: string) => string;
+    };
+    record: (score: number) => string;
   };
   notFound: { title: string; description: string; back: string };
   error: { title: string; description: string; retry: string };
@@ -63,6 +73,9 @@ export type TCommonMessages = {
   languageNames: { en: string; vi: string };
   ui: {
     close: string;
+    onThisPage: string;
+    showLess: string;
+    showMore: (size: string) => string;
     breadcrumb: string;
     pagination: string;
     previous: string;

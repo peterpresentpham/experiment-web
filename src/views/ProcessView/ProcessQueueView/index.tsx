@@ -18,7 +18,7 @@ export default function ProcessQueueView() {
     .sort((a, b) => a.arrivalTime - b.arrivalTime);
 
   return (
-    <div className="flex min-h-0 flex-col gap-2 pt-2 lg:h-[calc(100dvh-var(--header-height)-5rem)]">
+    <div className="flex min-h-0 flex-col gap-2 lg:h-[calc(100dvh-var(--header-height)-9.5rem)] lg:min-h-120">
       <RunningScreen runningProcess={runningProcess} />
       <div
         className={cn(

@@ -177,8 +177,8 @@ export default function useProjectFile() {
     await rememberProject(next).catch(() => {});
   }
 
-  /** `canReplace` is asked once a file with pages is picked. */
-  async function open(canReplace: () => Promise<boolean>) {
+  /** `canReplace` is asked once a file with pages is picked, `canRewrite` if its text would change. */
+  async function open(canReplace: () => Promise<boolean>, canRewrite: () => Promise<boolean>) {
     const picked = await pickProjectToOpen(text.pages.project.fileType);
     if (!picked) return;
     const file = await picked.getFile();
@@ -189,7 +189,7 @@ export default function useProjectFile() {
     if (!(await canReplace())) return;
     // Saving writes the file anew, with the docs of each page under its diagram.
     if (raw.trim() && normalize(toDocument(pages)) !== normalize(raw)) {
-      if (!window.confirm(text.pages.project.rewriteNote)) return;
+      if (!(await canRewrite())) return;
     }
 
     load(raw, file.name);

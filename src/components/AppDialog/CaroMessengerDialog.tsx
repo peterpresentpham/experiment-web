@@ -1,6 +1,7 @@
 import { MessageCircle, Send } from 'lucide-react';
 import IconDialogTrigger from 'src/components/AppDialog/components/IconDialogTrigger';
 import { KeyboardEvent, MouseEvent, useEffect, useRef, useState } from 'react';
+import IconButton from 'src/components/buttons/IconButton';
 import { beVietnamPro } from 'src/configs/caro-messenger-font';
 import { useCaroConnectionContext } from 'src/context/caro-connection.context';
 import { useMessages } from 'src/i18n/client';
@@ -36,7 +37,7 @@ export default function CaroMessengerDialog() {
     }
   }
 
-  function onSendClick(event: MouseEvent<SVGElement>) {
+  function onSendClick(event: MouseEvent<HTMLButtonElement>) {
     event.preventDefault();
     _sendMessage(message);
   }
@@ -56,18 +57,25 @@ export default function CaroMessengerDialog() {
             {chats.map((chat, index) => {
               if (chat.type == 'yourChat')
                 return (
-                  <div key={index} className="relative mt-4 ml-4 flex justify-end">
-                    <div className="absolute -top-2 right-0 text-[8px]">{text.you}</div>
-                    <div className={cn('rounded-sm bg-secondary p-1', beVietnamPro.className)}>
+                  <div key={index} className="mt-3 ml-8 flex flex-col items-end">
+                    <div className="mb-0.5 text-xs text-muted-foreground">{text.you}</div>
+                    <div
+                      className={cn(
+                        'rounded-lg bg-accent px-3 py-1.5 text-accent-foreground',
+                        beVietnamPro.className
+                      )}
+                    >
                       {chat.message}
                     </div>
                   </div>
                 );
               else
                 return (
-                  <div key={index} className="relative mt-4 mr-4 flex">
-                    <div className="absolute -top-2 text-[8px]">{text.friend}</div>
-                    <div className={cn('rounded-sm bg-sidebar-ring p-1', beVietnamPro.className)}>
+                  <div key={index} className="mt-3 mr-8 flex flex-col items-start">
+                    <div className="mb-0.5 text-xs text-muted-foreground">{text.friend}</div>
+                    <div
+                      className={cn('rounded-lg bg-secondary px-3 py-1.5', beVietnamPro.className)}
+                    >
                       {chat.message}
                     </div>
                   </div>
@@ -80,15 +88,17 @@ export default function CaroMessengerDialog() {
               value={message}
               onChange={(event) => setMessage(event.target.value)}
               onKeyDown={handleKeyDown}
-              className={cn(beVietnamPro.className, 'font-sans')}
+              className={cn(beVietnamPro.className, 'pr-12 font-sans')}
               rows={1}
             />
-            <Send
-              role="button"
+            <IconButton
               aria-label={text.send}
               onClick={onSendClick}
-              className="absolute top-2 right-2 cursor-pointer"
-            />
+              disabled={message.trim() === ''}
+              className="absolute top-1/2 right-1 size-9 -translate-y-1/2"
+            >
+              <Send size={18} />
+            </IconButton>
           </div>
         </div>
       </DialogContent>

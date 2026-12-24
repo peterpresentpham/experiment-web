@@ -19,9 +19,8 @@ export const snakeEn: TSnakeMessages = {
   },
   overlay: {
     ready: 'Press Space, an arrow key or swipe to start',
+    readyTouch: 'Swipe on the board or tap the button to start',
     paused: 'Paused',
-    over: 'Game over',
-    won: 'You win!',
   },
   actions: { start: 'Start', pause: 'Pause', resume: 'Resume' },
   board: { label: (length, score) => `Snake board: length ${length}, score ${score}` },

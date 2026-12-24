@@ -9,9 +9,10 @@ afterEach(cleanup);
 describe('CaroGameOver', () => {
   it('shows how the game ended and starts a new one from the middle of the board', () => {
     const onNewGame = vi.fn();
+    const onReplay = vi.fn();
     render(
       <LocaleProvider locale="vi">
-        <CaroGameOver message="Bạn thắng!" onNewGame={onNewGame} />
+        <CaroGameOver message="Bạn thắng!" onNewGame={onNewGame} onReplay={onReplay} />
       </LocaleProvider>
     );
     expect(screen.getByRole('status').textContent).toContain('Bạn thắng!');
@@ -19,5 +20,7 @@ describe('CaroGameOver', () => {
     expect(document.activeElement).toBe(button);
     fireEvent.click(button);
     expect(onNewGame).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: 'Xem lại ván' }));
+    expect(onReplay).toHaveBeenCalledOnce();
   });
 });

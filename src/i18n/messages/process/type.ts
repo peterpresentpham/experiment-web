@@ -1,17 +1,26 @@
-import { ProcessStatusType, SchedulerModeType, TProcessStoreStatus } from 'src/types/process.type';
+import {
+  ProcessStatusType,
+  SchedulerModeType,
+  TProcessDisplayMode,
+  TProcessStoreStatus,
+} from 'src/types/process.type';
 
 export type TProcessMessages = {
   meta: { title: string; description: string };
   schedulers: Record<SchedulerModeType, string>;
   processStatus: Record<ProcessStatusType, string>;
   storeStatus: Record<TProcessStoreStatus, string>;
-  statusBadge: (status: string) => string;
+  title: string;
   run: string;
   rerun: string;
   pause: string;
-  columnView: string;
-  chartView: string;
+  resume: string;
+  step: string;
+  speed: string;
+  view: string;
+  views: Record<TProcessDisplayMode, string>;
   empty: string;
+  emptyHint: string;
   import: string;
   export: string;
   reset: string;
@@ -46,8 +55,6 @@ export type TProcessMessages = {
     title: string;
     scheduler: string;
     maxBlockTasks: string;
-    displayMode: string;
-    displayModes: { chart: string; column: string };
   };
   metrics: {
     trigger: string;

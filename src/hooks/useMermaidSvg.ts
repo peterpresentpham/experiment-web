@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { renderMermaid } from 'src/services/mermaid/render';
+import { isBlankFlowchart, renderMermaid } from 'src/services/mermaid/render';
 
 const RENDER_DELAY_MS = 200;
 
@@ -18,7 +18,9 @@ export default function useMermaidSvg(code: string, isDark: boolean, groupAreas 
     let isStale = false;
     async function render() {
       try {
-        const svg = await renderMermaid(code, isDark, { groupAreas });
+        // Mermaid and its layout engine are most of what this page downloads: a new page does
+        // without them until there is something to draw.
+        const svg = isBlankFlowchart(code) ? '' : await renderMermaid(code, isDark, { groupAreas });
         if (isStale) return;
         setRendered({ svg, code });
         setFailure(null);
@@ -33,6 +35,19 @@ export default function useMermaidSvg(code: string, isDark: boolean, groupAreas 
       clearTimeout(timer);
     };
   }, [code, isDark, groupAreas]);
+
+  // The first click or key on a blank page is likely to add a shape: the download starts then, so
+  // the shape does not have to wait for all of it.
+  useEffect(() => {
+    if (!isBlankFlowchart(code)) return;
+    const warmUp = () => void renderMermaid(code, isDark).catch(() => {});
+    window.addEventListener('pointerdown', warmUp, { once: true });
+    window.addEventListener('keydown', warmUp, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', warmUp);
+      window.removeEventListener('keydown', warmUp);
+    };
+  }, [code, isDark]);
 
   return { ...rendered, error: failure?.code === code ? failure.message : null };
 }

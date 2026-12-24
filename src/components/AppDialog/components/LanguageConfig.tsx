@@ -1,7 +1,7 @@
 'use client';
 
 import { Languages } from 'lucide-react';
-import { Button } from 'src/components/shadcn/button';
+import OptionGroup from 'src/components/input/OptionGroup';
 import useSwitchLocale from 'src/hooks/useSwitchLocale';
 import { useMessages } from 'src/i18n/client';
 import { LOCALES } from 'src/i18n/config';
@@ -16,21 +16,14 @@ export default function LanguageConfig() {
       <p className="flex items-center gap-2 text-sm font-bold">
         <Languages size={16} /> {settings.language}
       </p>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        {LOCALES.map((option) => (
-          <Button
-            key={option}
-            size="sm"
-            lang={option}
-            variant={option == locale ? 'default' : 'outline'}
-            aria-pressed={option == locale}
-            disabled={isSwitching}
-            onClick={() => switchTo(option)}
-          >
-            {languageNames[option]}
-          </Button>
-        ))}
-      </div>
+      <OptionGroup
+        className="mt-2"
+        label={settings.language}
+        options={LOCALES.map((value) => ({ value, label: languageNames[value], lang: value }))}
+        value={locale}
+        onChange={switchTo}
+        disabled={isSwitching}
+      />
     </div>
   );
 }

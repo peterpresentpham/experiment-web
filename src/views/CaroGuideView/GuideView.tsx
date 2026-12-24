@@ -4,6 +4,7 @@ import { CARO_LEVELS } from 'src/configs/caroGuide.config';
 import { caroGuideMessages } from 'src/i18n/messages/caroGuide';
 import { getMessages } from 'src/i18n/server';
 import LevelTabs, { TLevelPanel } from 'src/components/article/LevelTabs';
+import ReadingFrame from 'src/components/article/ReadingFrame';
 import LevelPanel from './LevelPanel';
 
 // Same order as `caroGuideMessages.sources`.
@@ -26,8 +27,8 @@ export default async function GuideView({ level }: { level?: string }) {
   return (
     <div>
       <h1 className="text-3xl font-bold sm:text-4xl">{t.title}</h1>
-      <p className="mt-3 max-w-3xl leading-relaxed">{t.intro}</p>
-      <p className="mt-3 max-w-3xl rounded-md border bg-muted/40 p-3 text-sm leading-relaxed">
+      <p className="mt-3 max-w-prose leading-relaxed">{t.intro}</p>
+      <p className="mt-3 max-w-prose rounded-md border bg-muted/40 p-3 text-sm leading-relaxed">
         {t.howTo}
       </p>
       <Link
@@ -38,20 +39,22 @@ export default async function GuideView({ level }: { level?: string }) {
         {t.playLink}
       </Link>
 
-      <LevelTabs panels={panels} defaultLevel={level} />
+      <ReadingFrame>
+        <LevelTabs panels={panels} defaultLevel={level} />
 
-      <section className="mt-16 border-t pt-4 text-sm">
-        <p className="font-semibold">{t.sourcesTitle}</p>
-        <ul className="mt-2 list-disc space-y-1 pl-6">
-          {SOURCE_URLS.map((href, i) => (
-            <li key={href}>
-              <a href={href} target="_blank" rel="noreferrer" className="underline">
-                {t.sources[i]}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+        <section className="mt-16 border-t pt-4 text-sm">
+          <p className="font-semibold">{t.sourcesTitle}</p>
+          <ul className="mt-2 list-disc space-y-1 pl-6">
+            {SOURCE_URLS.map((href, i) => (
+              <li key={href}>
+                <a href={href} target="_blank" rel="noreferrer" className="underline">
+                  {t.sources[i]}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </ReadingFrame>
     </div>
   );
 }

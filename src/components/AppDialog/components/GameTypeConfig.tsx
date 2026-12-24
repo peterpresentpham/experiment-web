@@ -2,10 +2,12 @@ import { Info } from 'lucide-react';
 import { useMemo } from 'react';
 import AppTooltip from 'src/components/AppTooltip';
 import BaseInput from 'src/components/input/BaseInput';
+import OptionGroup from 'src/components/input/OptionGroup';
 import { Button } from 'src/components/shadcn/button';
 import { useCaroConnectionContext } from 'src/context/caro-connection.context';
 import { useMessages } from 'src/i18n/client';
 import { caroMessages } from 'src/i18n/messages/caro/client';
+import { cn } from 'src/lib/utils';
 import { useCaroStore } from 'src/states/caro.state';
 import { useCaroConfigContext } from '../CaroConfigDialog/caroConfig.context';
 
@@ -35,23 +37,24 @@ export default function GameTypeConfig() {
     <div className="mt-2 rounded-sm border p-2">
       <p className="text-sm font-bold">{text.gameType}</p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <Button
+        <OptionGroup
+          label={text.gameType}
+          options={[
+            { value: 'normal', label: text.normal },
+            { value: 'blind', label: text.blind },
+          ]}
+          value={gameType}
+          onChange={setGameType}
           disabled={canNotConfig}
-          variant={gameType == 'normal' ? 'default' : 'outline'}
-          onClick={() => setGameType('normal')}
-        >
-          {text.normal}
-        </Button>
-        <Button
-          disabled={canNotConfig}
-          variant={gameType == 'blind' ? 'default' : 'outline'}
-          onClick={() => setGameType('blind')}
-        >
-          {text.blind}
-        </Button>
+        />
         <Button
           disabled={canNotConfig || playMode == 'machine'}
-          variant={isOverride && playMode != 'machine' ? 'default' : 'outline'}
+          size="sm"
+          variant="outline"
+          aria-pressed={isOverride && playMode != 'machine'}
+          className={cn(
+            isOverride && playMode != 'machine' && 'border-primary bg-accent text-accent-foreground'
+          )}
           onClick={() => setIsOverride((preValue) => !preValue)}
         >
           {text.override}

@@ -1,6 +1,8 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { useMessages } from 'src/i18n/client';
+import { commonMessages } from 'src/i18n/messages/common/client';
 import CopyClipboard from '../CopyClipboard';
 
 export type SyntaxHighlighterLanguage =
@@ -61,6 +63,7 @@ export default function CodeBlock({
 }: CodeBlockProps) {
   const preRef = useRef<HTMLPreElement>(null);
   const [expanded, setExpanded] = useState(false);
+  const { ui } = useMessages(commonMessages);
   const longCode = code.length > 5000;
 
   const displayCode = longCode && !expanded ? code.slice(0, 5000) : code;
@@ -91,7 +94,7 @@ export default function CodeBlock({
           onClick={() => setExpanded((v) => !v)}
           className="w-full cursor-pointer bg-[#19171c] py-2 text-center text-sm text-[#576ddb] hover:underline"
         >
-          {expanded ? 'Show less' : `Show more (${(code.length / 1024).toFixed(1)} KB total)`}
+          {expanded ? ui.showLess : ui.showMore(`${(code.length / 1024).toFixed(1)} KB`)}
         </button>
       )}
     </div>

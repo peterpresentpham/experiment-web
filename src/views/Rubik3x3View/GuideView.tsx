@@ -1,4 +1,5 @@
 import { ComponentType } from 'react';
+import ReadingProgress from 'src/components/article/ReadingProgress';
 import { RUBIK_BASE } from 'src/configs/blog.config';
 import { rubikBookMessages } from 'src/i18n/messages/rubikBook';
 import { rubikSolverMessages } from 'src/i18n/messages/rubikSolver';
@@ -48,6 +49,7 @@ export default async function GuideView({ chapterId }: { chapterId: string }) {
 
   return (
     <div>
+      <ReadingProgress />
       {/* Chapter pages use the chapter title as their heading; only the index names the book. */}
       {index === 0 && <h1 className="mb-4 text-3xl font-bold sm:text-4xl">{title}</h1>}
       <RubikToc

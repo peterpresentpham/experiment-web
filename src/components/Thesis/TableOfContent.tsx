@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'src/components/AppLink';
-import { Fragment, ReactNode, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { TTableOfContentType } from 'src/types/thesis.type';
 import { buildTableOfContent } from 'src/services/thesis/table-of-content';
 
@@ -81,10 +81,9 @@ const EMPTY_TOC: ReturnType<typeof buildTableOfContent> = {
 interface TProps {
   id: string;
   firstLevel: 'chapter' | 'section';
-  children: ReactNode;
 }
 
-export default function TableOfContent({ id, firstLevel, children }: TProps) {
+export default function TableOfContent({ id, firstLevel }: TProps) {
   const [toc, setToc] = useState<ReturnType<typeof buildTableOfContent>>(EMPTY_TOC);
   const { content, figures, tables, appendixes, abstract, acknowledge, reference } = toc;
 
@@ -172,7 +171,6 @@ export default function TableOfContent({ id, firstLevel, children }: TProps) {
           );
         })}
       </div>
-      {children}
     </Fragment>
   );
 }

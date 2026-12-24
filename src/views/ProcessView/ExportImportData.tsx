@@ -1,6 +1,7 @@
 import { Download, Import } from 'lucide-react';
 import { ReactNode, useState } from 'react';
-import AppTooltip from 'src/components/AppTooltip';
+import { toast } from 'sonner';
+import IconButton from 'src/components/buttons/IconButton';
 import CopyClipboard from 'src/components/CopyClipboard';
 import { Button } from 'src/components/shadcn/button';
 import { Dialog, DialogContent, DialogHeader, DialogTrigger } from 'src/components/shadcn/dialog';
@@ -15,7 +16,6 @@ import { processMessages } from 'src/i18n/messages/process/client';
 interface TProps {
   components?: {
     import?: ReactNode;
-    export?: ReactNode;
   };
   isShowExport?: boolean;
 }
@@ -59,7 +59,7 @@ export default function ExportImportData({ components, isShowExport = true }: TP
         setOpen(false);
       } catch (error) {
         console.error(error);
-        alert(text.importDialog.invalidJson);
+        toast.error(text.importDialog.invalidJson);
       }
     };
     reader.readAsText(file);
@@ -77,18 +77,14 @@ export default function ExportImportData({ components, isShowExport = true }: TP
           {components?.import ? (
             <div className="cursor-pointer">{components.import}</div>
           ) : (
-            <button aria-label={text.import} className="flex items-center justify-center">
-              <AppTooltip tooltipContent={text.import}>
-                <Import size={14} className="cursor-pointer" />
-              </AppTooltip>
-            </button>
+            <IconButton aria-label={text.import} title={text.import}>
+              <Import size={18} />
+            </IconButton>
           )}
         </DialogTrigger>
-        <DialogContent className="max-w-3xl overflow-hidden border-none bg-linear-to-br from-background to-muted/30 p-0">
-          <div className="col-span-3 flex flex-col space-y-6 p-8">
-            <DialogHeader titleProps={{ className: 'text-2xl font-bold tracking-tight' }}>
-              {text.importDialog.title}
-            </DialogHeader>
+        <DialogContent aria-describedby={undefined} className="sm:max-w-2xl">
+          <div className="flex min-w-0 flex-col space-y-6">
+            <DialogHeader>{text.importDialog.title}</DialogHeader>
             <div className="space-y-6">
               <div className="space-y-3">
                 <Label htmlFor="file-upload" className="text-base font-semibold">
@@ -120,7 +116,7 @@ export default function ExportImportData({ components, isShowExport = true }: TP
                   onClick={onUseExampleData}
                 >
                   <div className="flex items-center space-x-3">
-                    <div className="bg-primary/10 p-2 transition-colors group-hover:bg-primary/20">
+                    <div className="rounded-md bg-primary/10 p-2 transition-colors group-hover:bg-primary/20">
                       <Import size={18} />
                     </div>
                     <div className="text-left">
@@ -132,7 +128,7 @@ export default function ExportImportData({ components, isShowExport = true }: TP
                   </div>
                 </Button>
               </div>
-              <div className="overflow-hidden border border-border/50 bg-muted/30">
+              <div className="overflow-hidden rounded-lg border bg-muted/30">
                 <div className="flex items-center justify-between border-b border-border/50 bg-muted/50 px-4 py-2">
                   <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
                     {text.importDialog.template}
@@ -156,19 +152,9 @@ export default function ExportImportData({ components, isShowExport = true }: TP
         </DialogContent>
       </Dialog>
       {isShowExport && (
-        <AppTooltip tooltipContent={text.export}>
-          {components?.export ? (
-            <div className="cursor-pointer">{components.export}</div>
-          ) : (
-            <Download
-              role="button"
-              aria-label={text.export}
-              onClick={onExport}
-              size={14}
-              className="cursor-pointer"
-            />
-          )}
-        </AppTooltip>
+        <IconButton aria-label={text.export} title={text.export} onClick={onExport}>
+          <Download size={18} />
+        </IconButton>
       )}
     </>
   );

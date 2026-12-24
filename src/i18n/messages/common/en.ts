@@ -63,7 +63,16 @@ export const commonEn: TCommonMessages = {
       'A playground of small web experiments: games to play against the computer or a friend, a Mermaid diagram editor, an operating-system scheduler you can watch, and guides.',
     source: 'Source on GitHub',
     portfolio: 'Portfolio',
-    experiments: 'Experiments',
+    games: 'Games',
+    tools: 'Tools',
+    reading: 'Read and learn',
+    continue: 'Continue playing',
+    saved: {
+      moves: (count) => `${count} moves played`,
+      score: (score) => `${score} points`,
+      time: (time) => `${time} played`,
+    },
+    record: (score) => `Best ${score}`,
   },
   notFound: {
     title: 'Page not found',
@@ -121,6 +130,9 @@ export const commonEn: TCommonMessages = {
   },
   languageNames: { en: 'English', vi: 'Tiếng Việt' },
   ui: {
+    onThisPage: 'On this page',
+    showLess: 'Show less',
+    showMore: (size) => `Show more (${size} in total)`,
     close: 'Close',
     breadcrumb: 'Breadcrumb',
     pagination: 'Pagination',

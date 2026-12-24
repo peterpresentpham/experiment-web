@@ -7,18 +7,18 @@ function getMetadata(fromPosition: TPosition, toPosition: TPosition, size: numbe
   if (mode == 'width') {
     const _left = Math.min(fromPosition[1], toPosition[1]);
     return {
-      left: _left * size + size / 2 - 1,
-      top: fromPosition[0] * size + size / 2 - 1,
-      width: Math.abs(xDistance) * size + 2,
-      height: '2px',
+      left: _left * size + size / 2 - 2,
+      top: fromPosition[0] * size + size / 2 - 2,
+      width: Math.abs(xDistance) * size + 4,
+      height: '4px',
     };
   } else {
     const _top = Math.min(fromPosition[0], toPosition[0]);
     return {
-      left: fromPosition[1] * size + size / 2 - 1,
-      top: _top * size + size / 2 - 1,
-      width: '2px',
-      height: Math.abs(yDistance) * size + 2,
+      left: fromPosition[1] * size + size / 2 - 2,
+      top: _top * size + size / 2 - 2,
+      width: '4px',
+      height: Math.abs(yDistance) * size + 4,
     };
   }
 }
@@ -39,7 +39,7 @@ export default function PathDraw({ size, selectedPath }: TProps) {
           <div
             key={index}
             style={{ width, height, left, top }}
-            className="absolute rounded-full bg-primary/70 shadow-sm"
+            className="absolute z-10 rounded-full bg-primary shadow-sm"
           />
         );
       })}

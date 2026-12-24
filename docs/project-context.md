@@ -17,11 +17,16 @@ in `src/app/[lang]/(mermaid)/`, without the site navigation:
 
 - **caro**: board game with machine play, online play and the hell-level engine
 - **pikachu**: tile-matching game
+- **sudoku**: sudoku with daily puzzles and explained hints
 - **snake**: the snake game
 - **blocks**: the falling blocks game
 - **mermaid**: Mermaid diagram editor, flowcharts editable on the rendered diagram, search in the drawing, several pages, each with formatted docs (Tiptap), saved to one Markdown file, no account or server
 - **blog**: master thesis web book, `@peter-present/format-number` docs, Rubik guide
 - **process**: process/state machine simulator
+
+`src/configs/navigation.tsx` lists them for the header, the home page and the sitemap. The home page
+shows a picture of each game and tool from `public/previews/` (`<id>-light.webp`, `<id>-dark.webp`,
+640x400): replace it when the look of a feature changes.
 
 ## Directories
 

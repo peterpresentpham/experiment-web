@@ -1,16 +1,21 @@
 'use client';
 
-import { ComponentProps, useCallback, useEffect, useMemo, useRef } from 'react';
+import { ComponentProps, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MAX_CARO_BOARD_SIZE, MIN_CARO_CELL_SIZE } from 'src/configs/constance';
 import { useCaroStateContext } from 'src/context/caro-state.context';
 import useFitBoard from 'src/hooks/useFitBoard';
+import useGridNavigation from 'src/hooks/useGridNavigation';
 import useKeepCellInView from 'src/hooks/useKeepCellInView';
+import useMediaQuery from 'src/hooks/useMediaQuery';
 import { cn } from 'src/lib/utils';
+import { replaySteps } from 'src/services/caro-replay.utils';
 import { soundtrack } from 'src/services/soundtrack';
 import { useCaroStore } from 'src/states/caro.state';
 import { TSound } from 'src/types/global';
 import CaroCell from './CaroCell';
+import CaroCoordinates, { COORDINATES_SIZE } from './CaroCoordinates';
 import CaroGameOver from './CaroGameOver';
+import CaroReplayBar from './CaroReplayBar';
 import HeaderConfig from './HeaderConfig';
 
 export default function CaroBoard(props: ComponentProps<'div'>) {
@@ -20,11 +25,13 @@ export default function CaroBoard(props: ComponentProps<'div'>) {
   const numberOfBlindError = useCaroStore((state) => state.numberOfBlindError);
   const isBlindForceOver = useCaroStore((state) => state.isBlindForceOver);
   const steps = useCaroStore((state) => state.steps);
-  const lastStep = useCaroStore((state) => state.stepsOrder.at(-1));
+  const stepsOrder = useCaroStore((state) => state.stepsOrder);
+  const lastStep = stepsOrder.at(-1);
   const winState = useCaroStore((state) => state.winState);
   const {
     shouldDisableBoard,
     isOver,
+    outcome,
     playerText,
     fn: { move, reset },
   } = useCaroStateContext();
@@ -32,14 +39,40 @@ export default function CaroBoard(props: ComponentProps<'div'>) {
   const errorCount = numberOfBlindError[0] + numberOfBlindError[1];
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
+  // How many moves of the finished game are shown; null when it is not being replayed.
+  const [replayCount, setReplayCount] = useState<number | null>(null);
+  const isReplaying = isOver && replayCount !== null;
+  if (!isOver && replayCount !== null) setReplayCount(null);
+  const lastTurn = lastStep === undefined ? undefined : steps[lastStep];
+  const shownSteps = useMemo(
+    () =>
+      isReplaying && lastTurn !== undefined
+        ? replaySteps(stepsOrder, lastTurn, replayCount)
+        : steps,
+    [isReplaying, lastTurn, replayCount, stepsOrder, steps]
+  );
+  const shownLastStep = isReplaying ? stepsOrder[replayCount - 1] : lastStep;
+  const isEndShown = !isReplaying || replayCount === stepsOrder.length;
+  // The cells of the winning line in the order it is drawn.
+  const winOrder = useMemo(
+    () => new Map(Object.keys(winState?.locations ?? {}).map((key, index) => [Number(key), index])),
+    [winState]
+  );
+
+  // Phones keep the width for the cells.
+  const hasCoordinates = useMediaQuery('(min-width: 640px)') && boardSize > 3;
+  const gutter = hasCoordinates ? COORDINATES_SIZE : 0;
+  const center = Math.floor(boardSize / 2) * (boardSize + 1);
+  const { cursor, gridProps } = useGridNavigation(boardSize, boardSize, center);
+
   const { ref, size } = useFitBoard(
     useCallback(
       (width, height) => {
-        const column = (width - boardSize - 1) / boardSize;
-        const row = (height - boardSize - 1) / boardSize;
+        const column = (width - gutter - boardSize - 1) / boardSize;
+        const row = (height - gutter - boardSize - 1) / boardSize;
         return Math.max(MIN_CARO_CELL_SIZE, Math.min(column, row, MAX_CARO_BOARD_SIZE));
       },
-      [boardSize]
+      [boardSize, gutter]
     )
   );
 
@@ -86,7 +119,7 @@ export default function CaroBoard(props: ComponentProps<'div'>) {
 
   const isWin = winState != undefined || isBlindForceOver;
   // When the board scrolls, keep the latest move (or the centre of a new board) on screen.
-  useKeepCellInView(scrollRef, size, boardSize, lastStep);
+  useKeepCellInView(scrollRef, size, boardSize, shownLastStep);
 
   return (
     <div {...props} className={cn('flex flex-col gap-3', props.className)}>
@@ -100,40 +133,64 @@ export default function CaroBoard(props: ComponentProps<'div'>) {
         <div ref={scrollRef} className="absolute inset-0 flex overflow-auto">
           {size > 0 && (
             <div
-              ref={caroRef}
-              style={{
-                width: boardSize * size + boardSize + 1,
-                height: boardSize * size + boardSize + 1,
-              }}
-              className="m-auto flex shrink-0 flex-wrap gap-px overflow-hidden rounded-lg border bg-border"
+              className="relative m-auto shrink-0"
+              style={{ paddingLeft: gutter, paddingTop: gutter }}
             >
-              {locations.map((location) => {
-                const _turn = steps[location];
-                const _winTypes = winState?.locations?.[location];
-                const isCurrent = lastStep === location;
+              {hasCoordinates && <CaroCoordinates boardSize={boardSize} cellSize={size} />}
+              <div
+                ref={caroRef}
+                {...gridProps}
+                style={{
+                  width: boardSize * size + boardSize + 1,
+                  height: boardSize * size + boardSize + 1,
+                }}
+                className="flex flex-wrap gap-px overflow-hidden rounded-lg border border-board-line bg-board-line shadow-sm"
+              >
+                {locations.map((location) => {
+                  const _turn = shownSteps[location];
+                  const _winTypes = isEndShown ? winState?.locations?.[location] : undefined;
+                  const isCurrent = shownLastStep === location;
 
-                return (
-                  <CaroCell
-                    key={location}
-                    location={location}
-                    boardSize={boardSize}
-                    size={size}
-                    turn={_turn}
-                    winTypes={_winTypes}
-                    gameType={gameType}
-                    isCurrent={isCurrent}
-                    isWin={isWin}
-                    isBlindForceOver={isBlindForceOver}
-                    shouldDisableBoard={shouldDisableBoard}
-                    onMove={onMove}
-                  />
-                );
-              })}
+                  return (
+                    <CaroCell
+                      key={location}
+                      location={location}
+                      boardSize={boardSize}
+                      size={size}
+                      turn={_turn}
+                      winTypes={_winTypes}
+                      winOrder={winOrder.get(location)}
+                      isTabStop={cursor === location}
+                      gameType={gameType}
+                      isCurrent={isCurrent}
+                      isWin={isWin}
+                      isBlindForceOver={isBlindForceOver}
+                      shouldDisableBoard={shouldDisableBoard}
+                      onMove={onMove}
+                    />
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>
-        {isOver && size > 0 && <CaroGameOver message={playerText} onNewGame={() => reset()} />}
+        {isOver && !isReplaying && size > 0 && (
+          <CaroGameOver
+            message={playerText}
+            outcome={outcome}
+            onNewGame={() => reset()}
+            onReplay={() => setReplayCount(stepsOrder.length)}
+          />
+        )}
       </div>
+      {isReplaying && (
+        <CaroReplayBar
+          count={replayCount}
+          total={stepsOrder.length}
+          onChange={setReplayCount}
+          onClose={() => setReplayCount(null)}
+        />
+      )}
     </div>
   );
 }
